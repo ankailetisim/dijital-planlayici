@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bizim Planlayıcı | Ortak Dijital Ajanda</title>
+  <meta name="theme-color" content="#6366f1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  
+  <!-- Tailwind CSS & Lucide Icons & Supabase -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; color: #1e293b; }
+    .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border: 1px solid #e2e8f0; border-radius: 1.25rem; box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04); }
+    .nav-item.active { background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: white; box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3); }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    
+    /* Yazdırma (Buzdolabı Çıktısı) Stilleri */
+    @media print {
+      body * { visibility: hidden; }
+      #printable-area, #printable-area * { visibility: visible; }
+      #printable-area { position: absolute; left: 0; top: 0; width: 100%; background: white; padding: 20px; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-700">
+
+  <!-- SUPABASE AYARLARI (BURAYI DOLDURUN) -->
+  <script>
+    const SUPABASE_URL = https://gkaxjgowrasazfxblqpi.supabase.co;
+    const SUPABASE_ANON_KEY = sb_publishable_rXhfruxIbLkGF8uuQGCHcw_NksTZxON;
+  </script>
+
+  <!-- GİRİŞ EKRANI -->
+  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50">
+    <div class="glass-card w-full max-w-md p-8 space-y-6">
+      <div class="text-center space-y-2">
+        <div class="w-16 h-16 bg-indigo-600 text-white rounded-2xl flex items-center justify-center mx-auto shadow-lg shadow-indigo-200">
+          <i data-lucide="sparkles" class="w-8 h-8"></i>
+        </div>
+        <h1 class="text-2xl font-extrabold text-slate-900">Bizim Dijital Planlayıcı</h1>
+        <p class="text-sm text-slate-500">İş, ev, alışveriş, bütçe ve aile düzeni tek yerde.</p>
+      </div>
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">E-Posta Adresi</label>
+          <input type="email" id="login-email" required placeholder="ornek@email.com" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Şifre</label>
+          <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition" />
+        </div>
+        <p id="auth-error" class="text-xs text-rose-600 font-medium hidden"></p>
+        <button type="submit" class="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-lg shadow-indigo-200 transition active:scale-[0.98]">
+          Planlayıcıya Giriş Yap
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ANA UYGULAMA EKRANI -->
+  <div id="app-screen" class="hidden min-h-screen flex flex-col md:flex-row">
+    
+    <!-- SOL MENÜ (MASAÜSTÜ) & ÜST BAR (MOBİL) -->
+    <aside class="w-full md:w-64 bg-white border-b md:border-b-0 md:border-r border-slate-200 flex-shrink-0 z-30 sticky top-0 md:h-screen flex flex-col">
+      <div class="p-4 md:p-6 flex items-center justify-between border-b border-slate-100">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-500 text-white flex items-center justify-center font-bold shadow-md">
+            <i data-lucide="layout-grid" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="font-extrabold text-slate-800 leading-tight">Planlayıcı</h2>
+            <span id="sync-status" class="text-[11px] font-medium text-emerald-600 flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Bulut Aktif
+            </span>
+          </div>
+        </div>
+        <button onclick="logout()" title="Çıkış Yap" class="p-2 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition">
+          <i data-lucide="log-out" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- NAVİGASYON LİSTESİ -->
+      <nav id="nav-menu" class="flex md:flex-col overflow-x-auto md:overflow-y-auto p-2 md:p-4 gap-1.5 hide-scrollbar flex-1">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-item active flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <i data-lucide="home" class="w-4 h-4"></i> Ana Sayfa
+        </button>
+        <button onclick="switchTab('calendar')" data-tab="calendar" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <i data-lucide="calendar" class="w-4 h-4"></i> Takvim & Program
+        </button>
+        <button onclick="switchTab('tasks')" data-tab="tasks" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <i data-lucide="check-square" class="w-4 h-4"></i> Görev & Projeler
+        </button>
+        <button onclick="switchTab('goals')" data-tab="goals" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <i data-lucide="target" class="w-4 h-4"></i> Hedef & Alışkanlık
+        </button>
+        <button onclick="switchTab('finance')" data-tab="finance" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <i data-lucide="wallet" class="w-4 h-4"></i> Finans & Bütçe
+        </button>
+        <button onclick="switchTab('shopping')" data-tab="shopping" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <i data-lucide="shopping-cart" class="w-4 h-4"></i> Ortak Alışveriş
+        </button>
+        <button onclick="switchTab('kitchen')" data-tab="kitchen" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <i data-lucide="utensils" class="w-4 h-4"></i> Menü & Tarifler
+        </button>
+        <button onclick="switchTab('home_care')" data-tab="home_care" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <i data-lucide="sparkles" class="w-4 h-4"></i> Ev, Erzak & Belgeler
+        </button>
+        <button onclick="switchTab('health_travel')" data-tab="health_travel" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <i data-lucide="heart-pulse" class="w-4 h-4"></i> Sağlık & Seyahat
+        </button>
+        <button onclick="switchTab('notes')" data-tab="notes" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <i data-lucide="sticky-note" class="w-4 h-4"></i> Not & İstek Listesi
+        </button>
+      </nav>
+
+      <div class="hidden md:block p-4 border-t border-slate-100">
+        <div class="bg-slate-50 p-3 rounded-xl flex items-center gap-3">
+          <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-xs" id="user-avatar">U</div>
+          <div class="overflow-hidden">
+            <p id="user-email-display" class="text-xs font-bold text-slate-700 truncate">kullanici@mail.com</p>
+            <p class="text-[10px] text-slate-400">Eşli Bulut Hesabı</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ANA İÇERİK ALANI -->
+    <main class="flex-1 p-4 md:p-8 max-w-7xl mx-auto w-full space-y-6 pb-24">
+      
+      <!-- 1. ANA SAYFA (DASHBOARD) -->
+      <section id="tab-dashboard" class="tab-content space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 p-6 md:p-8 rounded-3xl text-white shadow-xl shadow-indigo-100">
+          <div>
+            <p class="text-indigo-100 text-sm font-medium" id="current-date-str">2 Aralık 2026, Çarşamba</p>
+            <h1 class="text-2xl md:text-3xl font-extrabold mt-1">Merhaba! 👋</h1>
+            <p class="text-indigo-100 text-sm mt-1">Hayatınızı düzenleyin, hayallerinize bir adım daha yaklaşın.</p>
+          </div>
+          <div class="bg-white/15 backdrop-blur-md px-5 py-3.5 rounded-2xl border border-white/20 max-w-xs">
+            <p class="text-xs font-medium italic">"Düzenli bir hayat, daha özgür bir hayattır."</p>
+          </div>
+        </div>
+
+        <!-- HIZLI ÖZET KARTLARI -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div onclick="switchTab('tasks')" class="glass-card p-5 cursor-pointer hover:border-indigo-300 transition">
+            <div class="flex items-center justify-between text-indigo-600 mb-2">
+              <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+              <span class="text-xs font-bold bg-indigo-50 px-2.5 py-1 rounded-full" id="dash-task-count">0 Görev</span>
+            </div>
+            <h3 class="font-bold text-slate-800">Görevlerim</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Bekleyen işleri gör</p>
+          </div>
+
+          <div onclick="switchTab('shopping')" class="glass-card p-5 cursor-pointer hover:border-emerald-300 transition">
+            <div class="flex items-center justify-between text-emerald-600 mb-2">
+              <i data-lucide="shopping-bag" class="w-6 h-6"></i>
+              <span class="text-xs font-bold bg-emerald-50 px-2.5 py-1 rounded-full" id="dash-shop-count">0 Ürün</span>
+            </div>
+            <h3 class="font-bold text-slate-800">Ortak Alışveriş</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Alınacaklar listesi</p>
+          </div>
+
+          <div onclick="switchTab('finance')" class="glass-card p-5 cursor-pointer hover:border-amber-300 transition">
+            <div class="flex items-center justify-between text-amber-600 mb-2">
+              <i data-lucide="trending-up" class="w-6 h-6"></i>
+              <span class="text-xs font-bold bg-amber-50 px-2.5 py-1 rounded-full" id="dash-balance">0 ₺</span>
+            </div>
+            <h3 class="font-bold text-slate-800">Kalan Bütçe</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Aylık finans özeti</p>
+          </div>
+
+          <div onclick="switchTab('home_care')" class="glass-card p-5 cursor-pointer hover:border-rose-300 transition">
+            <div class="flex items-center justify-between text-rose-600 mb-2">
+              <i data-lucide="alert-circle" class="w-6 h-6"></i>
+              <span class="text-xs font-bold bg-rose-50 px-2.5 py-1 rounded-full" id="dash-alert-count">0 Uyarı</span>
+            </div>
+            <h3 class="font-bold text-slate-800">SKT & Belgeler</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Süresi yaklaşanlar</p>
+          </div>
+        </div>
+
+        <!-- ALT 3 KOLON: BUGÜNÜN GÖREVLERİ - YAKLAŞAN ETKİNLİKLER - ALIŞKANLIKLAR -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="glass-card p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-slate-800 flex items-center gap-2"><i data-lucide="list-todo" class="w-4 h-4 text-indigo-600"></i> Aktif Görevler</h3>
+              <button onclick="switchTab('tasks')" class="text-xs font-semibold text-indigo-600 hover:underline">Tümü →</button>
+            </div>
+            <div id="dash-tasks-list" class="space-y-2 text-sm"></div>
+          </div>
+
+          <div class="glass-card p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-slate-800 flex items-center gap-2"><i data-lucide="calendar-clock" class="w-4 h-4 text-purple-600"></i> Yaklaşan Etkinlikler</h3>
+              <button onclick="switchTab('calendar')" class="text-xs font-semibold text-purple-600 hover:underline">Takvim →</button>
+            </div>
+            <div id="dash-events-list" class="space-y-2 text-sm"></div>
+          </div>
+
+          <div class="glass-card p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-slate-800 flex items-center gap-2"><i data-lucide="flame" class="w-4 h-4 text-orange-500"></i> Bugünkü Alışkanlıklar</h3>
+              <button onclick="switchTab('goals')" class="text-xs font-semibold text-orange-600 hover:underline">Detay →</button>
+            </div>
+            <div id="dash-habits-list" class="space-y-2 text-sm"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. TAKVİM & HAFTALIK PROGRAM -->
+      <section id="tab-calendar" class="tab-content hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-800">Takvim, Etkinlik & Özel Günler</h2>
+            <p class="text-sm text-slate-500">Randevular, doğum günleri, yıl dönümleri ve haftalık saat dilimleri</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Etkinlik / Özel Gün Ekleme -->
+          <div class="glass-card p-6 space-y-4 h-fit">
+            <h3 class="font-bold text-slate-800">Yeni Kayıt Ekle</h3>
+            <input type="text" id="ev-title" placeholder="Başlık (Örn: Diş Hekimi, Evlilik Yıl Dönümü)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            <div class="grid grid-cols-2 gap-2">
+              <input type="date" id="ev-date" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              <input type="time" id="ev-time" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            </div>
+            <select id="ev-type" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+              <option value="Etkinlik">📅 Etkinlik / Randevu</option>
+              <option value="Özel Gün">🎂 Doğum Günü / Yıl Dönümü</option>
+              <option value="Aidat/Ödeme">💳 Aidat / Kayıt / Fatura</option>
+            </select>
+            <label class="flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer">
+              <input type="checkbox" id="ev-shared" checked class="rounded text-indigo-600" /> Eşimle Ortak Görünsün
+            </label>
+            <button onclick="addEvent()" class="w-full py-2.5 bg-indigo-600 text-white font-bold rounded-xl text-sm hover:bg-indigo-700 transition">Takvime Ekle</button>
+          </div>
+
+          <!-- Etkinlik Listesi -->
+          <div class="lg:col-span-2 glass-card p-6 space-y-4">
+            <h3 class="font-bold text-slate-800">Planlanan Etkinlikler ve Özel Günler</h3>
+            <div id="events-container" class="divide-y divide-slate-100"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. GÖREVLER VE PROJELER -->
+      <section id="tab-tasks" class="tab-content hidden space-y-6">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-800">Görevler ve Projeler</h2>
+          <p class="text-sm text-slate-500">Kişisel işleriniz veya eşinizle ortak yürüttüğünüz proje adımları</p>
+        </div>
+
+        <div class="glass-card p-6">
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input type="text" id="task-title" placeholder="Yeni görev veya proje adımı..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            <input type="text" id="task-project" placeholder="Proje/Kategori (Örn: Ev Tadilatı)" class="sm:w-48 px-4 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            <input type="date" id="task-due" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 px-2">
+              <input type="checkbox" id="task-shared" /> Ortak
+            </label>
+            <button onclick="addTask()" class="px-6 py-2.5 bg-indigo-600 text-white font-bold rounded-xl text-sm hover:bg-indigo-700">Ekle</button>
+          </div>
+        </div>
+
+        <div id="tasks-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- 4. HEDEFLER VE ALIŞKANLIK TAKİBİ -->
+      <section id="tab-goals" class="tab-content hidden space-y-6">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-800">Yıllık Hedefler & Alışkanlık Zinciri</h2>
+          <p class="text-sm text-slate-500">Küçük alışkanlıklar, büyük değişimler yaratır.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Alışkanlık Takibi -->
+          <div class="glass-card p-6 space-y-4">
+            <h3 class="font-bold text-slate-800">Günlük Alışkanlıklarım</h3>
+            <div class="flex gap-2">
+              <input type="text" id="habit-name" placeholder="Örn: 30 dk Egzersiz, 2.5L Su, Kitap..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+              <button onclick="addHabit()" class="px-4 py-2 bg-purple-600 text-white font-bold rounded-xl text-sm">Ekle</button>
+            </div>
+            <div id="habits-container" class="space-y-3"></div>
+          </div>
+
+          <!-- Yıllık Hedefler -->
+          <div class="glass-card p-6 space-y-4">
+            <h3 class="font-bold text-slate-800">Yılın Hedefleri</h3>
+            <div class="flex gap-2">
+              <input type="text" id="goal-title" placeholder="Örn: Acil durum fonu oluşturmak" class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+              <button onclick="addGoal()" class="px-4 py-2 bg-indigo-600 text-white font-bold rounded-xl text-sm">Hedef Ekle</button>
+            </div>
+            <div id="goals-container" class="space-y-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. FİNANS VE BÜTÇE -->
+      <section id="tab-finance" class="tab-content hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-800">Harcamalar ve Bütçe</h2>
+            <p class="text-sm text-slate-500">Gelir, gider ve birikim hedeflerinizi otomatik hesaplayın</p>
+          </div>
+        </div>
+
+        <!-- ÖZET KUTULARI -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="glass-card p-5 border-l-4 border-emerald-500">
+            <p class="text-xs font-bold text-slate-400 uppercase">Toplam Gelir</p>
+            <p id="fin-income" class="text-2xl font-extrabold text-emerald-600 mt-1">0 ₺</p>
+          </div>
+          <div class="glass-card p-5 border-l-4 border-rose-500">
+            <p class="text-xs font-bold text-slate-400 uppercase">Toplam Gider</p>
+            <p id="fin-expense" class="text-2xl font-extrabold text-rose-600 mt-1">0 ₺</p>
+          </div>
+          <div class="glass-card p-5 border-l-4 border-indigo-500">
+            <p class="text-xs font-bold text-slate-400 uppercase">Net Birikim / Kalan</p>
+            <p id="fin-net" class="text-2xl font-extrabold text-indigo-600 mt-1">0 ₺</p>
+          </div>
+        </div>
+
+        <!-- İŞLEM EKLE -->
+        <div class="glass-card p-6">
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
+            <select id="fin-type" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold">
+              <option value="expense">➖ Gider</option>
+              <option value="income">➕ Gelir</option>
+            </select>
+            <select id="fin-cat" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+              <option value="Gıda & Market">🛒 Gıda & Market</option>
+              <option value="Ev & Fatura">🏠 Ev & Fatura</option>
+              <option value="Ulaşım & Yakıt">🚗 Ulaşım & Yakıt</option>
+              <option value="Sağlık">💊 Sağlık</option>
+              <option value="Sosyal & Eğlence">🎉 Sosyal & Eğlence</option>
+              <option value="Maaş / Ek Gelir">💰 Maaş / Ek Gelir</option>
+              <option value="Diğer">📦 Diğer</option>
+            </select>
+            <input type="text" id="fin-desc" placeholder="Açıklama" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            <input type="number" id="fin-amount" placeholder="Tutar (₺)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            <button onclick="addFinance()" class="bg-indigo-600 text-white font-bold rounded-xl py-2.5 text-sm hover:bg-indigo-700">Kaydet</button>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 mt-3 cursor-pointer">
+            <input type="checkbox" id="fin-shared" checked /> Ortak Aile Bütçesine İşle
+          </label>
+        </div>
+
+        <div class="glass-card p-6">
+          <h3 class="font-bold text-slate-800 mb-4">Son Finansal Hareketler</h3>
+          <div id="finance-list" class="divide-y divide-slate-100"></div>
+        </div>
+      </section>
+
+      <!-- 6. ORTAK ALIŞVERİŞ LİSTESİ (REYON BAZLI + ANLIK SENKRON) -->
+      <section id="tab-shopping" class="tab-content hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-800 flex items-center gap-2">
+              Ortak Alışveriş Listesi <span class="text-xs bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full font-bold">Canlı Senkronize</span>
+            </h2>
+            <p class="text-sm text-slate-500">Eşinizle aynı anda market reyonlarına göre listeyi yönetin</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="clearCheckedShopping()" class="px-4 py-2 bg-rose-50 text-rose-600 font-bold rounded-xl text-xs hover:bg-rose-100">Alınanları Temizle</button>
+            <button onclick="printSection('shopping-print')" class="px-4 py-2 bg-slate-800 text-white font-bold rounded-xl text-xs flex items-center gap-1.5">
+              <i data-lucide="printer" class="w-4 h-4"></i> Yazdır
+            </button>
+          </div>
+        </div>
+
+        <div class="glass-card p-5">
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input type="text" id="shop-item" placeholder="Ürün adı ve miktar (Örn: 2 kg Domates)" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            <select id="shop-aisle" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium">
+              <option value="Meyve & Sebze">🥦 Meyve & Sebze</option>
+              <option value="Et, Süt & Kahvaltılık">🧀 Et, Süt & Kahvaltılık</option>
+              <option value="Kuru Gıda & Bakliyat">🍝 Kuru Gıda & Bakliyat</option>
+              <option value="Temizlik & Kağıt">🧼 Temizlik & Kağıt</option>
+              <option value="Diğer & Manav/Fırın">🥖 Diğer & Fırın</option>
+            </select>
+            <button onclick="addShoppingItem()" class="px-6 py-2.5 bg-emerald-600 text-white font-bold rounded-xl text-sm hover:bg-emerald-700">Listeye Ekle</button>
+          </div>
+        </div>
+
+        <div id="shopping-print" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </section>
+
+      <!-- 7. HAFTALIK YEMEK MENÜSÜ & TARİF DEFTERİ -->
+      <section id="tab-kitchen" class="tab-content hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-800">Haftalık Menü & Tarif Defteri</h2>
+            <p class="text-sm text-slate-500">Akşam ne pişirsek derdine son; ortak menü ve pratik tarifler</p>
+          </div>
+          <button onclick="printSection('menu-print')" class="px-4 py-2 bg-slate-800 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 w-fit">
+            <i data-lucide="printer" class="w-4 h-4"></i> Menüyü Yazdır (Buzdolabı)
+          </button>
+        </div>
+
+        <!-- Haftalık Menü Planlayıcı -->
+        <div id="menu-print" class="glass-card p-6 space-y-4">
+          <h3 class="font-bold text-slate-800">7 Günlük Ortak Yemek Planı</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3" id="weekly-menu-grid"></div>
+        </div>
+
+        <!-- Tarif Defteri -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="glass-card p-6 space-y-3 h-fit">
+            <h3 class="font-bold text-slate-800">Yeni Tarif Kaydet</h3>
+            <input type="text" id="rec-title" placeholder="Tarif Adı (Örn: Fırında Somon)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+            <input type="text" id="rec-time" placeholder="Süre & Porsiyon (Örn: 30 dk / 2 Kişilik)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+            <textarea id="rec-ingredients" rows="3" placeholder="Malzemeler (Virgülle ayırın: Somon, Zeytinyağı, Limon...)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
+            <textarea id="rec-steps" rows="3" placeholder="Yapılış adımları..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
+            <button onclick="addRecipe()" class="w-full py-2.5 bg-indigo-600 text-white font-bold rounded-xl text-sm">Tarifi Kaydet</button>
+          </div>
+
+          <div class="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4" id="recipes-container"></div>
+        </div>
+      </section>
+
+      <!-- 8. EV, ERZAK ENVANTERİ, TEMİZLİK & SÜRESİ DOLAN BELGELER -->
+      <section id="tab-home_care" class="tab-content hidden space-y-6">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-800">Ev Düzeni, Erzak SKT & Önemli Belgeler</h2>
+          <p class="text-sm text-slate-500">Kiler/dondurucu stoğu, temizlik rutini ve ehliyet/sigorta/muayene bitiş tarihleri</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Erzak Envanteri -->
+          <div class="glass-card p-6 space-y-4">
+            <h3 class="font-bold text-slate-800 flex items-center gap-2"><i data-lucide="package" class="w-4 h-4 text-amber-600"></i> Mutfak & Dondurucu Envanteri</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input type="text" id="inv-name" placeholder="Ürün (Örn: Zeytinyağı)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              <input type="text" id="inv-qty" placeholder="Miktar (2 Lt)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              <input type="date" id="inv-exp" title="Son Kullanma Tarihi" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            </div>
+            <button onclick="addInventory()" class="w-full py-2 bg-amber-600 text-white font-bold rounded-xl text-sm">Envantere Ekle</button>
+            <div id="inventory-list" class="divide-y divide-slate-100 text-sm"></div>
+          </div>
+
+          <!-- Süresi Dolan Belgeler & Aile Bilgi Kartı -->
+          <div class="glass-card p-6 space-y-4">
+            <h3 class="font-bold text-slate-800 flex items-center gap-2"><i data-lucide="file-warning" class="w-4 h-4 text-rose-600"></i> Süresi Dolan Belgeler & Evrak Takibi</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input type="text" id="doc-name" placeholder="Belge (Örn: Araç Muayene)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              <input type="text" id="doc-owner" placeholder="Kime Ait" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              <input type="date" id="doc-exp" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            </div>
+            <button onclick="addDoc()" class="w-full py-2 bg-rose-600 text-white font-bold rounded-xl text-sm">Belge Tarihi Ekle</button>
+            <div id="docs-list" class="divide-y divide-slate-100 text-sm"></div>
+          </div>
+        </div>
+
+        <!-- Temizlik Rutinleri -->
+        <div class="glass-card p-6 space-y-4">
+          <h3 class="font-bold text-slate-800">Ortak Ev & Temizlik Rutinleri</h3>
+          <div class="flex gap-2">
+            <input type="text" id="clean-task" placeholder="Örn: Çarşafları değiştir, Filtreleri temizle..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+            <select id="clean-freq" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+              <option value="Günlük">Günlük</option>
+              <option value="Haftalık">Haftalık</option>
+              <option value="Aylık">Aylık</option>
+            </select>
+            <button onclick="addCleaning()" class="px-5 py-2 bg-indigo-600 text-white font-bold rounded-xl text-sm">Ekle</button>
+          </div>
+          <div id="cleaning-list" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- 9. SAĞLIK & SEYAHAT PLANLAYICI -->
+      <section id="tab-health_travel" class="tab-content hidden space-y-6">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-800">Sağlık, İlaç Takibi & Seyahat Planları</h2>
+          <p class="text-sm text-slate-500">Takviye/ilaç saatleri ve ortak tatil/bavul hazırlıkları</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- İlaç ve Takviye Takibi -->
+          <div class="glass-card p-6 space-y-4">
+            <h3 class="font-bold text-slate-800">İlaç & Takviye Çizelgesi</h3>
+            <div class="grid grid-cols-3 gap-2">
+              <input type="text" id="med-name" placeholder="İlaç/Vitamin" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              <input type="text" id="med-dose" placeholder="Doz (1 Tablet)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              <input type="text" id="med-time" placeholder="Saat / Not" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            </div>
+            <button onclick="addMed()" class="w-full py-2 bg-teal-600 text-white font-bold rounded-xl text-sm">Takviye Ekle</button>
+            <div id="meds-list" class="divide-y divide-slate-100 text-sm"></div>
+          </div>
+
+          <!-- Ortak Seyahat Planı -->
+          <div class="glass-card p-6 space-y-4">
+            <h3 class="font-bold text-slate-800">Ortak Seyahat & Kaçamak Planı</h3>
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" id="trv-dest" placeholder="Rota (Örn: Kapadokya)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              <input type="text" id="trv-dates" placeholder="Tarih Aralığı" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              <input type="text" id="trv-budget" placeholder="Tahmini Bütçe (₺)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              <input type="text" id="trv-pack" placeholder="Bavul / Kontrol Notu" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            </div>
+            <button onclick="addTravel()" class="w-full py-2 bg-sky-600 text-white font-bold rounded-xl text-sm">Seyahat Planı Oluştur</button>
+            <div id="travel-list" class="space-y-3 text-sm"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. NOTLAR, İSTEK LİSTESİ VE HEDİYE FİKİRLERİ -->
+      <section id="tab-notes" class="tab-content hidden space-y-6">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-800">Notlar, Fikirler & Hediye Listesi</h2>
+          <p class="text-sm text-slate-500">Aklınızdakileri kaybetmeyin; fikirler, istek listesi ve değerlendirme notları</p>
+        </div>
+
+        <div class="glass-card p-6 space-y-3">
+          <div class="flex flex-col sm:flex-row gap-3">
+            <select id="note-cat" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold">
+              <option value="Hızlı Not">📝 Hızlı Not</option>
+              <option value="İstek Listesi">✨ İstek Listesi</option>
+              <option value="Hediye Fikri">🎁 Hediye Fikri</option>
+              <option value="Değerlendirme">⭐ Dönem Değerlendirmesi</option>
+            </select>
+            <input type="text" id="note-title" placeholder="Başlık..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 px-2">
+              <input type="checkbox" id="note-shared" checked /> Ortak
+            </label>
+          </div>
+          <textarea id="note-body" rows="2" placeholder="Detayları buraya yazın..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm"></textarea>
+          <button onclick="addNote()" class="px-6 py-2.5 bg-indigo-600 text-white font-bold rounded-xl text-sm">Notu Kaydet</button>
+        </div>
+
+        <div id="notes-container" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    // İkonları Başlat
+    lucide.createIcons();
+
+    // Supabase İstemcisi
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let currentUser = null;
+    let allRecords = [];
+
+    const DAYS_TR = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+
+    // Tarih Başlığı
+    document.getElementById('current-date-str').innerText = new Date().toLocaleDateString('tr-TR', {
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+    });
+
+    // OTURUM KONTROLÜ
+    async function initAuth() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) {
+        onLoginSuccess(session.user);
+      }
+    }
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
+      const errEl = document.getElementById('auth-error');
+      errEl.classList.add('hidden');
+
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        errEl.innerText = "Giriş başarısız: E-posta veya şifre hatalı.";
+        errEl.classList.remove('hidden');
+      } else {
+        onLoginSuccess(data.user);
+      }
+    });
+
+    async function onLoginSuccess(user) {
+      currentUser = user;
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-screen').classList.remove('hidden');
+      document.getElementById('user-email-display').innerText = user.email;
+      document.getElementById('user-avatar').innerText = user.email[0].toUpperCase();
+
+      await fetchAllData();
+      subscribeRealtime();
+    }
+
+    async function logout() {
+      await sb.auth.signOut();
+      location.reload();
+    }
+
+    // VERİ ÇEKME VE REALTIME ABONELİK
+    async function fetchAllData() {
+      const { data, error } = await sb.from('planner_data').select('*').order('created_at', { ascending: false });
+      if (!error && data) {
+        allRecords = data;
+        renderAll();
+      }
+    }
+
+    function subscribeRealtime() {
+      sb.channel('planner-changes')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'planner_data' }, () => {
+          fetchAllData();
+        })
+        .subscribe();
+    }
+
+    // VERİ EKLEME / GÜNCELLEME / SİLME YARDIMCILARI
+    async function insertRecord(module, data, isShared = false) {
+      await sb.from('planner_data').insert([{
+        user_id: currentUser.id,
+        user_email: currentUser.email,
+        module,
+        is_shared: isShared,
+        data
+      }]);
+      await fetchAllData();
+    }
+
+    async function updateRecord(id, newData) {
+      await sb.from('planner_data').update({ data: newData }).eq('id', id);
+      await fetchAllData();
+    }
+
+    async function deleteRecord(id) {
+      await sb.from('planner_data').delete().eq('id', id);
+      await fetchAllData();
+    }
+
+    // SEKME GEÇİŞLERİ
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+      
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.dataset.tab === tabId) btn.classList.add('active');
+      });
+    }
+
+    // YAZDIRMA FONKSİYONU
+    function printSection(elementId) {
+      const el = document.getElementById(elementId);
+      el.id = 'printable-area';
+      window.print();
+      el.id = elementId;
+    }
+
+    // --- MODÜL FONKSİYONLARI ---
+
+    // 1. TAKVİM
+    async function addEvent() {
+      const title = document.getElementById('ev-title').value.trim();
+      const date = document.getElementById('ev-date').value;
+      const time = document.getElementById('ev-time').value;
+      const type = document.getElementById('ev-type').value;
+      const isShared = document.getElementById('ev-shared').checked;
+      if (!title || !date) return alert("Başlık ve tarih giriniz.");
+      await insertRecord('events', { title, date, time, type }, isShared);
+      document.getElementById('ev-title').value = '';
+    }
+
+    // 2. GÖREVLER
+    async function addTask() {
+      const title = document.getElementById('task-title').value.trim();
+      const project = document.getElementById('task-project').value.trim() || 'Genel';
+      const due = document.getElementById('task-due').value;
+      const isShared = document.getElementById('task-shared').checked;
+      if (!title) return;
+      await insertRecord('tasks', { title, project, due, done: false }, isShared);
+      document.getElementById('task-title').value = '';
+    }
+
+    // 3. ALIŞKANLIK & HEDEFLER
+    async function addHabit() {
+      const name = document.getElementById('habit-name').value.trim();
+      if (!name) return;
+      await insertRecord('habits', { name, completedDates: [] }, false);
+      document.getElementById('habit-name').value = '';
+    }
+
+    async function toggleHabitToday(id) {
+      const rec = allRecords.find(r => r.id === id);
+      const today = new Date().toISOString().split('T')[0];
+      let dates = rec.data.completedDates || [];
+      if (dates.includes(today)) dates = dates.filter(d => d !== today);
+      else dates.push(today);
+      await updateRecord(id, { ...rec.data, completedDates: dates });
+    }
+
+    async function addGoal() {
+      const title = document.getElementById('goal-title').value.trim();
+      if (!title) return;
+      await insertRecord('goals', { title, progress: 0 }, false);
+      document.getElementById('goal-title').value = '';
+    }
+
+    // 4. FİNANS
+    async function addFinance() {
+      const type = document.getElementById('fin-type').value;
+      const category = document.getElementById('fin-cat').value;
+      const desc = document.getElementById('fin-desc').value.trim() || category;
+      const amount = parseFloat(document.getElementById('fin-amount').value);
+      const isShared = document.getElementById('fin-shared').checked;
+      if (!amount || amount <= 0) return;
+      await insertRecord('finance', { type, category, desc, amount, date: new Date().toLocaleDateString('tr-TR') }, isShared);
+      document.getElementById('fin-desc').value = '';
+      document.getElementById('fin-amount').value = '';
+    }
+
+    // 5. ORTAK ALIŞVERİŞ
+    async function addShoppingItem() {
+      const item = document.getElementById('shop-item').value.trim();
+      const aisle = document.getElementById('shop-aisle').value;
+      if (!item) return;
+      await insertRecord('shopping', { item, aisle, checked: false }, true);
+      document.getElementById('shop-item').value = '';
+    }
+
+    async function clearCheckedShopping() {
+      const checked = allRecords.filter(r => r.module === 'shopping' && r.data.checked);
+      for (const rec of checked) {
+        await sb.from('planner_data').delete().eq('id', rec.id);
+      }
+      await fetchAllData();
+    }
+
+    // 6. MENÜ & TARİFLER
+    async function saveDayMenu(day, mealText) {
+      const existing = allRecords.find(r => r.module === 'menu' && r.data.day === day);
+      if (existing) {
+        await updateRecord(existing.id, { day, meal: mealText });
+      } else {
+        await insertRecord('menu', { day, meal: mealText }, true);
+      }
+    }
+
+    async function addRecipe() {
+      const title = document.getElementById('rec-title').value.trim();
+      const time = document.getElementById('rec-time').value.trim();
+      const ingredients = document.getElementById('rec-ingredients').value.trim();
+      const steps = document.getElementById('rec-steps').value.trim();
+      if (!title) return;
+      await insertRecord('recipes', { title, time, ingredients, steps }, true);
+      document.getElementById('rec-title').value = '';
+      document.getElementById('rec-ingredients').value = '';
+      document.getElementById('rec-steps').value = '';
+    }
+
+    async function sendIngredientsToShop(ingredientsStr) {
+      const items = ingredientsStr.split(',').map(i => i.trim()).filter(Boolean);
+      for (const item of items) {
+        await sb.from('planner_data').insert([{
+          user_id: currentUser.id,
+          user_email: currentUser.email,
+          module: 'shopping',
+          is_shared: true,
+          data: { item, aisle: 'Kuru Gıda & Bakliyat', checked: false }
+        }]);
+      }
+      alert(`${items.length} malzeme Ortak Alışveriş Listesine eklendi!`);
+      await fetchAllData();
+    }
+
+    // 7. EV, ENVANTER & BELGELER
+    async function addInventory() {
+      const name = document.getElementById('inv-name').value.trim();
+      const qty = document.getElementById('inv-qty').value.trim();
+      const exp = document.getElementById('inv-exp').value;
+      if (!name) return;
+      await insertRecord('inventory', { name, qty, exp }, true);
+      document.getElementById('inv-name').value = '';
+      document.getElementById('inv-qty').value = '';
+    }
+
+    async function addDoc() {
+      const name = document.getElementById('doc-name').value.trim();
+      const owner = document.getElementById('doc-owner').value.trim();
+      const exp = document.getElementById('doc-exp').value;
+      if (!name || !exp) return;
+      await insertRecord('docs', { name, owner, exp }, true);
+      document.getElementById('doc-name').value = '';
+    }
+
+    async function addCleaning() {
+      const task = document.getElementById('clean-task').value.trim();
+      const freq = document.getElementById('clean-freq').value;
+      if (!task) return;
+      await insertRecord('cleaning', { task, freq, done: false }, true);
+      document.getElementById('clean-task').value = '';
+    }
+
+    // 8. SAĞLIK & SEYAHAT
+    async function addMed() {
+      const name = document.getElementById('med-name').value.trim();
+      const dose = document.getElementById('med-dose').value.trim();
+      const time = document.getElementById('med-time').value.trim();
+      if (!name) return;
+      await insertRecord('health', { name, dose, time }, false);
+      document.getElementById('med-name').value = '';
+    }
+
+    async function addTravel() {
+      const dest = document.getElementById('trv-dest').value.trim();
+      const dates = document.getElementById('trv-dates').value.trim();
+      const budget = document.getElementById('trv-budget').value.trim();
+      const pack = document.getElementById('trv-pack').value.trim();
+      if (!dest) return;
+      await insertRecord('travel', { dest, dates, budget, pack }, true);
+      document.getElementById('trv-dest').value = '';
+    }
+
+    // 9. NOTLAR
+    async function addNote() {
+      const cat = document.getElementById('note-cat').value;
+      const title = document.getElementById('note-title').value.trim();
+      const body = document.getElementById('note-body').value.trim();
+      const isShared = document.getElementById('note-shared').checked;
+      if (!title) return;
+      await insertRecord('notes', { cat, title, body }, isShared);
+      document.getElementById('note-title').value = '';
+      document.getElementById('note-body').value = '';
+    }
+
+    // --- TÜM ARAYÜZÜ ÇİZME (RENDER) ---
+    function renderAll() {
+      const todayStr = new Date().toISOString().split('T')[0];
+
+      // 1. Görevler
+      const tasks = allRecords.filter(r => r.module === 'tasks');
+      const activeTasks = tasks.filter(t => !t.data.done);
+      document.getElementById('dash-task-count').innerText = `${activeTasks.length} Görev`;
+      
+      document.getElementById('dash-tasks-list').innerHTML = activeTasks.slice(0, 5).map(t => `
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50">
+          <label class="flex items-center gap-2.5 cursor-pointer">
+            <input type="checkbox" onchange="updateRecord('${t.id}', {...${JSON.stringify(t.data).replace(/"/g, '&quot;')}, done: true})" class="rounded text-indigo-600" />
+            <span class="font-medium text-slate-700">${t.data.title}</span>
+          </label>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-700">${t.data.project}</span>
+        </div>
+      `).join('') || '<p class="text-slate-400 text-xs">Bekleyen görev yok.</p>';
+
+      document.getElementById('tasks-container').innerHTML = tasks.map(t => `
+        <div class="glass-card p-4 flex items-center justify-between ${t.data.done ? 'opacity-60' : ''}">
+          <div class="flex items-center gap-3">
+            <input type="checkbox" ${t.data.done ? 'checked' : ''} onchange="updateRecord('${t.id}', {...${JSON.stringify(t.data).replace(/"/g, '&quot;')}, done: !${t.data.done}})" class="w-4 h-4 rounded text-indigo-600" />
+            <div>
+              <p class="font-bold text-sm ${t.data.done ? 'line-through text-slate-400' : 'text-slate-800'}">${t.data.title}</p>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-medium">${t.data.project}</span>
+                ${t.is_shared ? '<span class="text-[10px] bg-purple-100 text-purple-700 px-2 py-0.5 rounded font-bold">Ortak</span>' : ''}
+                ${t.data.due ? `<span class="text-[11px] text-slate-400">${t.data.due}</span>` : ''}
+              </div>
+            </div>
+          </div>
+          <button onclick="deleteRecord('${t.id}')" class="text-slate-400 hover:text-rose-500 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+        </div>
+      `).join('');
+
+      // 2. Etkinlikler
+      const events = allRecords.filter(r => r.module === 'events').sort((a,b) => a.data.date.localeCompare(b.data.date));
+      document.getElementById('dash-events-list').innerHTML = events.slice(0, 4).map(e => `
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-purple-50/50">
+          <div>
+            <p class="font-semibold text-slate-800">${e.data.title}</p>
+            <p class="text-[11px] text-slate-500">${e.data.type}</p>
+          </div>
+          <span class="text-xs font-bold text-purple-700">${e.data.date} ${e.data.time || ''}</span>
+        </div>
+      `).join('') || '<p class="text-slate-400 text-xs">Yaklaşan etkinlik yok.</p>';
+
+      document.getElementById('events-container').innerHTML = events.map(e => `
+        <div class="py-3 flex items-center justify-between">
+          <div>
+            <span class="text-xs font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 mr-2">${e.data.type}</span>
+            <span class="font-bold text-slate-800 text-sm">${e.data.title}</span>
+            <p class="text-xs text-slate-500 mt-0.5">Tarih: ${e.data.date} ${e.data.time ? '• Saat: ' + e.data.time : ''} ${e.is_shared ? '• (Ortak)' : ''}</p>
+          </div>
+          <button onclick="deleteRecord('${e.id}')" class="text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+        </div>
+      `).join('') || '<p class="text-slate-400 text-sm py-4">Henüz kayıt eklenmedi.</p>';
+
+      // 3. Alışkanlıklar & Hedefler
+      const habits = allRecords.filter(r => r.module === 'habits');
+      document.getElementById('dash-habits-list').innerHTML = habits.map(h => {
+        const doneToday = (h.data.completedDates || []).includes(todayStr);
+        return `
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-orange-50/50">
+            <span class="font-medium text-slate-700">${h.data.name}</span>
+            <button onclick="toggleHabitToday('${h.id}')" class="px-3 py-1 rounded-lg text-xs font-bold transition ${doneToday ? 'bg-emerald-500 text-white' : 'bg-white border border-slate-200 text-slate-600'}">
+              ${doneToday ? '✓ Yapıldı' : 'Tamamla'}
+            </button>
+          </div>
+        `;
+      }).join('') || '<p class="text-slate-400 text-xs">Alışkanlık ekleyin.</p>';
+
+      document.getElementById('habits-container').innerHTML = habits.map(h => {
+        const count = (h.data.completedDates || []).length;
+        const doneToday = (h.data.completedDates || []).includes(todayStr);
+        return `
+          <div class="p-3.5 rounded-xl border border-slate-100 flex items-center justify-between">
+            <div>
+              <p class="font-bold text-sm text-slate-800">${h.data.name}</p>
+              <p class="text-xs text-slate-400">Toplam ${count} gün tamamlandı</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="toggleHabitToday('${h.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold ${doneToday ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-700'}">
+                ${doneToday ? 'Bugün Tamam ✓' : 'Bugünü İşaretle'}
+              </button>
+              <button onclick="deleteRecord('${h.id}')" class="text-slate-400 hover:text-rose-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const goals = allRecords.filter(r => r.module === 'goals');
+      document.getElementById('goals-container').innerHTML = goals.map(g => `
+        <div class="p-3.5 rounded-xl border border-slate-100 space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="font-bold text-sm text-slate-800">${g.data.title}</span>
+            <button onclick="deleteRecord('${g.id}')" class="text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          </div>
+          <div class="flex items-center gap-3">
+            <input type="range" min="0" max="100" value="${g.data.progress}" onchange="updateRecord('${g.id}', {title: '${g.data.title}', progress: this.value})" class="flex-1 accent-indigo-600" />
+            <span class="text-xs font-extrabold text-indigo-600">%${g.data.progress}</span>
+          </div>
+        </div>
+      `).join('');
+
+      // 4. Finans
+      const finances = allRecords.filter(r => r.module === 'finance');
+      let inc = 0, exp = 0;
+      finances.forEach(f => {
+        if (f.data.type === 'income') inc += Number(f.data.amount);
+        else exp += Number(f.data.amount);
+      });
+      const net = inc - exp;
+      document.getElementById('fin-income').innerText = `${inc.toLocaleString('tr-TR')} ₺`;
+      document.getElementById('fin-expense').innerText = `${exp.toLocaleString('tr-TR')} ₺`;
+      document.getElementById('fin-net').innerText = `${net.toLocaleString('tr-TR')} ₺`;
+      document.getElementById('dash-balance').innerText = `${net.toLocaleString('tr-TR')} ₺`;
+
+      document.getElementById('finance-list').innerHTML = finances.map(f => `
+        <div class="py-3 flex items-center justify-between">
+          <div>
+            <p class="font-bold text-sm text-slate-800">${f.data.desc} <span class="text-xs font-normal text-slate-400">(${f.data.category})</span></p>
+            <p class="text-[11px] text-slate-400">${f.data.date} • ${f.user_email}</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="font-extrabold text-sm ${f.data.type === 'income' ? 'text-emerald-600' : 'text-rose-600'}">
+              ${f.data.type === 'income' ? '+' : '-'}${Number(f.data.amount).toLocaleString('tr-TR')} ₺
+            </span>
+            <button onclick="deleteRecord('${f.id}')" class="text-slate-300 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          </div>
+        </div>
+      `).join('');
+
+      // 5. Ortak Alışveriş Listesi
+      const shopItems = allRecords.filter(r => r.module === 'shopping');
+      const unbought = shopItems.filter(s => !s.data.checked);
+      document.getElementById('dash-shop-count').innerText = `${unbought.length} Ürün`;
+
+      const aisles = ['Meyve & Sebze', 'Et, Süt & Kahvaltılık', 'Kuru Gıda & Bakliyat', 'Temizlik & Kağıt', 'Diğer & Manav/Fırın'];
+      document.getElementById('shopping-print').innerHTML = aisles.map(aisle => {
+        const items = shopItems.filter(s => s.data.aisle === aisle);
+        return `
+          <div class="glass-card p-5 space-y-3">
+            <h4 class="font-extrabold text-sm text-slate-800 border-b border-slate-100 pb-2">${aisle} (${items.length})</h4>
+            <div class="space-y-2">
+              ${items.map(i => `
+                <div class="flex items-center justify-between text-sm">
+                  <label class="flex items-center gap-2.5 cursor-pointer flex-1">
+                    <input type="checkbox" ${i.data.checked ? 'checked' : ''} onchange="updateRecord('${i.id}', {...${JSON.stringify(i.data).replace(/"/g, '&quot;')}, checked: !${i.data.checked}})" class="w-4 h-4 rounded text-emerald-600" />
+                    <span class="${i.data.checked ? 'line-through text-slate-400' : 'text-slate-700 font-medium'}">${i.data.item}</span>
+                  </label>
+                  <button onclick="deleteRecord('${i.id}')" class="text-slate-300 hover:text-rose-500 no-print"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                </div>
+              `).join('') || '<p class="text-xs text-slate-300">Boş</p>'}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 6. Haftalık Menü & Tarifler
+      const menus = allRecords.filter(r => r.module === 'menu');
+      document.getElementById('weekly-menu-grid').innerHTML = DAYS_TR.map(day => {
+        const rec = menus.find(m => m.data.day === day);
+        const val = rec ? rec.data.meal : '';
+        return `
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100 space-y-2">
+            <p class="text-xs font-extrabold text-indigo-600 uppercase">${day}</p>
+            <textarea rows="3" onblur="saveDayMenu('${day}', this.value)" placeholder="Menü yazın..." class="w-full bg-white p-2 rounded-xl border border-slate-200 text-xs focus:ring-1 focus:ring-indigo-500 outline-none">${val}</textarea>
+          </div>
+        `;
+      }).join('');
+
+      const recipes = allRecords.filter(r => r.module === 'recipes');
+      document.getElementById('recipes-container').innerHTML = recipes.map(r => `
+        <div class="glass-card p-5 space-y-3 flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-start">
+              <h4 class="font-extrabold text-slate-800">${r.data.title}</h4>
+              <button onclick="deleteRecord('${r.id}')" class="text-slate-300 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </div>
+            <p class="text-xs text-indigo-600 font-semibold mt-0.5">${r.data.time || ''}</p>
+            <p class="text-xs text-slate-600 mt-2"><strong>Malzemeler:</strong> ${r.data.ingredients}</p>
+            <p class="text-xs text-slate-500 mt-1">${r.data.steps}</p>
+          </div>
+          <button onclick="sendIngredientsToShop('${r.data.ingredients.replace(/'/g, "\\'")}')" class="w-full py-2 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-bold rounded-xl text-xs transition">
+            + Malzemeleri Alışveriş Listesine At
+          </button>
+        </div>
+      `).join('');
+
+      // 7. Erzak Envanteri & Belgeler & Temizlik
+      const invs = allRecords.filter(r => r.module === 'inventory');
+      const docs = allRecords.filter(r => r.module === 'docs');
+      let alertCount = 0;
+
+      const isExpiringSoon = (dateStr) => {
+        if (!dateStr) return false;
+        const diff = (new Date(dateStr) - new Date()) / (1000 * 60 * 60 * 24);
+        return diff <= 30; // 30 gün veya daha az kaldıysa uyarı ver
+      };
+
+      document.getElementById('inventory-list').innerHTML = invs.map(i => {
+        const warn = isExpiringSoon(i.data.exp);
+        if (warn) alertCount++;
+        return `
+          <div class="py-2.5 flex items-center justify-between">
+            <div>
+              <span class="font-bold text-slate-800">${i.data.name}</span> <span class="text-xs text-slate-500">(${i.data.qty})</span>
+              ${i.data.exp ? `<span class="ml-2 text-[11px] px-2 py-0.5 rounded font-bold ${warn ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-600'}">SKT: ${i.data.exp}</span>` : ''}
+            </div>
+            <button onclick="deleteRecord('${i.id}')" class="text-slate-300 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('docs-list').innerHTML = docs.map(d => {
+        const warn = isExpiringSoon(d.data.exp);
+        if (warn) alertCount++;
+        return `
+          <div class="py-2.5 flex items-center justify-between">
+            <div>
+              <span class="font-bold text-slate-800">${d.data.name}</span> <span class="text-xs text-slate-500">(${d.data.owner})</span>
+              <span class="ml-2 text-[11px] px-2 py-0.5 rounded font-bold ${warn ? 'bg-rose-100 text-rose-700' : 'bg-amber-50 text-amber-700'}">Bitiş: ${d.data.exp}</span>
+            </div>
+            <button onclick="deleteRecord('${d.id}')" class="text-slate-300 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('dash-alert-count').innerText = `${alertCount} Uyarı`;
+
+      const cleans = allRecords.filter(r => r.module === 'cleaning');
+      document.getElementById('cleaning-list').innerHTML = cleans.map(c => `
+        <div class="p-3 rounded-xl bg-slate-50 flex items-center justify-between">
+          <label class="flex items-center gap-2 text-sm cursor-pointer">
+            <input type="checkbox" ${c.data.done ? 'checked' : ''} onchange="updateRecord('${c.id}', {...${JSON.stringify(c.data).replace(/"/g, '&quot;')}, done: !${c.data.done}})" class="rounded text-indigo-600" />
+            <span class="${c.data.done ? 'line-through text-slate-400' : 'font-medium text-slate-700'}">${c.data.task}</span>
+          </label>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-bold bg-white px-2 py-0.5 rounded border border-slate-200">${c.data.freq}</span>
+            <button onclick="deleteRecord('${c.id}')" class="text-slate-300 hover:text-rose-500"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+          </div>
+        </div>
+      `).join('');
+
+      // 8. Sağlık & Seyahat
+      const meds = allRecords.filter(r => r.module === 'health');
+      document.getElementById('meds-list').innerHTML = meds.map(m => `
+        <div class="py-2.5 flex items-center justify-between">
+          <div>
+            <p class="font-bold text-slate-800">${m.data.name} <span class="text-xs font-normal text-teal-600">(${m.data.dose})</span></p>
+            <p class="text-xs text-slate-400">${m.data.time}</p>
+          </div>
+          <button onclick="deleteRecord('${m.id}')" class="text-slate-300 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+        </div>
+      `).join('');
+
+      const travels = allRecords.filter(r => r.module === 'travel');
+      document.getElementById('travel-list').innerHTML = travels.map(t => `
+        <div class="p-4 rounded-xl bg-sky-50/70 border border-sky-100 space-y-1">
+          <div class="flex justify-between">
+            <h4 class="font-extrabold text-sky-900">✈️ ${t.data.dest}</h4>
+            <button onclick="deleteRecord('${t.id}')" class="text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          </div>
+          <p class="text-xs text-sky-700 font-semibold">${t.data.dates} • Bütçe: ${t.data.budget} ₺</p>
+          <p class="text-xs text-slate-600 mt-1"><strong>Kontrol / Bavul:</strong> ${t.data.pack}</p>
+        </div>
+      `).join('');
+
+      // 9. Notlar
+      const notes = allRecords.filter(r => r.module === 'notes');
+      document.getElementById('notes-container').innerHTML = notes.map(n => `
+        <div class="glass-card p-5 space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${n.data.cat}</span>
+            <button onclick="deleteRecord('${n.id}')" class="text-slate-300 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          </div>
+          <h4 class="font-bold text-slate-800">${n.data.title}</h4>
+          <p class="text-xs text-slate-600 whitespace-pre-line">${n.data.body}</p>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    initAuth();
+  </script>
+</body>
+</html>
