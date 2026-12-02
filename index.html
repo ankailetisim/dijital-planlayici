@@ -33,6 +33,13 @@
     }
     .toast-enter { animation: slideInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 14px rgba(239, 68, 68, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    .mic-recording { animation: pulseRing 1.4s infinite; background: #ef4444 !important; }
+
     /* Yazdırma (Buzdolabı Çıktısı) Stilleri */
     @media print {
       body * { visibility: hidden; }
@@ -871,6 +878,118 @@
     </div>
   </div>
 
+  <!-- HIZLI EKLE (+) YÜZEN BUTONU & SESLİ KAYIT TETİKLEYİCİ -->
+  <div id="quick-fab-wrapper" class="hidden fixed bottom-6 right-5 z-40 flex items-center gap-2.5 no-print">
+    <button onclick="openQuickAddModal(true)" title="Sesle Söyle Kaydet" class="w-12 h-12 rounded-full bg-white text-indigo-600 border border-indigo-100 shadow-lg hover:bg-indigo-50 flex items-center justify-center transition active:scale-95">
+      <i data-lucide="mic" class="w-5 h-5"></i>
+    </button>
+    <button onclick="openQuickAddModal(false)" title="Hızlı Ekle (+)" class="w-14 h-14 rounded-full bg-gradient-to-tr from-indigo-600 to-purple-600 text-white shadow-xl shadow-indigo-300/60 hover:opacity-95 flex items-center justify-center transition active:scale-95">
+      <i data-lucide="plus" class="w-7 h-7"></i>
+    </button>
+  </div>
+
+  <!-- HIZLI EKLE & SESLİ KOMUT MODALI -->
+  <div id="quick-add-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeQuickAddModal()">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 border border-slate-100 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white flex items-center justify-center"><i data-lucide="zap" class="w-5 h-5"></i></div>
+          <div>
+            <h3 class="font-extrabold text-slate-800 text-base">Hızlı Ekle & Sesli Asistan</h3>
+            <p class="text-xs text-slate-500">Konuşun veya hızlıca yazın; modülü ve tutarı otomatik ayıralım</p>
+          </div>
+        </div>
+        <button onclick="closeQuickAddModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <!-- Sesli Komut Alanı -->
+      <div class="p-4 rounded-2xl bg-gradient-to-br from-indigo-50/90 via-purple-50/70 to-pink-50/60 border border-indigo-100 space-y-3">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex-1">
+            <p id="voice-status-text" class="text-xs font-extrabold text-indigo-900">🎙️ Mikrofona dokunun ve doğal cümle kurun</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Örn: <em>"Market listesine 2 litre süt ekle"</em> veya <em>"Bugün 450 lira yakıt gideri yaz"</em></p>
+          </div>
+          <button type="button" id="voice-mic-btn" onclick="toggleVoiceRecognition()" class="w-12 h-12 rounded-2xl bg-indigo-600 text-white shadow-md flex items-center justify-center flex-shrink-0 transition active:scale-95">
+            <i data-lucide="mic" class="w-6 h-6"></i>
+          </button>
+        </div>
+
+        <div class="flex gap-2">
+          <input type="text" id="quick-smart-input" oninput="parseSmartCommand(this.value)" placeholder="Cümleniz buraya yazılır (veya elle yazabilirsiniz)..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-indigo-200/80 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+          <button type="button" onclick="parseSmartCommand(document.getElementById('quick-smart-input').value)" class="px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50">Çözümle</button>
+        </div>
+      </div>
+
+      <!-- Algılanan / Düzenlenebilir Kayıt Önizleme Formu -->
+      <div class="space-y-3 pt-1">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Oluşturulacak Kayıt Özeti</span>
+          <span id="qa-detected-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">✨ Otomatik Algılama Hazır</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Hedef Modül</label>
+            <select id="qa-module" onchange="onQuickModuleChange()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50">
+              <option value="shopping">🛒 Ortak Alışveriş</option>
+              <option value="expense">➖ Finans (Gider)</option>
+              <option value="income">➕ Finans (Gelir)</option>
+              <option value="task">✅ Görev & Proje</option>
+              <option value="event">📅 Takvim & Özel Gün</option>
+              <option value="note">📝 Hızlı Not</option>
+            </select>
+          </div>
+          <div id="qa-extra-col">
+            <label id="qa-extra-label" class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Market Reyonu</label>
+            <select id="qa-aisle" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium">
+              <option value="Meyve & Sebze">🥦 Meyve & Sebze</option>
+              <option value="Et, Süt & Kahvaltılık">🧀 Et, Süt & Kahvaltılık</option>
+              <option value="Kuru Gıda & Bakliyat">🍝 Kuru Gıda & Bakliyat</option>
+              <option value="Temizlik & Kağıt">🧼 Temizlik & Kağıt</option>
+              <option value="Diğer & Manav/Fırın">🥖 Diğer & Fırın</option>
+            </select>
+            <input type="number" step="0.01" id="qa-amount" placeholder="Tutar (₺)" class="hidden w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold" />
+            <input type="date" id="qa-date" class="hidden w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+          </div>
+        </div>
+
+        <div id="qa-fin-cat-row" class="hidden grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Kategori</label>
+            <select id="qa-fin-cat" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+              <option value="Market & Gıda">🛒 Market & Gıda</option>
+              <option value="Yeme & İçme">🍽️ Yeme & İçme</option>
+              <option value="Ulaşım & Yakıt">🚕 Ulaşım & Yakıt</option>
+              <option value="Ev & Fatura">🏠 Ev & Fatura</option>
+              <option value="Sağlık & Spor">🏋️ Sağlık & Spor</option>
+              <option value="Abonelik">🔄 Abonelik</option>
+              <option value="Maaş & Ek Gelir">💰 Maaş & Ek Gelir</option>
+              <option value="Diğer">📦 Diğer</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Tarih</label>
+            <input type="date" id="qa-fin-date" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <div id="qa-icon-preview" class="w-11 h-11 rounded-xl bg-slate-100 flex items-center justify-center text-xl flex-shrink-0">🛒</div>
+          <input type="text" id="qa-title" oninput="updateQuickIconPreview()" placeholder="Kayıt başlığı / ürün adı..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold" />
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <label class="flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer">
+            <input type="checkbox" id="qa-shared" checked class="rounded text-indigo-600" /> Eşimle Ortak Paylaş
+          </label>
+          <button type="button" onclick="submitQuickAdd()" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-sm shadow-lg shadow-indigo-200 transition active:scale-95">
+            Hemen Kaydet
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- BİLDİRİM MERKEZİ, TELEFON ARKA PLAN İZNİ & ÖZEL SES TEST MODALI -->
   <div id="notif-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeNotificationCenter()">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-5 border border-slate-100 max-h-[90vh] overflow-y-auto">
@@ -1345,6 +1464,7 @@
       currentUser = user;
       document.getElementById('auth-screen').classList.add('hidden');
       document.getElementById('app-screen').classList.remove('hidden');
+      document.getElementById('quick-fab-wrapper').classList.remove('hidden');
       document.getElementById('user-email-display').innerText = user.email;
       document.getElementById('user-avatar').innerText = user.email[0].toUpperCase();
 
@@ -2643,6 +2763,305 @@
       }).join('');
 
       lucide.createIcons();
+    }
+
+
+    // =========================================================================
+    // 6. HIZLI EKLE (+) & TÜRKÇE SESLİ KOMUT ASİSTANI (WEB SPEECH API)
+    // =========================================================================
+    let speechRecognition = null;
+    let isListeningVoice = false;
+
+    function openQuickAddModal(autoStartMic = false) {
+      const todayIso = new Date().toISOString().split('T')[0];
+      document.getElementById('quick-smart-input').value = '';
+      document.getElementById('qa-title').value = '';
+      document.getElementById('qa-amount').value = '';
+      document.getElementById('qa-date').value = todayIso;
+      document.getElementById('qa-fin-date').value = todayIso;
+      document.getElementById('qa-module').value = 'shopping';
+      document.getElementById('qa-shared').checked = true;
+      onQuickModuleChange();
+      document.getElementById('quick-add-modal').classList.remove('hidden');
+      lucide.createIcons();
+
+      if (autoStartMic) {
+        setTimeout(() => toggleVoiceRecognition(), 200);
+      } else {
+        setTimeout(() => document.getElementById('quick-smart-input').focus(), 150);
+      }
+    }
+
+    function closeQuickAddModal() {
+      stopVoiceRecognition();
+      document.getElementById('quick-add-modal').classList.add('hidden');
+    }
+
+    function onQuickModuleChange() {
+      const mod = document.getElementById('qa-module').value;
+      const lbl = document.getElementById('qa-extra-label');
+      const aisleEl = document.getElementById('qa-aisle');
+      const amountEl = document.getElementById('qa-amount');
+      const dateEl = document.getElementById('qa-date');
+      const finCatRow = document.getElementById('qa-fin-cat-row');
+
+      aisleEl.classList.add('hidden');
+      amountEl.classList.add('hidden');
+      dateEl.classList.add('hidden');
+      finCatRow.classList.add('hidden');
+
+      if (mod === 'shopping') {
+        lbl.innerText = 'Market Reyonu';
+        aisleEl.classList.remove('hidden');
+      } else if (mod === 'expense' || mod === 'income') {
+        lbl.innerText = 'Tutar (₺)';
+        amountEl.classList.remove('hidden');
+        finCatRow.classList.remove('hidden');
+      } else if (mod === 'event' || mod === 'task') {
+        lbl.innerText = 'Tarih';
+        dateEl.classList.remove('hidden');
+      } else {
+        lbl.innerText = 'Kategori';
+        aisleEl.classList.add('hidden');
+      }
+      updateQuickIconPreview();
+    }
+
+    function updateQuickIconPreview() {
+      const mod = document.getElementById('qa-module').value;
+      const title = document.getElementById('qa-title').value;
+      const fallbacks = { shopping: '🛒', expense: '💸', income: '💰', task: '✅', event: '📅', note: '📝' };
+      document.getElementById('qa-icon-preview').innerText = detectSmartIcon(title, mod, fallbacks[mod] || '✨');
+    }
+
+    function detectAisleFromText(txt) {
+      const t = txt.toLocaleLowerCase('tr-TR');
+      if (['domates', 'salatalık', 'biber', 'patlıcan', 'elma', 'muz', 'meyve', 'sebze', 'patates', 'soğan', 'limon', 'ıspanak', 'marul', 'maydanoz', 'havuç'].some(k => t.includes(k))) return 'Meyve & Sebze';
+      if (['süt', 'yoğurt', 'peynir', 'kaşar', 'yumurta', 'tereyağı', 'zeytin', 'et', 'kıyma', 'tavuk', 'balık', 'sucuk', 'kahvaltı'].some(k => t.includes(k))) return 'Et, Süt & Kahvaltılık';
+      if (['makarna', 'pirinç', 'bulgur', 'mercimek', 'nohut', 'salça', 'zeytinyağı', 'un', 'şeker', 'çay', 'kahve'].some(k => t.includes(k))) return 'Kuru Gıda & Bakliyat';
+      if (['deterjan', 'şampuan', 'sabun', 'kağıt', 'havlu', 'tuvalet', 'peçete', 'çamaşır', 'temizlik'].some(k => t.includes(k))) return 'Temizlik & Kağıt';
+      return 'Diğer & Manav/Fırın';
+    }
+
+    function detectFinCatFromText(txt) {
+      const t = txt.toLocaleLowerCase('tr-TR');
+      if (['yakıt', 'benzin', 'mazot', 'taksi', 'otobüs', 'ulaşım', 'otopark', 'köprü', 'hgs'].some(k => t.includes(k))) return 'Ulaşım & Yakıt';
+      if (['market', 'migros', 'bim', 'a101', 'şok', 'manav', 'kasap', 'fırın', 'ekmek'].some(k => t.includes(k))) return 'Market & Gıda';
+      if (['yemek', 'kahve', 'restoran', 'kafe', 'kebap', 'pizza', 'burger', 'öğle', 'akşam'].some(k => t.includes(k))) return 'Yeme & İçme';
+      if (['fatura', 'elektrik', 'su ', 'doğalgaz', 'internet', 'kira', 'aidat', 'telefon'].some(k => t.includes(k))) return 'Ev & Fatura';
+      if (['doktor', 'eczane', 'ilaç', 'hastane', 'spor', 'diş'].some(k => t.includes(k))) return 'Sağlık & Spor';
+      if (['netflix', 'spotify', 'youtube', 'abonelik'].some(k => t.includes(k))) return 'Abonelik';
+      if (['maaş', 'prim', 'kira geliri', 'satış', 'ek gelir'].some(k => t.includes(k))) return 'Maaş & Ek Gelir';
+      return 'Diğer';
+    }
+
+    // Doğal Türkçe Cümle Çözümleyici ("Market listesine 2 litre süt ekle", "Bugün 450 lira yakıt gideri yaz")
+    function parseSmartCommand(rawText) {
+      if (!rawText || !rawText.trim()) return;
+      const lower = rawText.trim().toLocaleLowerCase('tr-TR');
+      const today = new Date();
+      const tomorrow = new Date(today);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const targetIsoDate = lower.includes('yarın') ? tomorrow.toISOString().split('T')[0] : today.toISOString().split('T')[0];
+
+      // 1. Finans / Harcama / Gelir Algılama
+      const moneyMatch = lower.match(/(\d+(?:[.,]\d+)?)\s*(?:tl|₺|lira|liralık)/i);
+      const isExpenseWord = ['gider', 'harcama', 'harcadım', 'ödedim', 'fatura', 'yakıt', 'benzin'].some(w => lower.includes(w));
+      const isIncomeWord = ['gelir', 'maaş', 'kazandım', 'tahsilat', 'yattı'].some(w => lower.includes(w));
+
+      if (moneyMatch || isExpenseWord || isIncomeWord) {
+        const mod = isIncomeWord && !isExpenseWord ? 'income' : 'expense';
+        document.getElementById('qa-module').value = mod;
+        onQuickModuleChange();
+
+        if (moneyMatch) {
+          const parsedAmt = parseFloat(moneyMatch[1].replace(',', '.'));
+          document.getElementById('qa-amount').value = parsedAmt;
+        }
+        document.getElementById('qa-fin-date').value = targetIsoDate;
+        document.getElementById('qa-fin-cat').value = detectFinCatFromText(lower);
+
+        // Açıklamayı temizle
+        let cleanDesc = rawText
+          .replace(/bugün|yarın|dün/gi, '')
+          .replace(/(\d+(?:[.,]\d+)?)\s*(?:tl|₺|lira|liralık)/gi, '')
+          .replace(/gideri|gider|geliri|gelir|harcaması|harcama|yaz|ekle|kaydet|olarak/gi, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (!cleanDesc) cleanDesc = document.getElementById('qa-fin-cat').value;
+        cleanDesc = cleanDesc.charAt(0).toLocaleUpperCase('tr-TR') + cleanDesc.slice(1);
+        document.getElementById('qa-title').value = cleanDesc;
+        document.getElementById('qa-detected-badge').innerText = mod === 'income' ? '💰 Gelir Algılandı' : '💸 Gider Algılandı';
+        updateQuickIconPreview();
+        return;
+      }
+
+      // 2. Takvim / Özel Gün / Randevu Algılama
+      if (['randevu', 'doğum günü', 'yıl dönümü', 'toplantı', 'doktor', 'diş', 'yarın saat', 'takvim'].some(w => lower.includes(w))) {
+        document.getElementById('qa-module').value = 'event';
+        onQuickModuleChange();
+        document.getElementById('qa-date').value = targetIsoDate;
+        let cleanEv = rawText
+          .replace(/takvime|etkinlik|olarak|ekle|kaydet|hatırlat/gi, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+        document.getElementById('qa-title').value = cleanEv.charAt(0).toLocaleUpperCase('tr-TR') + cleanEv.slice(1);
+        document.getElementById('qa-detected-badge').innerText = '📅 Takvim Kaydı Algılandı';
+        updateQuickIconPreview();
+        return;
+      }
+
+      // 3. Görev / Yapılacak Algılama
+      if (['görev', 'yapılacak', 'tamir', 'ara ', 'öde ', 'kontrol et'].some(w => lower.includes(w))) {
+        document.getElementById('qa-module').value = 'task';
+        onQuickModuleChange();
+        document.getElementById('qa-date').value = targetIsoDate;
+        let cleanTask = rawText
+          .replace(/görevlere|görev|olarak|ekle|kaydet/gi, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+        document.getElementById('qa-title').value = cleanTask.charAt(0).toLocaleUpperCase('tr-TR') + cleanTask.slice(1);
+        document.getElementById('qa-detected-badge').innerText = '✅ Görev Algılandı';
+        updateQuickIconPreview();
+        return;
+      }
+
+      // 4. Not Algılama
+      if (lower.startsWith('not ') || lower.includes('not al') || lower.includes('fikir') || lower.includes('hediye')) {
+        document.getElementById('qa-module').value = 'note';
+        onQuickModuleChange();
+        let cleanNote = rawText.replace(/^not\s+|not al|kaydet|ekle/gi, '').trim();
+        document.getElementById('qa-title').value = cleanNote.charAt(0).toLocaleUpperCase('tr-TR') + cleanNote.slice(1);
+        document.getElementById('qa-detected-badge').innerText = '📝 Hızlı Not Algılandı';
+        updateQuickIconPreview();
+        return;
+      }
+
+      // 5. Varsayılan: Ortak Alışveriş Listesi ("Market listesine 2 litre süt ekle")
+      document.getElementById('qa-module').value = 'shopping';
+      onQuickModuleChange();
+      let cleanShop = rawText
+        .replace(/market listesine|alışveriş listesine|listeye|markete|ekle|alınacak|alalım|yaz/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (!cleanShop) cleanShop = rawText.trim();
+      cleanShop = cleanShop.charAt(0).toLocaleUpperCase('tr-TR') + cleanShop.slice(1);
+      document.getElementById('qa-title').value = cleanShop;
+      document.getElementById('qa-aisle').value = detectAisleFromText(cleanShop);
+      document.getElementById('qa-detected-badge').innerText = '🛒 Alışveriş Ürünü Algılandı';
+      updateQuickIconPreview();
+    }
+
+    function toggleVoiceRecognition() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        alert('Tarayıcınız doğrudan ses tanımayı desteklemiyor; klavyenizdeki mikrofon tuşuyla metin kutusuna konuşabilirsiniz.');
+        return;
+      }
+
+      if (isListeningVoice) {
+        stopVoiceRecognition();
+        return;
+      }
+
+      speechRecognition = new SpeechRec();
+      speechRecognition.lang = 'tr-TR';
+      speechRecognition.interimResults = true;
+      speechRecognition.maxAlternatives = 1;
+
+      const micBtn = document.getElementById('voice-mic-btn');
+      const statusTxt = document.getElementById('voice-status-text');
+      const inputEl = document.getElementById('quick-smart-input');
+
+      speechRecognition.onstart = () => {
+        isListeningVoice = true;
+        micBtn.classList.add('mic-recording');
+        statusTxt.innerText = '🔴 Dinleniyor... Şimdi konuşun';
+      };
+
+      speechRecognition.onresult = (event) => {
+        let transcript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        inputEl.value = transcript;
+        parseSmartCommand(transcript);
+      };
+
+      speechRecognition.onerror = (event) => {
+        statusTxt.innerText = '⚠️ Mikrofon erişimi alınamadı (' + event.error + ')';
+        stopVoiceRecognition();
+      };
+
+      speechRecognition.onend = () => {
+        stopVoiceRecognition();
+        if (inputEl.value.trim()) {
+          statusTxt.innerText = '✅ Ses algılandı! Kontrol edip Kaydet'e basın';
+        }
+      };
+
+      speechRecognition.start();
+    }
+
+    function stopVoiceRecognition() {
+      isListeningVoice = false;
+      const micBtn = document.getElementById('voice-mic-btn');
+      if (micBtn) micBtn.classList.remove('mic-recording');
+      if (speechRecognition) {
+        try { speechRecognition.stop(); } catch (e) {}
+      }
+    }
+
+    async function submitQuickAdd() {
+      const mod = document.getElementById('qa-module').value;
+      const title = document.getElementById('qa-title').value.trim();
+      const isShared = document.getElementById('qa-shared').checked;
+
+      if (!title) return alert('Lütfen bir başlık veya ürün adı giriniz.');
+
+      if (mod === 'shopping') {
+        const aisle = document.getElementById('qa-aisle').value;
+        const icon = detectSmartIcon(title, aisle, '🛒');
+        await insertRecord('shopping', { item: title, aisle, checked: false, icon }, true);
+        triggerAppNotification('shopping', 'Ortak Listeye Eklendi', `${title} (${aisle})`, false);
+      } else if (mod === 'expense' || mod === 'income') {
+        const amount = parseFloat(document.getElementById('qa-amount').value);
+        if (!amount || amount <= 0) return alert('Lütfen tutar giriniz.');
+        const category = document.getElementById('qa-fin-cat').value;
+        const isoDate = document.getElementById('qa-fin-date').value || new Date().toISOString().split('T')[0];
+        const icon = detectSmartIcon(title, category, mod === 'income' ? '💰' : '💸');
+        await insertRecord('finance', {
+          type: mod,
+          category,
+          bucket: mod === 'income' ? 'Birikim' : 'Zorunlu',
+          desc: title,
+          amount,
+          isoDate,
+          date: isoDate.split('-').reverse().join('.'),
+          cardId: '',
+          icon
+        }, isShared);
+        triggerAppNotification('finance', mod === 'income' ? 'Hızlı Gelir Kaydedildi' : 'Hızlı Gider Kaydedildi', `${title}: ${amount.toLocaleString('tr-TR')} ₺`, false);
+      } else if (mod === 'task') {
+        const due = document.getElementById('qa-date').value;
+        const icon = detectSmartIcon(title, 'Genel', '✅');
+        await insertRecord('tasks', { title, project: 'Hızlı Görev', due, done: false, icon }, isShared);
+        triggerAppNotification('task', 'Görev Eklendi', title, false);
+      } else if (mod === 'event') {
+        const date = document.getElementById('qa-date').value || new Date().toISOString().split('T')[0];
+        const isSpecial = ['doğum günü', 'yıl dönümü', 'evlilik'].some(k => title.toLocaleLowerCase('tr-TR').includes(k));
+        const type = isSpecial ? 'Özel Gün' : 'Etkinlik';
+        const repeat = isSpecial ? 'yearly' : 'none';
+        const icon = detectSmartIcon(title, type, isSpecial ? '🎂' : '📅');
+        await insertRecord('events', { title, date, time: '', type, repeat, icon }, isShared);
+        triggerAppNotification('calendar', 'Takvime Eklendi', `${title} (${date})`, false);
+      } else if (mod === 'note') {
+        const icon = detectSmartIcon(title, 'Hızlı Not', '📝');
+        await insertRecord('notes', { cat: 'Hızlı Not', title, body: '', icon }, isShared);
+        triggerAppNotification('task', 'Not Kaydedildi', title, false);
+      }
+
+      closeQuickAddModal();
     }
 
     initAuth();
