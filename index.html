@@ -348,8 +348,17 @@
             </div>
             <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
               <div class="flex flex-wrap items-center gap-4">
-                <select id="fin-card-id" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-slate-50">
+                <select id="fin-card-id" onchange="onFinCardChange()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-slate-50">
                   <option value="">💵 Nakit / Banka Hesabı</option>
+                </select>
+                <select id="fin-installments" title="Taksit Seçeneği" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-indigo-50/70 text-indigo-800">
+                  <option value="1">1x Peşin (Tek Çekim)</option>
+                  <option value="2">2 Taksit</option>
+                  <option value="3">3 Taksit</option>
+                  <option value="4">4 Taksit</option>
+                  <option value="6">6 Taksit</option>
+                  <option value="9">9 Taksit</option>
+                  <option value="12">12 Taksit</option>
                 </select>
                 <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer">
                   <input type="checkbox" id="fin-shared" checked class="rounded text-indigo-600" /> Ortak Aile Bütçesine İşle
@@ -953,23 +962,44 @@
           </div>
         </div>
 
-        <div id="qa-fin-cat-row" class="hidden grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Kategori</label>
-            <select id="qa-fin-cat" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
-              <option value="Market & Gıda">🛒 Market & Gıda</option>
-              <option value="Yeme & İçme">🍽️ Yeme & İçme</option>
-              <option value="Ulaşım & Yakıt">🚕 Ulaşım & Yakıt</option>
-              <option value="Ev & Fatura">🏠 Ev & Fatura</option>
-              <option value="Sağlık & Spor">🏋️ Sağlık & Spor</option>
-              <option value="Abonelik">🔄 Abonelik</option>
-              <option value="Maaş & Ek Gelir">💰 Maaş & Ek Gelir</option>
-              <option value="Diğer">📦 Diğer</option>
-            </select>
+        <div id="qa-fin-cat-row" class="hidden space-y-2.5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Kategori</label>
+              <select id="qa-fin-cat" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                <option value="Market & Gıda">🛒 Market & Gıda</option>
+                <option value="Yeme & İçme">🍽️ Yeme & İçme</option>
+                <option value="Ulaşım & Yakıt">🚕 Ulaşım & Yakıt</option>
+                <option value="Ev & Fatura">🏠 Ev & Fatura</option>
+                <option value="Sağlık & Spor">🏋️ Sağlık & Spor</option>
+                <option value="Abonelik">🔄 Abonelik</option>
+                <option value="Maaş & Ek Gelir">💰 Maaş & Ek Gelir</option>
+                <option value="Diğer">📦 Diğer</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Tarih</label>
+              <input type="date" id="qa-fin-date" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+            </div>
           </div>
-          <div>
-            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Tarih</label>
-            <input type="date" id="qa-fin-date" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Ödeme Aracı</label>
+              <select id="qa-card-id" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50">
+                <option value="">💵 Nakit / Hesap</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Taksit</label>
+              <select id="qa-installments" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-indigo-50/70 text-indigo-800">
+                <option value="1">1x Peşin</option>
+                <option value="2">2 Taksit</option>
+                <option value="3">3 Taksit</option>
+                <option value="6">6 Taksit</option>
+                <option value="9">9 Taksit</option>
+                <option value="12">12 Taksit</option>
+              </select>
+            </div>
           </div>
         </div>
 
@@ -1599,6 +1629,87 @@
     // =========================================================================
 
     // --- FİNANS, BÜTÇE, KARTLAR, ABONELİKLER & VARLIKLAR ---
+    function onFinCardChange() {
+      const cardId = document.getElementById('fin-card-id').value;
+      const instEl = document.getElementById('fin-installments');
+      if (!cardId) instEl.value = '1';
+    }
+
+    function addMonthsToIsoDate(isoDateStr, monthsToAdd) {
+      const [y, m, d] = isoDateStr.split('-').map(Number);
+      const targetYear = y + Math.floor((m - 1 + monthsToAdd) / 12);
+      const targetMonth = ((m - 1 + monthsToAdd) % 12) + 1;
+      const maxDay = new Date(targetYear, targetMonth, 0).getDate();
+      const clampedDay = Math.min(d, maxDay);
+      return `${targetYear}-${String(targetMonth).padStart(2, '0')}-${String(clampedDay).padStart(2, '0')}`;
+    }
+
+    async function processFinanceWithInstallments({ type, category, bucket, desc, totalAmount, isoDate, cardId, installments, isShared }) {
+      const icon = detectSmartIcon(desc, category, type === 'income' ? '💰' : '💸');
+      const count = (type === 'income' || !installments || installments <= 1) ? 1 : parseInt(installments, 10);
+
+      if (count === 1) {
+        await insertRecord('finance', {
+          type,
+          category,
+          bucket,
+          desc,
+          amount: totalAmount,
+          isoDate,
+          date: isoDate.split('-').reverse().join('.'),
+          cardId,
+          icon
+        }, isShared);
+      } else {
+        // Kuruş farkı olmadan tam bölme (son taksite kalan kuruş eklenir)
+        const baseInstallment = Math.floor((totalAmount / count) * 100) / 100;
+        const rowsToInsert = [];
+
+        for (let i = 0; i < count; i++) {
+          const isLast = i === count - 1;
+          const instAmount = isLast
+            ? Number((totalAmount - baseInstallment * (count - 1)).toFixed(2))
+            : baseInstallment;
+          const targetIso = addMonthsToIsoDate(isoDate, i);
+          // İlk taksit seçilen türde (genelde gerçekleşen gider), sonraki aylar otomatik "expected" (Beklenen / Planlı Gider)
+          const instType = (i === 0) ? type : 'expected';
+
+          rowsToInsert.push({
+            user_id: currentUser.id,
+            user_email: currentUser.email,
+            module: 'finance',
+            is_shared: isShared,
+            data: {
+              type: instType,
+              category,
+              bucket,
+              desc: `${desc} (Taksit ${i + 1}/${count})`,
+              amount: instAmount,
+              isoDate: targetIso,
+              date: targetIso.split('-').reverse().join('.'),
+              cardId,
+              installmentIndex: i + 1,
+              installmentTotal: count,
+              icon
+            }
+          });
+        }
+        await sb.from('planner_data').insert(rowsToInsert);
+        await fetchAllData();
+      }
+
+      // Eğer kredi kartı seçildiyse ve giderse toplam harcama tutarı kart borcuna yansır
+      if (cardId && (type === 'expense' || type === 'expected')) {
+        const cardRec = allRecords.find(r => r.id === cardId);
+        if (cardRec) {
+          const newDebt = Number(cardRec.data.debt || 0) + totalAmount;
+          await updateRecord(cardRec.id, { ...cardRec.data, debt: newDebt });
+        }
+      }
+
+      return count;
+    }
+
     async function addFinance() {
       const type = document.getElementById('fin-type').value;
       const category = document.getElementById('fin-cat').value;
@@ -1607,35 +1718,25 @@
       const amount = parseFloat(document.getElementById('fin-amount').value);
       const isoDate = document.getElementById('fin-date').value || new Date().toISOString().split('T')[0];
       const cardId = document.getElementById('fin-card-id').value;
+      const installments = parseInt(document.getElementById('fin-installments').value, 10) || 1;
       const isShared = document.getElementById('fin-shared').checked;
 
       if (!amount || amount <= 0) return alert('Geçerli bir tutar giriniz.');
 
-      const icon = detectSmartIcon(desc, category, type === 'income' ? '💰' : '💸');
-      await insertRecord('finance', {
-        type,
-        category,
-        bucket,
-        desc,
-        amount,
-        isoDate,
-        date: isoDate.split('-').reverse().join('.'),
-        cardId,
-        icon
-      }, isShared);
-
-      // Eğer kredi kartı seçildiyse ve gerçekleşen giderse kart borcunu otomatik artır
-      if (cardId && type === 'expense') {
-        const cardRec = allRecords.find(r => r.id === cardId);
-        if (cardRec) {
-          const newDebt = Number(cardRec.data.debt || 0) + amount;
-          await updateRecord(cardRec.id, { ...cardRec.data, debt: newDebt });
-        }
-      }
+      const usedCount = await processFinanceWithInstallments({
+        type, category, bucket, desc, totalAmount: amount, isoDate, cardId, installments, isShared
+      });
 
       document.getElementById('fin-desc').value = '';
       document.getElementById('fin-amount').value = '';
-      triggerAppNotification('finance', type === 'income' ? 'Gelir Kaydedildi' : 'Harcama Kaydedildi', `${desc}: ${amount.toLocaleString('tr-TR')} ₺`, false);
+      document.getElementById('fin-installments').value = '1';
+
+      if (usedCount > 1) {
+        const monthlyAvg = (amount / usedCount).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        triggerAppNotification('finance', `${usedCount} Taksitli Harcama Bölündü`, `${desc}: Aylık ~${monthlyAvg} ₺ olarak ${usedCount} aya dağıtıldı.`, false);
+      } else {
+        triggerAppNotification('finance', type === 'income' ? 'Gelir Kaydedildi' : 'Harcama Kaydedildi', `${desc}: ${amount.toLocaleString('tr-TR')} ₺`, false);
+      }
     }
 
     async function convertExpectedToActual(id) {
@@ -2121,6 +2222,7 @@
                         <span>${isInc ? 'Gelir' : (isExp ? 'Beklenen Gider' : 'Gider')}</span>
                         <span>• ${f.data.category}</span>
                         ${!isInc ? `<span class="px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 font-semibold">${f.data.bucket || 'Zorunlu'}</span>` : ''}
+                        ${f.data.installmentTotal > 1 ? `<span class="px-1.5 py-0.2 rounded bg-purple-100 text-purple-700 font-extrabold">💳 ${f.data.installmentIndex}/${f.data.installmentTotal} Taksit</span>` : ''}
                         ${cardObj ? `<span class="px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-600 font-semibold">💳 ${cardObj.data.name}</span>` : ''}
                       </div>
                     </div>
@@ -2781,6 +2883,12 @@
       document.getElementById('qa-fin-date').value = todayIso;
       document.getElementById('qa-module').value = 'shopping';
       document.getElementById('qa-shared').checked = true;
+      const qaCardSel = document.getElementById('qa-card-id');
+      if (qaCardSel) {
+        const cardsOnly = allRecords.filter(r => r.module === 'fin_cards' && r.data.kind !== 'debt');
+        qaCardSel.innerHTML = `<option value="">💵 Nakit / Hesap</option>` + cardsOnly.map(c => `<option value="${c.id}">💳 ${c.data.name}</option>`).join('');
+      }
+      if (document.getElementById('qa-installments')) document.getElementById('qa-installments').value = '1';
       onQuickModuleChange();
       document.getElementById('quick-add-modal').classList.remove('hidden');
       lucide.createIcons();
@@ -2878,6 +2986,13 @@
           const parsedAmt = parseFloat(moneyMatch[1].replace(',', '.'));
           document.getElementById('qa-amount').value = parsedAmt;
         }
+        const instMatch = lower.match(/(\d{1,2})\s*taksit/i);
+        if (instMatch && document.getElementById('qa-installments')) {
+          const validInst = ['2', '3', '4', '6', '9', '12'];
+          if (validInst.includes(instMatch[1])) {
+            document.getElementById('qa-installments').value = instMatch[1];
+          }
+        }
         document.getElementById('qa-fin-date').value = targetIsoDate;
         document.getElementById('qa-fin-cat').value = detectFinCatFromText(lower);
 
@@ -2885,6 +3000,7 @@
         let cleanDesc = rawText
           .replace(/bugün|yarın|dün/gi, '')
           .replace(/(\d+(?:[.,]\d+)?)\s*(?:tl|₺|lira|liralık)/gi, '')
+          .replace(/(\d{1,2})\s*taksit(?:le|li)?/gi, '')
           .replace(/gideri|gider|geliri|gelir|harcaması|harcama|yaz|ekle|kaydet|olarak/gi, '')
           .replace(/\s+/g, ' ')
           .trim();
@@ -2996,7 +3112,7 @@
       speechRecognition.onend = () => {
         stopVoiceRecognition();
         if (inputEl.value.trim()) {
-          statusTxt.innerText = '✅ Ses algılandı! Kontrol edip Kaydet\'e basın';
+          statusTxt.innerText = '✅ Ses algılandı! Kontrol edip Kaydet butonuna basın';
         }
       };
 
@@ -3029,19 +3145,25 @@
         if (!amount || amount <= 0) return alert('Lütfen tutar giriniz.');
         const category = document.getElementById('qa-fin-cat').value;
         const isoDate = document.getElementById('qa-fin-date').value || new Date().toISOString().split('T')[0];
-        const icon = detectSmartIcon(title, category, mod === 'income' ? '💰' : '💸');
-        await insertRecord('finance', {
+        const cardId = document.getElementById('qa-card-id') ? document.getElementById('qa-card-id').value : '';
+        const installments = document.getElementById('qa-installments') ? (parseInt(document.getElementById('qa-installments').value, 10) || 1) : 1;
+
+        const usedCount = await processFinanceWithInstallments({
           type: mod,
           category,
           bucket: mod === 'income' ? 'Birikim' : 'Zorunlu',
           desc: title,
-          amount,
+          totalAmount: amount,
           isoDate,
-          date: isoDate.split('-').reverse().join('.'),
-          cardId: '',
-          icon
-        }, isShared);
-        triggerAppNotification('finance', mod === 'income' ? 'Hızlı Gelir Kaydedildi' : 'Hızlı Gider Kaydedildi', `${title}: ${amount.toLocaleString('tr-TR')} ₺`, false);
+          cardId,
+          installments,
+          isShared
+        });
+        if (usedCount > 1) {
+          triggerAppNotification('finance', `${usedCount} Taksitli Harcama Bölündü`, `${title}: ${amount.toLocaleString('tr-TR')} ₺ (${usedCount} aya dağıtıldı)`, false);
+        } else {
+          triggerAppNotification('finance', mod === 'income' ? 'Hızlı Gelir Kaydedildi' : 'Hızlı Gider Kaydedildi', `${title}: ${amount.toLocaleString('tr-TR')} ₺`, false);
+        }
       } else if (mod === 'task') {
         const due = document.getElementById('qa-date').value;
         const icon = detectSmartIcon(title, 'Genel', '✅');
