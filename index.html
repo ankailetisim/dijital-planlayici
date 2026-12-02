@@ -32,7 +32,7 @@
 </head>
 <body class="antialiased selection:bg-indigo-100 selection:text-indigo-700">
 
-  <!-- SUPABASE AYARLARI (BURAYI DOLDURUN) -->
+  <!-- SUPABASE AYARLARI -->
   <script>
     const SUPABASE_URL = "https://gkaxjgowrasazfxblqpi.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdrYXhqZ293cmFzYXpmeGJscXBpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNTg5ODAsImV4cCI6MjExMTczNDk4MH0.nS-bwOVWK92uwepmhNF7z2WYYbSIhGfGpPFUombGEm4";
@@ -228,12 +228,16 @@
           <!-- Etkinlik / Özel Gün Ekleme -->
           <div class="glass-card p-6 space-y-4 h-fit">
             <h3 class="font-bold text-slate-800">Yeni Kayıt Ekle</h3>
-            <input type="text" id="ev-title" placeholder="Başlık (Örn: Diş Hekimi, Evlilik Yıl Dönümü)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            <div class="flex gap-2">
+              <button type="button" onclick="openIconPicker('ev')" id="ev-icon-btn" title="Simge Seç (Otomatik / Manuel)" class="w-11 h-11 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 flex items-center justify-center text-xl flex-shrink-0 transition">✨</button>
+              <input type="hidden" id="ev-icon" value="auto" />
+              <input type="text" id="ev-title" oninput="previewAutoIcon('ev')" placeholder="Başlık (Örn: Diş Hekimi, Doğum Günü)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            </div>
             <div class="grid grid-cols-2 gap-2">
               <input type="date" id="ev-date" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
               <input type="time" id="ev-time" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
             </div>
-            <select id="ev-type" onchange="onEventTypeChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+            <select id="ev-type" onchange="onEventTypeChange(); previewAutoIcon('ev')" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
               <option value="Etkinlik">📅 Etkinlik / Randevu</option>
               <option value="Özel Gün">🎂 Doğum Günü / Yıl Dönümü</option>
               <option value="Aidat/Ödeme">💳 Aidat / Kayıt / Fatura</option>
@@ -272,8 +276,12 @@
 
         <div class="glass-card p-6">
           <div class="flex flex-col sm:flex-row gap-3">
-            <input type="text" id="task-title" placeholder="Yeni görev veya proje adımı..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm" />
-            <input type="text" id="task-project" placeholder="Proje/Kategori (Örn: Ev Tadilatı)" class="sm:w-48 px-4 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            <div class="flex gap-2 flex-1">
+              <button type="button" onclick="openIconPicker('task')" id="task-icon-btn" title="Simge Seç (Otomatik / Manuel)" class="w-11 h-11 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 flex items-center justify-center text-xl flex-shrink-0 transition">✨</button>
+              <input type="hidden" id="task-icon" value="auto" />
+              <input type="text" id="task-title" oninput="previewAutoIcon('task')" placeholder="Yeni görev veya proje adımı..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            </div>
+            <input type="text" id="task-project" oninput="previewAutoIcon('task')" placeholder="Proje/Kategori (Örn: Ev Tadilatı)" class="sm:w-48 px-4 py-2.5 rounded-xl border border-slate-200 text-sm" />
             <input type="date" id="task-due" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
             <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 px-2">
               <input type="checkbox" id="task-shared" /> Ortak
@@ -297,7 +305,9 @@
           <div class="glass-card p-6 space-y-4">
             <h3 class="font-bold text-slate-800">Günlük Alışkanlıklarım</h3>
             <div class="flex gap-2">
-              <input type="text" id="habit-name" placeholder="Örn: 30 dk Egzersiz, 2.5L Su, Kitap..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+              <button type="button" onclick="openIconPicker('habit')" id="habit-icon-btn" title="Simge Seç (Otomatik / Manuel)" class="w-10 h-10 rounded-xl border border-slate-200 bg-slate-50 hover:bg-purple-50 hover:border-purple-300 flex items-center justify-center text-lg flex-shrink-0 transition">✨</button>
+              <input type="hidden" id="habit-icon" value="auto" />
+              <input type="text" id="habit-name" oninput="previewAutoIcon('habit')" placeholder="Örn: 30 dk Egzersiz, 2.5L Su, Kitap..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
               <button onclick="addHabit()" class="px-4 py-2 bg-purple-600 text-white font-bold rounded-xl text-sm">Ekle</button>
             </div>
             <div id="habits-container" class="space-y-3"></div>
@@ -307,7 +317,9 @@
           <div class="glass-card p-6 space-y-4">
             <h3 class="font-bold text-slate-800">Yılın Hedefleri</h3>
             <div class="flex gap-2">
-              <input type="text" id="goal-title" placeholder="Örn: Acil durum fonu oluşturmak" class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+              <button type="button" onclick="openIconPicker('goal')" id="goal-icon-btn" title="Simge Seç (Otomatik / Manuel)" class="w-10 h-10 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 flex items-center justify-center text-lg flex-shrink-0 transition">✨</button>
+              <input type="hidden" id="goal-icon" value="auto" />
+              <input type="text" id="goal-title" oninput="previewAutoIcon('goal')" placeholder="Örn: Acil durum fonu oluşturmak" class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
               <button onclick="addGoal()" class="px-4 py-2 bg-indigo-600 text-white font-bold rounded-xl text-sm">Hedef Ekle</button>
             </div>
             <div id="goals-container" class="space-y-3"></div>
@@ -390,7 +402,11 @@
 
         <div class="glass-card p-5">
           <div class="flex flex-col sm:flex-row gap-3">
-            <input type="text" id="shop-item" placeholder="Ürün adı ve miktar (Örn: 2 kg Domates)" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            <div class="flex gap-2 flex-1">
+              <button type="button" onclick="openIconPicker('shop')" id="shop-icon-btn" title="Simge Seç (Otomatik / Manuel)" class="w-11 h-11 rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 flex items-center justify-center text-xl flex-shrink-0 transition">✨</button>
+              <input type="hidden" id="shop-icon" value="auto" />
+              <input type="text" id="shop-item" oninput="previewAutoIcon('shop')" placeholder="Ürün adı ve miktar (Örn: 2 kg Domates, Süt, Deterjan)" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            </div>
             <select id="shop-aisle" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium">
               <option value="Meyve & Sebze">🥦 Meyve & Sebze</option>
               <option value="Et, Süt & Kahvaltılık">🧀 Et, Süt & Kahvaltılık</option>
@@ -475,7 +491,9 @@
         <div class="glass-card p-6 space-y-4">
           <h3 class="font-bold text-slate-800">Ortak Ev & Temizlik Rutinleri</h3>
           <div class="flex gap-2">
-            <input type="text" id="clean-task" placeholder="Örn: Çarşafları değiştir, Filtreleri temizle..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+            <button type="button" onclick="openIconPicker('clean')" id="clean-icon-btn" title="Simge Seç (Otomatik / Manuel)" class="w-10 h-10 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 flex items-center justify-center text-lg flex-shrink-0 transition">✨</button>
+            <input type="hidden" id="clean-icon" value="auto" />
+            <input type="text" id="clean-task" oninput="previewAutoIcon('clean')" placeholder="Örn: Çarşafları değiştir, Filtreleri temizle..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
             <select id="clean-freq" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
               <option value="Günlük">Günlük</option>
               <option value="Haftalık">Haftalık</option>
@@ -531,13 +549,17 @@
 
         <div class="glass-card p-6 space-y-3">
           <div class="flex flex-col sm:flex-row gap-3">
-            <select id="note-cat" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold">
+            <select id="note-cat" onchange="previewAutoIcon('note')" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold">
               <option value="Hızlı Not">📝 Hızlı Not</option>
               <option value="İstek Listesi">✨ İstek Listesi</option>
               <option value="Hediye Fikri">🎁 Hediye Fikri</option>
               <option value="Değerlendirme">⭐ Dönem Değerlendirmesi</option>
             </select>
-            <input type="text" id="note-title" placeholder="Başlık..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            <div class="flex gap-2 flex-1">
+              <button type="button" onclick="openIconPicker('note')" id="note-icon-btn" title="Simge Seç (Otomatik / Manuel)" class="w-11 h-11 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 flex items-center justify-center text-xl flex-shrink-0 transition">✨</button>
+              <input type="hidden" id="note-icon" value="auto" />
+              <input type="text" id="note-title" oninput="previewAutoIcon('note')" placeholder="Başlık..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            </div>
             <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 px-2">
               <input type="checkbox" id="note-shared" checked /> Ortak
             </label>
@@ -552,6 +574,25 @@
     </main>
   </div>
 
+  <!-- AKILLI & MANUEL SİMGE (ICON) SEÇİCİ PENCERESİ -->
+  <div id="icon-picker-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeIconPicker()">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-100">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="font-extrabold text-slate-800 text-base">Simge Seçimi</h3>
+          <p class="text-xs text-slate-500">Metne göre otomatik algıla veya kendin seç</p>
+        </div>
+        <button onclick="closeIconPicker()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <button type="button" onclick="selectIcon('auto')" class="w-full py-2.5 px-4 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center gap-2 transition">
+        <span>✨</span> Otomatik Akıllı Algılamayı Kullan
+      </button>
+
+      <div id="icon-picker-grid" class="grid grid-cols-7 gap-2 max-h-64 overflow-y-auto p-1"></div>
+    </div>
+  </div>
+
   <script>
     // İkonları Başlat
     lucide.createIcons();
@@ -562,6 +603,154 @@
     let allRecords = [];
 
     const DAYS_TR = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+
+    // --- AKILLI OTOMATİK SİMGE ALGILAMA & MANUEL SEÇİCİ MOTORU ---
+    const KEYWORD_ICONS = [
+      // Kutlama & Özel Günler
+      { icon: '🎂', keys: ['doğum günü', 'dogum gunu', 'yaş günü', 'pasta', 'kutlama', 'parti'] },
+      { icon: '💍', keys: ['evlilik', 'yıl dönümü', 'yil donumu', 'nişan', 'düğün', 'nikah', 'sevgililer'] },
+      { icon: '🎁', keys: ['hediye', 'sürpriz', 'paket'] },
+      { icon: '👶', keys: ['bebek', 'çocuk', 'okul', 'veli', 'karne'] },
+      // Spor, Sağlık & Alışkanlıklar
+      { icon: '🏋️', keys: ['egzersiz', 'spor', 'fitness', 'antrenman', 'kas', 'ağırlık', 'salon'] },
+      { icon: '🏃', keys: ['koşu', 'yürüyüş', 'adım', 'maraton', 'tempolu'] },
+      { icon: '🧘', keys: ['yoga', 'pilates', 'meditasyon', 'esneme', 'nefes', 'fizik tedavi'] },
+      { icon: '💧', keys: ['su iç', 'su ', 'litre', 'hidrasyon'] },
+      { icon: '📚', keys: ['kitap', 'oku', 'sayfa', 'ders', 'çalış', 'eğitim', 'kurs', 'sınav', 'ingilizce'] },
+      { icon: '😴', keys: ['uyku', 'erken yat', 'dinlen', 'uyumak'] },
+      { icon: '🦷', keys: ['diş', 'ortodonti', 'dolgu'] },
+      { icon: '🩺', keys: ['doktor', 'hastane', 'muayene', 'tahlil', 'kontrol', 'sağlık', 'klinik'] },
+      { icon: '💊', keys: ['ilaç', 'vitamin', 'takviye', 'hap', 'magnezyum', 'omega'] },
+      // İş, Finans & Resmi İşler
+      { icon: '💼', keys: ['toplantı', 'iş', 'sunum', 'proje', 'müşteri', 'görüşme', 'ofis', 'mesai'] },
+      { icon: '💳', keys: ['fatura', 'aidat', 'kira', 'kredi', 'banka', 'ödeme', 'vergi', 'taksit', 'bütçe'] },
+      { icon: '💰', keys: ['birikim', 'maaş', 'yatırım', 'altın', 'dolar', 'para', 'tasarruf'] },
+      { icon: '📄', keys: ['ehliyet', 'pasaport', 'sigorta', 'kasko', 'belge', 'evrak', 'noter', 'kimlik'] },
+      // Seyahat & Ulaşım
+      { icon: '✈️', keys: ['uçak', 'seyahat', 'tatil', 'gezi', 'otel', 'bavul', 'havalimanı', 'kaçamak'] },
+      { icon: '🚗', keys: ['araba', 'araç', 'lastik', 'bakım', 'yakıt', 'benzin', 'servis', 'sanayi'] },
+      // Ev, Temizlik & Mutfak
+      { icon: '🧹', keys: ['temizlik', 'süpür', 'sil', 'toz', 'banyo', 'mutfak', 'cam', 'düzenle'] },
+      { icon: '🧺', keys: ['çamaşır', 'ütü', 'çarşaf', 'yıkama', 'kurutma'] },
+      { icon: '🌱', keys: ['bitki', 'çiçek', 'sula', 'bahçe', 'saksı'] },
+      { icon: '🛠️', keys: ['tamir', 'tadilat', 'boya', 'usta', 'montaj', 'ampul', 'filtre'] },
+      { icon: '🎬', keys: ['sinema', 'film', 'tiyatro', 'konser', 'dizi', 'etkinlik'] },
+      { icon: '🍽️', keys: ['yemek', 'akşam yemeği', 'kahvaltı', 'restoran', 'brunch', 'kahve', 'buluşma'] },
+      // Market & Alışveriş Ürünleri
+      { icon: '🍅', keys: ['domates', 'salatalık', 'biber', 'patlıcan', 'sebze', 'kabak', 'havuç', 'patates', 'soğan'] },
+      { icon: '🍎', keys: ['elma', 'muz', 'meyve', 'çilek', 'portakal', 'limon', 'karpuz', 'üzüm'] },
+      { icon: '🥬', keys: ['ıspanak', 'marul', 'roka', 'maydanoz', 'yeşillik', 'brokoli'] },
+      { icon: '🥛', keys: ['süt', 'yoğurt', 'ayran', 'kefir', 'krema'] },
+      { icon: '🧀', keys: ['peynir', 'kaşar', 'beyaz peynir', 'tereyağı', 'zeytin', 'kahvaltılık'] },
+      { icon: '🥚', keys: ['yumurta'] },
+      { icon: '🥩', keys: ['et', 'kıyma', 'tavuk', 'balık', 'somon', 'sucuk', 'köfte', 'hindi'] },
+      { icon: '🥖', keys: ['ekmek', 'simit', 'poğaça', 'un', 'börek', 'fırın'] },
+      { icon: '🍝', keys: ['makarna', 'pirinç', 'bulgur', 'mercimek', 'nohut', 'bakliyat', 'salça', 'zeytinyağı'] },
+      { icon: '🧴', keys: ['deterjan', 'şampuan', 'sabun', 'kağıt havlu', 'tuvalet kağıdı', 'çamaşır suyu', 'peçete'] },
+      { icon: '☕', keys: ['çay', 'kahve', 'türk kahvesi', 'filtre kahve', 'şeker'] }
+    ];
+
+    const MANUAL_ICON_CHOICES = [
+      '🎂', '💍', '🎁', '🎉', '❤️', '👶', '👨‍👩‍👧',
+      '🏋️', '🏃', '🧘', '🚴', '🏊', '💧', '🥗',
+      '📚', '💻', '💼', '🎯', '🏆', '⏰', '📅',
+      '🩺', '🦷', '💊', '🧠', '😴', '🌿', '🌱',
+      '💳', '💰', '🏠', '🧹', '🧺', '🛠️', '📄',
+      '✈️', '🚗', '🏖️', '🎬', '🍽️', '☕', '📞',
+      '🥦', '🍎', '🥛', '🧀', '🥚', '🥩', '🥖', '🍝', '🧴', '🛒'
+    ];
+
+    let activeIconPrefix = null;
+
+    function detectSmartIcon(text, category = '', fallback = '📌') {
+      const normalized = `${text || ''} ${category || ''}`.toLocaleLowerCase('tr-TR');
+      for (const entry of KEYWORD_ICONS) {
+        if (entry.keys.some(k => normalized.includes(k))) {
+          return entry.icon;
+        }
+      }
+      return fallback;
+    }
+
+    function resolveItemIcon(dataObj, fallback = '📌') {
+      if (dataObj && dataObj.icon && dataObj.icon !== 'auto') {
+        return dataObj.icon;
+      }
+      const text = dataObj.title || dataObj.name || dataObj.item || dataObj.task || '';
+      const cat = dataObj.type || dataObj.project || dataObj.aisle || dataObj.cat || dataObj.freq || '';
+      return detectSmartIcon(text, cat, fallback);
+    }
+
+    function previewAutoIcon(prefix) {
+      const hiddenEl = document.getElementById(`${prefix}-icon`);
+      const btnEl = document.getElementById(`${prefix}-icon-btn`);
+      if (!hiddenEl || !btnEl || hiddenEl.value !== 'auto') return;
+
+      let text = '', cat = '', fallback = '✨';
+      if (prefix === 'ev') {
+        text = document.getElementById('ev-title').value;
+        cat = document.getElementById('ev-type').value;
+        fallback = cat === 'Özel Gün' ? '🎂' : (cat === 'Aidat/Ödeme' ? '💳' : '📅');
+      } else if (prefix === 'habit') {
+        text = document.getElementById('habit-name').value;
+        fallback = '🔥';
+      } else if (prefix === 'goal') {
+        text = document.getElementById('goal-title').value;
+        fallback = '🎯';
+      } else if (prefix === 'task') {
+        text = document.getElementById('task-title').value;
+        cat = document.getElementById('task-project').value;
+        fallback = '✅';
+      } else if (prefix === 'shop') {
+        text = document.getElementById('shop-item').value;
+        fallback = '🛒';
+      } else if (prefix === 'clean') {
+        text = document.getElementById('clean-task').value;
+        fallback = '🧹';
+      } else if (prefix === 'note') {
+        text = document.getElementById('note-title').value;
+        cat = document.getElementById('note-cat').value;
+        fallback = '📝';
+      }
+
+      btnEl.innerText = text.trim() || cat ? detectSmartIcon(text, cat, fallback) : '✨';
+    }
+
+    function openIconPicker(prefix) {
+      activeIconPrefix = prefix;
+      const grid = document.getElementById('icon-picker-grid');
+      grid.innerHTML = MANUAL_ICON_CHOICES.map(ic => `
+        <button type="button" onclick="selectIcon('${ic}')" class="h-10 rounded-xl hover:bg-indigo-50 border border-transparent hover:border-indigo-200 flex items-center justify-center text-xl transition">
+          ${ic}
+        </button>
+      `).join('');
+      document.getElementById('icon-picker-modal').classList.remove('hidden');
+    }
+
+    function closeIconPicker() {
+      document.getElementById('icon-picker-modal').classList.add('hidden');
+      activeIconPrefix = null;
+    }
+
+    function selectIcon(iconVal) {
+      if (!activeIconPrefix) return;
+      const prefix = activeIconPrefix;
+      document.getElementById(`${prefix}-icon`).value = iconVal;
+      if (iconVal === 'auto') {
+        document.getElementById(`${prefix}-icon-btn`).innerText = '✨';
+        previewAutoIcon(prefix);
+      } else {
+        document.getElementById(`${prefix}-icon-btn`).innerText = iconVal;
+      }
+      closeIconPicker();
+    }
+
+    function resetIconInput(prefix) {
+      const hiddenEl = document.getElementById(`${prefix}-icon`);
+      const btnEl = document.getElementById(`${prefix}-icon-btn`);
+      if (hiddenEl) hiddenEl.value = 'auto';
+      if (btnEl) btnEl.innerText = '✨';
+    }
 
     // Tarih Başlığı
     document.getElementById('current-date-str').innerText = new Date().toLocaleDateString('tr-TR', {
@@ -746,10 +935,14 @@
       const time = document.getElementById('ev-time').value;
       const type = document.getElementById('ev-type').value;
       const repeat = document.getElementById('ev-repeat').value;
+      const iconChoice = document.getElementById('ev-icon').value;
+      const fallback = type === 'Özel Gün' ? '🎂' : (type === 'Aidat/Ödeme' ? '💳' : '📅');
+      const icon = iconChoice === 'auto' ? detectSmartIcon(title, type, fallback) : iconChoice;
       const isShared = document.getElementById('ev-shared').checked;
       if (!title || !date) return alert("Başlık ve tarih giriniz.");
-      await insertRecord('events', { title, date, time, type, repeat }, isShared);
+      await insertRecord('events', { title, date, time, type, repeat, icon }, isShared);
       document.getElementById('ev-title').value = '';
+      resetIconInput('ev');
     }
 
     // 2. GÖREVLER
@@ -757,18 +950,24 @@
       const title = document.getElementById('task-title').value.trim();
       const project = document.getElementById('task-project').value.trim() || 'Genel';
       const due = document.getElementById('task-due').value;
+      const iconChoice = document.getElementById('task-icon').value;
+      const icon = iconChoice === 'auto' ? detectSmartIcon(title, project, '✅') : iconChoice;
       const isShared = document.getElementById('task-shared').checked;
       if (!title) return;
-      await insertRecord('tasks', { title, project, due, done: false }, isShared);
+      await insertRecord('tasks', { title, project, due, done: false, icon }, isShared);
       document.getElementById('task-title').value = '';
+      resetIconInput('task');
     }
 
     // 3. ALIŞKANLIK & HEDEFLER
     async function addHabit() {
       const name = document.getElementById('habit-name').value.trim();
       if (!name) return;
-      await insertRecord('habits', { name, completedDates: [] }, false);
+      const iconChoice = document.getElementById('habit-icon').value;
+      const icon = iconChoice === 'auto' ? detectSmartIcon(name, '', '🔥') : iconChoice;
+      await insertRecord('habits', { name, completedDates: [], icon }, false);
       document.getElementById('habit-name').value = '';
+      resetIconInput('habit');
     }
 
     async function toggleHabitToday(id) {
@@ -783,8 +982,11 @@
     async function addGoal() {
       const title = document.getElementById('goal-title').value.trim();
       if (!title) return;
-      await insertRecord('goals', { title, progress: 0 }, false);
+      const iconChoice = document.getElementById('goal-icon').value;
+      const icon = iconChoice === 'auto' ? detectSmartIcon(title, '', '🎯') : iconChoice;
+      await insertRecord('goals', { title, progress: 0, icon }, false);
       document.getElementById('goal-title').value = '';
+      resetIconInput('goal');
     }
 
     // 4. FİNANS
@@ -805,8 +1007,11 @@
       const item = document.getElementById('shop-item').value.trim();
       const aisle = document.getElementById('shop-aisle').value;
       if (!item) return;
-      await insertRecord('shopping', { item, aisle, checked: false }, true);
+      const iconChoice = document.getElementById('shop-icon').value;
+      const icon = iconChoice === 'auto' ? detectSmartIcon(item, aisle, '🛒') : iconChoice;
+      await insertRecord('shopping', { item, aisle, checked: false, icon }, true);
       document.getElementById('shop-item').value = '';
+      resetIconInput('shop');
     }
 
     async function clearCheckedShopping() {
@@ -842,12 +1047,13 @@
     async function sendIngredientsToShop(ingredientsStr) {
       const items = ingredientsStr.split(',').map(i => i.trim()).filter(Boolean);
       for (const item of items) {
+        const icon = detectSmartIcon(item, '', '🛒');
         await sb.from('planner_data').insert([{
           user_id: currentUser.id,
           user_email: currentUser.email,
           module: 'shopping',
           is_shared: true,
-          data: { item, aisle: 'Kuru Gıda & Bakliyat', checked: false }
+          data: { item, aisle: 'Kuru Gıda & Bakliyat', checked: false, icon }
         }]);
       }
       alert(`${items.length} malzeme Ortak Alışveriş Listesine eklendi!`);
@@ -878,8 +1084,11 @@
       const task = document.getElementById('clean-task').value.trim();
       const freq = document.getElementById('clean-freq').value;
       if (!task) return;
-      await insertRecord('cleaning', { task, freq, done: false }, true);
+      const iconChoice = document.getElementById('clean-icon').value;
+      const icon = iconChoice === 'auto' ? detectSmartIcon(task, freq, '🧹') : iconChoice;
+      await insertRecord('cleaning', { task, freq, done: false, icon }, true);
       document.getElementById('clean-task').value = '';
+      resetIconInput('clean');
     }
 
     // 8. SAĞLIK & SEYAHAT
@@ -907,11 +1116,14 @@
       const cat = document.getElementById('note-cat').value;
       const title = document.getElementById('note-title').value.trim();
       const body = document.getElementById('note-body').value.trim();
+      const iconChoice = document.getElementById('note-icon').value;
+      const icon = iconChoice === 'auto' ? detectSmartIcon(title, cat, '📝') : iconChoice;
       const isShared = document.getElementById('note-shared').checked;
       if (!title) return;
-      await insertRecord('notes', { cat, title, body }, isShared);
+      await insertRecord('notes', { cat, title, body, icon }, isShared);
       document.getElementById('note-title').value = '';
       document.getElementById('note-body').value = '';
+      resetIconInput('note');
     }
 
     // --- TÜM ARAYÜZÜ ÇİZME (RENDER) ---
@@ -923,71 +1135,97 @@
       const activeTasks = tasks.filter(t => !t.data.done);
       document.getElementById('dash-task-count').innerText = `${activeTasks.length} Görev`;
       
-      document.getElementById('dash-tasks-list').innerHTML = activeTasks.slice(0, 5).map(t => `
-        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50">
-          <label class="flex items-center gap-2.5 cursor-pointer">
-            <input type="checkbox" onchange="updateRecord('${t.id}', {...${JSON.stringify(t.data).replace(/"/g, '&quot;')}, done: true})" class="rounded text-indigo-600" />
-            <span class="font-medium text-slate-700">${t.data.title}</span>
-          </label>
-          <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-700">${t.data.project}</span>
-        </div>
-      `).join('') || '<p class="text-slate-400 text-xs">Bekleyen görev yok.</p>';
+      document.getElementById('dash-tasks-list').innerHTML = activeTasks.slice(0, 5).map(t => {
+        const icon = resolveItemIcon(t.data, '✅');
+        return `
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50">
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input type="checkbox" onchange="updateRecord('${t.id}', {...${JSON.stringify(t.data).replace(/"/g, '&quot;')}, done: true})" class="rounded text-indigo-600" />
+              <span class="text-base leading-none">${icon}</span>
+              <span class="font-medium text-slate-700">${t.data.title}</span>
+            </label>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-700">${t.data.project}</span>
+          </div>
+        `;
+      }).join('') || '<p class="text-slate-400 text-xs">Bekleyen görev yok.</p>';
 
-      document.getElementById('tasks-container').innerHTML = tasks.map(t => `
-        <div class="glass-card p-4 flex items-center justify-between ${t.data.done ? 'opacity-60' : ''}">
-          <div class="flex items-center gap-3">
-            <input type="checkbox" ${t.data.done ? 'checked' : ''} onchange="updateRecord('${t.id}', {...${JSON.stringify(t.data).replace(/"/g, '&quot;')}, done: !${t.data.done}})" class="w-4 h-4 rounded text-indigo-600" />
-            <div>
-              <p class="font-bold text-sm ${t.data.done ? 'line-through text-slate-400' : 'text-slate-800'}">${t.data.title}</p>
-              <div class="flex items-center gap-2 mt-1">
-                <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-medium">${t.data.project}</span>
-                ${t.is_shared ? '<span class="text-[10px] bg-purple-100 text-purple-700 px-2 py-0.5 rounded font-bold">Ortak</span>' : ''}
-                ${t.data.due ? `<span class="text-[11px] text-slate-400">${t.data.due}</span>` : ''}
+      document.getElementById('tasks-container').innerHTML = tasks.map(t => {
+        const icon = resolveItemIcon(t.data, '✅');
+        return `
+          <div class="glass-card p-4 flex items-center justify-between ${t.data.done ? 'opacity-60' : ''}">
+            <div class="flex items-center gap-3">
+              <input type="checkbox" ${t.data.done ? 'checked' : ''} onchange="updateRecord('${t.id}', {...${JSON.stringify(t.data).replace(/"/g, '&quot;')}, done: !${t.data.done}})" class="w-4 h-4 rounded text-indigo-600" />
+              <div class="w-9 h-9 rounded-xl bg-indigo-50/80 flex items-center justify-center text-lg flex-shrink-0">${icon}</div>
+              <div>
+                <p class="font-bold text-sm ${t.data.done ? 'line-through text-slate-400' : 'text-slate-800'}">${t.data.title}</p>
+                <div class="flex items-center gap-2 mt-1">
+                  <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-medium">${t.data.project}</span>
+                  ${t.is_shared ? '<span class="text-[10px] bg-purple-100 text-purple-700 px-2 py-0.5 rounded font-bold">Ortak</span>' : ''}
+                  ${t.data.due ? `<span class="text-[11px] text-slate-400">${t.data.due}</span>` : ''}
+                </div>
               </div>
             </div>
+            <button onclick="deleteRecord('${t.id}')" class="text-slate-400 hover:text-rose-500 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
           </div>
-          <button onclick="deleteRecord('${t.id}')" class="text-slate-400 hover:text-rose-500 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-        </div>
-      `).join('');
+        `;
+      }).join('');
 
-      // 2. Etkinlikler (Yıllık & Aylık Otomatik Tekrar Destekli)
+      // 2. Etkinlikler (Yıllık & Aylık Otomatik Tekrar + Akıllı Simge Destekli)
       const events = allRecords
         .filter(r => r.module === 'events')
         .map(r => ({ ...r, meta: getEffectiveEventInfo(r.data) }))
         .sort((a, b) => a.meta.effectiveDate.localeCompare(b.meta.effectiveDate));
 
       const upcomingEvents = events.filter(e => e.meta.effectiveDate >= todayStr);
-      document.getElementById('dash-events-list').innerHTML = upcomingEvents.slice(0, 4).map(e => `
-        <div class="flex items-center justify-between p-2.5 rounded-xl bg-purple-50/50">
-          <div>
-            <p class="font-semibold text-slate-800">${e.data.title}</p>
-            <p class="text-[11px] text-slate-500">${e.data.type} ${e.meta.badgeText ? '• ' + e.meta.badgeText : ''}</p>
-          </div>
-          <span class="text-xs font-bold text-purple-700">${e.meta.effectiveDate.split('-').reverse().join('.')} ${e.data.time || ''}</span>
-        </div>
-      `).join('') || '<p class="text-slate-400 text-xs">Yaklaşan etkinlik yok.</p>';
-
-      document.getElementById('events-container').innerHTML = events.map(e => `
-        <div class="py-3 flex items-center justify-between">
-          <div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="text-xs font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">${e.data.type}</span>
-              ${e.meta.badgeText ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">${e.meta.badgeText}</span>` : ''}
-              <span class="font-bold text-slate-800 text-sm">${e.data.title}</span>
+      document.getElementById('dash-events-list').innerHTML = upcomingEvents.slice(0, 4).map(e => {
+        const fallback = e.data.type === 'Özel Gün' ? '🎂' : (e.data.type === 'Aidat/Ödeme' ? '💳' : '📅');
+        const icon = resolveItemIcon(e.data, fallback);
+        return `
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-purple-50/50">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-white shadow-2xs flex items-center justify-center text-base flex-shrink-0">${icon}</span>
+              <div>
+                <p class="font-semibold text-slate-800">${e.data.title}</p>
+                <p class="text-[11px] text-slate-500">${e.data.type} ${e.meta.badgeText ? '• ' + e.meta.badgeText : ''}</p>
+              </div>
             </div>
-            <p class="text-xs text-slate-500 mt-1">Tarih: ${e.meta.displayDate} ${e.data.time ? '• Saat: ' + e.data.time : ''} ${e.is_shared ? '• (Ortak)' : ''}</p>
+            <span class="text-xs font-bold text-purple-700">${e.meta.effectiveDate.split('-').reverse().join('.')} ${e.data.time || ''}</span>
           </div>
-          <button onclick="deleteRecord('${e.id}')" class="text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-        </div>
-      `).join('') || '<p class="text-slate-400 text-sm py-4">Henüz kayıt eklenmedi.</p>';
+        `;
+      }).join('') || '<p class="text-slate-400 text-xs">Yaklaşan etkinlik yok.</p>';
+
+      document.getElementById('events-container').innerHTML = events.map(e => {
+        const fallback = e.data.type === 'Özel Gün' ? '🎂' : (e.data.type === 'Aidat/Ödeme' ? '💳' : '📅');
+        const icon = resolveItemIcon(e.data, fallback);
+        return `
+          <div class="py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-indigo-50/80 flex items-center justify-center text-xl flex-shrink-0">${icon}</div>
+              <div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-xs font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">${e.data.type}</span>
+                  ${e.meta.badgeText ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">${e.meta.badgeText}</span>` : ''}
+                  <span class="font-bold text-slate-800 text-sm">${e.data.title}</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">Tarih: ${e.meta.displayDate} ${e.data.time ? '• Saat: ' + e.data.time : ''} ${e.is_shared ? '• (Ortak)' : ''}</p>
+              </div>
+            </div>
+            <button onclick="deleteRecord('${e.id}')" class="text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          </div>
+        `;
+      }).join('') || '<p class="text-slate-400 text-sm py-4">Henüz kayıt eklenmedi.</p>';
 
       // 3. Alışkanlıklar & Hedefler
       const habits = allRecords.filter(r => r.module === 'habits');
       document.getElementById('dash-habits-list').innerHTML = habits.map(h => {
         const doneToday = (h.data.completedDates || []).includes(todayStr);
+        const icon = resolveItemIcon(h.data, '🔥');
         return `
           <div class="flex items-center justify-between p-2.5 rounded-xl bg-orange-50/50">
-            <span class="font-medium text-slate-700">${h.data.name}</span>
+            <div class="flex items-center gap-2">
+              <span class="text-base leading-none">${icon}</span>
+              <span class="font-medium text-slate-700">${h.data.name}</span>
+            </div>
             <button onclick="toggleHabitToday('${h.id}')" class="px-3 py-1 rounded-lg text-xs font-bold transition ${doneToday ? 'bg-emerald-500 text-white' : 'bg-white border border-slate-200 text-slate-600'}">
               ${doneToday ? '✓ Yapıldı' : 'Tamamla'}
             </button>
@@ -998,11 +1236,15 @@
       document.getElementById('habits-container').innerHTML = habits.map(h => {
         const count = (h.data.completedDates || []).length;
         const doneToday = (h.data.completedDates || []).includes(todayStr);
+        const icon = resolveItemIcon(h.data, '🔥');
         return `
           <div class="p-3.5 rounded-xl border border-slate-100 flex items-center justify-between">
-            <div>
-              <p class="font-bold text-sm text-slate-800">${h.data.name}</p>
-              <p class="text-xs text-slate-400">Toplam ${count} gün tamamlandı</p>
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center text-xl flex-shrink-0">${icon}</div>
+              <div>
+                <p class="font-bold text-sm text-slate-800">${h.data.name}</p>
+                <p class="text-xs text-slate-400">Toplam ${count} gün tamamlandı</p>
+              </div>
             </div>
             <div class="flex items-center gap-2">
               <button onclick="toggleHabitToday('${h.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold ${doneToday ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-700'}">
@@ -1015,18 +1257,24 @@
       }).join('');
 
       const goals = allRecords.filter(r => r.module === 'goals');
-      document.getElementById('goals-container').innerHTML = goals.map(g => `
-        <div class="p-3.5 rounded-xl border border-slate-100 space-y-2">
-          <div class="flex justify-between items-center">
-            <span class="font-bold text-sm text-slate-800">${g.data.title}</span>
-            <button onclick="deleteRecord('${g.id}')" class="text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+      document.getElementById('goals-container').innerHTML = goals.map(g => {
+        const icon = resolveItemIcon(g.data, '🎯');
+        return `
+          <div class="p-3.5 rounded-xl border border-slate-100 space-y-2">
+            <div class="flex justify-between items-center">
+              <div class="flex items-center gap-2">
+                <span class="text-lg">${icon}</span>
+                <span class="font-bold text-sm text-slate-800">${g.data.title}</span>
+              </div>
+              <button onclick="deleteRecord('${g.id}')" class="text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </div>
+            <div class="flex items-center gap-3">
+              <input type="range" min="0" max="100" value="${g.data.progress}" onchange="updateRecord('${g.id}', {...${JSON.stringify(g.data).replace(/"/g, '&quot;')}, progress: this.value})" class="flex-1 accent-indigo-600" />
+              <span class="text-xs font-extrabold text-indigo-600">%${g.data.progress}</span>
+            </div>
           </div>
-          <div class="flex items-center gap-3">
-            <input type="range" min="0" max="100" value="${g.data.progress}" onchange="updateRecord('${g.id}', {title: '${g.data.title}', progress: this.value})" class="flex-1 accent-indigo-600" />
-            <span class="text-xs font-extrabold text-indigo-600">%${g.data.progress}</span>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
 
       // 4. Finans
       const finances = allRecords.filter(r => r.module === 'finance');
@@ -1068,15 +1316,19 @@
           <div class="glass-card p-5 space-y-3">
             <h4 class="font-extrabold text-sm text-slate-800 border-b border-slate-100 pb-2">${aisle} (${items.length})</h4>
             <div class="space-y-2">
-              ${items.map(i => `
-                <div class="flex items-center justify-between text-sm">
-                  <label class="flex items-center gap-2.5 cursor-pointer flex-1">
-                    <input type="checkbox" ${i.data.checked ? 'checked' : ''} onchange="updateRecord('${i.id}', {...${JSON.stringify(i.data).replace(/"/g, '&quot;')}, checked: !${i.data.checked}})" class="w-4 h-4 rounded text-emerald-600" />
-                    <span class="${i.data.checked ? 'line-through text-slate-400' : 'text-slate-700 font-medium'}">${i.data.item}</span>
-                  </label>
-                  <button onclick="deleteRecord('${i.id}')" class="text-slate-300 hover:text-rose-500 no-print"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
-                </div>
-              `).join('') || '<p class="text-xs text-slate-300">Boş</p>'}
+              ${items.map(i => {
+                const icon = resolveItemIcon(i.data, '🛒');
+                return `
+                  <div class="flex items-center justify-between text-sm">
+                    <label class="flex items-center gap-2 cursor-pointer flex-1">
+                      <input type="checkbox" ${i.data.checked ? 'checked' : ''} onchange="updateRecord('${i.id}', {...${JSON.stringify(i.data).replace(/"/g, '&quot;')}, checked: !${i.data.checked}})" class="w-4 h-4 rounded text-emerald-600" />
+                      <span class="text-base leading-none">${icon}</span>
+                      <span class="${i.data.checked ? 'line-through text-slate-400' : 'text-slate-700 font-medium'}">${i.data.item}</span>
+                    </label>
+                    <button onclick="deleteRecord('${i.id}')" class="text-slate-300 hover:text-rose-500 no-print"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                  </div>
+                `;
+              }).join('') || '<p class="text-xs text-slate-300">Boş</p>'}
             </div>
           </div>
         `;
@@ -1107,7 +1359,7 @@
             <p class="text-xs text-slate-600 mt-2"><strong>Malzemeler:</strong> ${r.data.ingredients}</p>
             <p class="text-xs text-slate-500 mt-1">${r.data.steps}</p>
           </div>
-          <button onclick="sendIngredientsToShop('${r.data.ingredients.replace(/'/g, "\'")}')" class="w-full py-2 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-bold rounded-xl text-xs transition">
+          <button onclick="sendIngredientsToShop('${r.data.ingredients.replace(/'/g, "'")}')" class="w-full py-2 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-bold rounded-xl text-xs transition">
             + Malzemeleri Alışveriş Listesine At
           </button>
         </div>
@@ -1121,17 +1373,21 @@
       const isExpiringSoon = (dateStr) => {
         if (!dateStr) return false;
         const diff = (new Date(dateStr) - new Date()) / (1000 * 60 * 60 * 24);
-        return diff <= 30; // 30 gün veya daha az kaldıysa uyarı ver
+        return diff <= 30;
       };
 
       document.getElementById('inventory-list').innerHTML = invs.map(i => {
         const warn = isExpiringSoon(i.data.exp);
         if (warn) alertCount++;
+        const icon = detectSmartIcon(i.data.name, '', '🥫');
         return `
           <div class="py-2.5 flex items-center justify-between">
-            <div>
-              <span class="font-bold text-slate-800">${i.data.name}</span> <span class="text-xs text-slate-500">(${i.data.qty})</span>
-              ${i.data.exp ? `<span class="ml-2 text-[11px] px-2 py-0.5 rounded font-bold ${warn ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-600'}">SKT: ${i.data.exp}</span>` : ''}
+            <div class="flex items-center gap-2">
+              <span class="text-base">${icon}</span>
+              <div>
+                <span class="font-bold text-slate-800">${i.data.name}</span> <span class="text-xs text-slate-500">(${i.data.qty})</span>
+                ${i.data.exp ? `<span class="ml-2 text-[11px] px-2 py-0.5 rounded font-bold ${warn ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-600'}">SKT: ${i.data.exp}</span>` : ''}
+              </div>
             </div>
             <button onclick="deleteRecord('${i.id}')" class="text-slate-300 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
           </div>
@@ -1141,11 +1397,15 @@
       document.getElementById('docs-list').innerHTML = docs.map(d => {
         const warn = isExpiringSoon(d.data.exp);
         if (warn) alertCount++;
+        const icon = detectSmartIcon(d.data.name, '', '📄');
         return `
           <div class="py-2.5 flex items-center justify-between">
-            <div>
-              <span class="font-bold text-slate-800">${d.data.name}</span> <span class="text-xs text-slate-500">(${d.data.owner})</span>
-              <span class="ml-2 text-[11px] px-2 py-0.5 rounded font-bold ${warn ? 'bg-rose-100 text-rose-700' : 'bg-amber-50 text-amber-700'}">Bitiş: ${d.data.exp}</span>
+            <div class="flex items-center gap-2">
+              <span class="text-base">${icon}</span>
+              <div>
+                <span class="font-bold text-slate-800">${d.data.name}</span> <span class="text-xs text-slate-500">(${d.data.owner})</span>
+                <span class="ml-2 text-[11px] px-2 py-0.5 rounded font-bold ${warn ? 'bg-rose-100 text-rose-700' : 'bg-amber-50 text-amber-700'}">Bitiş: ${d.data.exp}</span>
+              </div>
             </div>
             <button onclick="deleteRecord('${d.id}')" class="text-slate-300 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
           </div>
@@ -1155,26 +1415,33 @@
       document.getElementById('dash-alert-count').innerText = `${alertCount} Uyarı`;
 
       const cleans = allRecords.filter(r => r.module === 'cleaning');
-      document.getElementById('cleaning-list').innerHTML = cleans.map(c => `
-        <div class="p-3 rounded-xl bg-slate-50 flex items-center justify-between">
-          <label class="flex items-center gap-2 text-sm cursor-pointer">
-            <input type="checkbox" ${c.data.done ? 'checked' : ''} onchange="updateRecord('${c.id}', {...${JSON.stringify(c.data).replace(/"/g, '&quot;')}, done: !${c.data.done}})" class="rounded text-indigo-600" />
-            <span class="${c.data.done ? 'line-through text-slate-400' : 'font-medium text-slate-700'}">${c.data.task}</span>
-          </label>
-          <div class="flex items-center gap-2">
-            <span class="text-[10px] font-bold bg-white px-2 py-0.5 rounded border border-slate-200">${c.data.freq}</span>
-            <button onclick="deleteRecord('${c.id}')" class="text-slate-300 hover:text-rose-500"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+      document.getElementById('cleaning-list').innerHTML = cleans.map(c => {
+        const icon = resolveItemIcon(c.data, '🧹');
+        return `
+          <div class="p-3 rounded-xl bg-slate-50 flex items-center justify-between">
+            <label class="flex items-center gap-2 text-sm cursor-pointer">
+              <input type="checkbox" ${c.data.done ? 'checked' : ''} onchange="updateRecord('${c.id}', {...${JSON.stringify(c.data).replace(/"/g, '&quot;')}, done: !${c.data.done}})" class="rounded text-indigo-600" />
+              <span class="text-base leading-none">${icon}</span>
+              <span class="${c.data.done ? 'line-through text-slate-400' : 'font-medium text-slate-700'}">${c.data.task}</span>
+            </label>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-bold bg-white px-2 py-0.5 rounded border border-slate-200">${c.data.freq}</span>
+              <button onclick="deleteRecord('${c.id}')" class="text-slate-300 hover:text-rose-500"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+            </div>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
 
       // 8. Sağlık & Seyahat
       const meds = allRecords.filter(r => r.module === 'health');
       document.getElementById('meds-list').innerHTML = meds.map(m => `
         <div class="py-2.5 flex items-center justify-between">
-          <div>
-            <p class="font-bold text-slate-800">${m.data.name} <span class="text-xs font-normal text-teal-600">(${m.data.dose})</span></p>
-            <p class="text-xs text-slate-400">${m.data.time}</p>
+          <div class="flex items-center gap-2">
+            <span class="text-base">💊</span>
+            <div>
+              <p class="font-bold text-slate-800">${m.data.name} <span class="text-xs font-normal text-teal-600">(${m.data.dose})</span></p>
+              <p class="text-xs text-slate-400">${m.data.time}</p>
+            </div>
           </div>
           <button onclick="deleteRecord('${m.id}')" class="text-slate-300 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
         </div>
@@ -1194,16 +1461,22 @@
 
       // 9. Notlar
       const notes = allRecords.filter(r => r.module === 'notes');
-      document.getElementById('notes-container').innerHTML = notes.map(n => `
-        <div class="glass-card p-5 space-y-2">
-          <div class="flex justify-between items-center">
-            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${n.data.cat}</span>
-            <button onclick="deleteRecord('${n.id}')" class="text-slate-300 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+      document.getElementById('notes-container').innerHTML = notes.map(n => {
+        const icon = resolveItemIcon(n.data, '📝');
+        return `
+          <div class="glass-card p-5 space-y-2">
+            <div class="flex justify-between items-center">
+              <div class="flex items-center gap-2">
+                <span class="text-lg">${icon}</span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${n.data.cat}</span>
+              </div>
+              <button onclick="deleteRecord('${n.id}')" class="text-slate-300 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </div>
+            <h4 class="font-bold text-slate-800">${n.data.title}</h4>
+            <p class="text-xs text-slate-600 whitespace-pre-line">${n.data.body}</p>
           </div>
-          <h4 class="font-bold text-slate-800">${n.data.title}</h4>
-          <p class="text-xs text-slate-600 whitespace-pre-line">${n.data.body}</p>
-        </div>
-      `).join('');
+        `;
+      }).join('');
 
       lucide.createIcons();
     }
