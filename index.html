@@ -516,19 +516,30 @@
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <!-- Kart veya Borç Ekle -->
             <div class="glass-card p-6 space-y-3 h-fit">
-              <h3 class="font-bold text-slate-800 text-sm">Kredi Kartı / Taksitli Borç Ekle</h3>
-              <select id="crd-kind" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold">
-                <option value="card">💳 Kredi Kartı</option>
-                <option value="debt">🏛️ Kredi / Kişisel Borç</option>
-              </select>
-              <input type="text" id="crd-name" placeholder="Kart / Borç Adı (Örn: Platinum Kart)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              <h3 class="font-bold text-slate-800 text-sm">Kredi Kartı / Kişisel Borç Ekle</h3>
               <div class="grid grid-cols-2 gap-2">
-                <input type="number" id="crd-limit" placeholder="Toplam Limit / Borç (₺)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-                <input type="number" id="crd-debt" placeholder="Güncel / Kalan Borç (₺)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+                <select id="crd-kind" onchange="onCardFormCurrencyChange()" class="px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold">
+                  <option value="card">💳 Kredi Kartı</option>
+                  <option value="debt">🏛️ Kredi / Kişisel Borç</option>
+                </select>
+                <select id="crd-currency" onchange="onCardFormCurrencyChange()" class="px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold bg-amber-50/70 text-amber-900">
+                  <option value="TRY">₺ TL (Türk Lirası)</option>
+                  <option value="GOLD_GR">🪙 Altın (Gram)</option>
+                  <option value="USD">💵 Döviz (USD)</option>
+                </select>
+              </div>
+              <input type="text" id="crd-name" placeholder="Kart / Borç Adı (Örn: Platinum Kart, Ali Bey Altın Borcu)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              <div class="grid grid-cols-2 gap-2">
+                <input type="number" step="0.01" id="crd-limit" placeholder="Toplam Limit / Borç (₺)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+                <input type="number" step="0.01" id="crd-debt" oninput="updateCardFormTlPreview()" placeholder="Güncel / Kalan Borç (₺)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div id="crd-fx-preview" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-200/80 text-xs font-bold text-amber-900 flex items-center justify-between">
+                <span>Güncel Kur Karşılığı:</span>
+                <span id="crd-fx-tl-val">0,00 ₺</span>
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <input type="text" id="crd-cutoff" placeholder="Hesap Kesim (Örn: Ayın 27'si)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-                <input type="text" id="crd-due" placeholder="Son Ödeme Günü (Örn: 7 veya Ayın 7'si)" title="1-31 arası gün numarası yazarsanız 1 gün önce ve ödeme günü otomatik bildirim alırsınız" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+                <input type="text" id="crd-due" placeholder="Son Ödeme Günü (Örn: 7)" title="1-31 arası gün numarası yazarsanız 1 gün önce ve ödeme günü otomatik bildirim alırsınız" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
               </div>
               <button onclick="addCardOrDebt()" class="w-full py-2.5 bg-indigo-600 text-white font-bold rounded-xl text-sm hover:bg-indigo-700">Kart / Borç Kaydet</button>
             </div>
@@ -572,26 +583,59 @@
 
         <!-- ALT SEKME 6: BİRİKİM & VARLIKLAR PORTFÖYÜ -->
         <div id="fintab-assets" class="fin-subcontent hidden space-y-6">
+          <!-- Canlı Kur Bilgi & Manuel Kur Güncelleme Çubuğu -->
+          <div class="glass-card p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 bg-gradient-to-r from-amber-50/80 via-white to-emerald-50/80">
+            <div class="flex flex-wrap items-center gap-4 text-xs">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-extrabold">$</span>
+                <div>
+                  <p class="text-[10px] font-bold text-slate-400 uppercase">GÜNCEL USD / TRY</p>
+                  <p id="live-rate-usd-lbl" class="font-extrabold text-slate-800 text-sm">Yükleniyor...</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-extrabold">🪙</span>
+                <div>
+                  <p class="text-[10px] font-bold text-slate-400 uppercase">GRAM ALTIN (24 AYAR)</p>
+                  <p id="live-rate-gold-lbl" class="font-extrabold text-slate-800 text-sm">Yükleniyor...</p>
+                </div>
+              </div>
+              <span id="live-rate-status" class="text-[11px] font-semibold text-slate-400">Canlı piyasa verisi</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="fetchLiveMarketRates(true)" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 flex items-center gap-1.5 transition">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Kuru Güncelle
+              </button>
+              <button type="button" onclick="promptManualMarketRates()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition">
+                Manuel Kur Gir
+              </button>
+            </div>
+          </div>
+
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div class="glass-card p-6 space-y-3 h-fit">
               <h3 class="font-bold text-slate-800 text-sm">Varlık / Birikim Ekle</h3>
-              <select id="ast-type" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold">
-                <option value="BES / Fon">🏦 BES / Yatırım Fonu</option>
-                <option value="Döviz (USD/EUR)">💵 Döviz (USD / EUR)</option>
-                <option value="Altın">🪙 Altın (Gram / Çeyrek)</option>
-                <option value="Nakit / Mevduat">💰 Vadeli / Vadesiz Mevduat</option>
+              <select id="ast-type" onchange="onAssetTypeChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold">
+                <option value="GOLD_GR">🪙 Altın (Gram - Otomatik Kur)</option>
+                <option value="USD">💵 Döviz (USD - Otomatik Kur)</option>
+                <option value="BES / Fon">🏦 BES / Yatırım Fonu (TL)</option>
+                <option value="Nakit / Mevduat">💰 Vadeli / Vadesiz Mevduat (TL)</option>
               </select>
-              <input type="text" id="ast-name" placeholder="Açıklama (Örn: BES Türkiye Hayat, Çeyrek Altın)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              <input type="text" id="ast-name" placeholder="Açıklama (Örn: Gram Altın Birikimi, Dolar Hesabı)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
               <div class="grid grid-cols-2 gap-2">
-                <input type="text" id="ast-qty" placeholder="Adet / Miktar (Örn: 500 $, 2 Adet)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-                <input type="number" step="0.01" id="ast-value" placeholder="Güncel TL Değeri (₺)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+                <input type="number" step="0.01" id="ast-amount" oninput="updateAssetFormTlPreview()" placeholder="Miktar (Gram / $ / ₺)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold" />
+                <input type="text" id="ast-qty" placeholder="Not / Ek Bilgi (Opsiyonel)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div id="ast-fx-preview" class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200/80 text-xs font-bold text-emerald-900 flex items-center justify-between">
+                <span>Güncel TL Karşılığı:</span>
+                <span id="ast-fx-tl-val">0,00 ₺</span>
               </div>
               <button onclick="addAsset()" class="w-full py-2.5 bg-emerald-600 text-white font-bold rounded-xl text-sm hover:bg-emerald-700">Portföye Ekle</button>
             </div>
 
             <div class="lg:col-span-2 glass-card p-6 space-y-5">
               <div>
-                <p class="text-xs font-bold text-slate-400 uppercase">TOPLAM BİRİKİM & VARLIK PORTFÖYÜ</p>
+                <p class="text-xs font-bold text-slate-400 uppercase">TOPLAM BİRİKİM & VARLIK PORTFÖYÜ (GÜNCEL KUR İLE)</p>
                 <p id="ast-total-portfolio" class="text-3xl font-extrabold text-slate-900 mt-1">0,00 ₺</p>
               </div>
               <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden flex" id="ast-dist-bar"></div>
@@ -1413,6 +1457,156 @@
     }
 
     // =========================================================================
+    // 1B. CANLI DÖVİZ (USD) VE GRAM ALTIN KUR MOTORU (OTOMATİK + MANUEL FALLBACK)
+    // =========================================================================
+    let marketRates = JSON.parse(localStorage.getItem('planner_market_rates') || 'null') || {
+      USD: 50.50,
+      GOLD_GR: 5725.00,
+      updatedAt: 'Varsayılan Kur',
+      isLive: false
+    };
+
+    function convertUnitToTRY(amount, currencyUnit) {
+      const val = Number(amount || 0);
+      if (currencyUnit === 'USD') return val * Number(marketRates.USD || 50.50);
+      if (currencyUnit === 'GOLD_GR') return val * Number(marketRates.GOLD_GR || 5725.00);
+      return val;
+    }
+
+    function formatUnitAmount(amount, currencyUnit) {
+      const val = Number(amount || 0);
+      if (currencyUnit === 'USD') {
+        return `$${val.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      }
+      if (currencyUnit === 'GOLD_GR') {
+        return `${val.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} gr Altın`;
+      }
+      return formatTRY(val);
+    }
+
+    async function fetchLiveMarketRates(notifyUser = false) {
+      try {
+        // Ücretsiz ve CORS destekli açık kur API'si üzerinden USD/TRY ve XAU (Ons Altın) çekilir
+        const res = await fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json');
+        if (res.ok) {
+          const json = await res.json();
+          const usdTry = json?.usd?.try;
+          const usdXau = json?.usd?.xau; // 1 USD kaç Ons Altın eder
+          if (usdTry && usdTry > 10) {
+            marketRates.USD = Number(usdTry.toFixed(2));
+            if (usdXau && usdXau > 0) {
+              const ounceUsd = 1 / usdXau;
+              const gramTry = (ounceUsd * usdTry) / 31.1034768;
+              marketRates.GOLD_GR = Number(gramTry.toFixed(2));
+            }
+            marketRates.updatedAt = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+            marketRates.isLive = true;
+            localStorage.setItem('planner_market_rates', JSON.stringify(marketRates));
+          }
+        }
+      } catch (e) {
+        // Çevrimdışı veya ağ erişimi yoksa kayıtlı son kuru koru
+      }
+      updateMarketRateBadges();
+      updateCardFormTlPreview();
+      updateAssetFormTlPreview();
+      if (allRecords.length > 0) renderAll();
+      if (notifyUser) {
+        triggerAppNotification('finance', 'Güncel Kurlar Yenilendi', `1 USD = ${formatTRY(marketRates.USD)} • 1 Gr Altın = ${formatTRY(marketRates.GOLD_GR)}`, false);
+      }
+    }
+
+    function promptManualMarketRates() {
+      const usdIn = prompt('1 Amerikan Doları (USD) kaç TL? (Örn: 50.52):', marketRates.USD);
+      if (usdIn === null) return;
+      const goldIn = prompt('1 Gram Has Altın kaç TL? (Örn: 5726):', marketRates.GOLD_GR);
+      if (goldIn === null) return;
+
+      const u = parseFloat(usdIn.replace(',', '.'));
+      const g = parseFloat(goldIn.replace(',', '.'));
+      if (u > 0) marketRates.USD = u;
+      if (g > 0) marketRates.GOLD_GR = g;
+      marketRates.updatedAt = 'Manuel (' + new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) + ')';
+      marketRates.isLive = false;
+      localStorage.setItem('planner_market_rates', JSON.stringify(marketRates));
+
+      updateMarketRateBadges();
+      updateCardFormTlPreview();
+      updateAssetFormTlPreview();
+      renderAll();
+      triggerAppNotification('finance', 'Manuel Kur Kaydedildi', `1 USD = ${formatTRY(marketRates.USD)} • 1 Gr Altın = ${formatTRY(marketRates.GOLD_GR)}`, false);
+    }
+
+    function updateMarketRateBadges() {
+      const usdEl = document.getElementById('live-rate-usd-lbl');
+      const goldEl = document.getElementById('live-rate-gold-lbl');
+      const statusEl = document.getElementById('live-rate-status');
+      if (usdEl) usdEl.innerText = formatTRY(marketRates.USD);
+      if (goldEl) goldEl.innerText = formatTRY(marketRates.GOLD_GR);
+      if (statusEl) {
+        statusEl.innerText = marketRates.isLive
+          ? `🟢 Canlı Kur (${marketRates.updatedAt})`
+          : `⚙️ ${marketRates.updatedAt}`;
+      }
+    }
+
+    function onCardFormCurrencyChange() {
+      const kind = document.getElementById('crd-kind').value;
+      const curEl = document.getElementById('crd-currency');
+      if (kind === 'card') curEl.value = 'TRY';
+      const cur = curEl.value;
+      const limitInput = document.getElementById('crd-limit');
+      const debtInput = document.getElementById('crd-debt');
+      const previewBox = document.getElementById('crd-fx-preview');
+
+      if (cur === 'GOLD_GR') {
+        limitInput.placeholder = 'Toplam Borç (Gram)';
+        debtInput.placeholder = 'Kalan Borç (Gram)';
+        previewBox.classList.remove('hidden');
+      } else if (cur === 'USD') {
+        limitInput.placeholder = 'Toplam Borç (USD $)';
+        debtInput.placeholder = 'Kalan Borç (USD $)';
+        previewBox.classList.remove('hidden');
+      } else {
+        limitInput.placeholder = 'Toplam Limit / Borç (₺)';
+        debtInput.placeholder = 'Güncel / Kalan Borç (₺)';
+        previewBox.classList.add('hidden');
+      }
+      updateCardFormTlPreview();
+    }
+
+    function updateCardFormTlPreview() {
+      const cur = document.getElementById('crd-currency')?.value || 'TRY';
+      const debtVal = parseFloat(document.getElementById('crd-debt')?.value) || 0;
+      const tlOut = document.getElementById('crd-fx-tl-val');
+      if (tlOut) tlOut.innerText = formatTRY(convertUnitToTRY(debtVal, cur));
+    }
+
+    function onAssetTypeChange() {
+      const unit = document.getElementById('ast-type').value;
+      const amtInput = document.getElementById('ast-amount');
+      const previewBox = document.getElementById('ast-fx-preview');
+      if (unit === 'GOLD_GR') {
+        amtInput.placeholder = 'Gram Miktarı (Örn: 12.5)';
+        previewBox.classList.remove('hidden');
+      } else if (unit === 'USD') {
+        amtInput.placeholder = 'Dolar Miktarı (Örn: 500)';
+        previewBox.classList.remove('hidden');
+      } else {
+        amtInput.placeholder = 'Güncel TL Tutarı (₺)';
+        previewBox.classList.add('hidden');
+      }
+      updateAssetFormTlPreview();
+    }
+
+    function updateAssetFormTlPreview() {
+      const unit = document.getElementById('ast-type')?.value || 'TRY';
+      const amt = parseFloat(document.getElementById('ast-amount')?.value) || 0;
+      const tlOut = document.getElementById('ast-fx-tl-val');
+      if (tlOut) tlOut.innerText = formatTRY(convertUnitToTRY(amt, unit));
+    }
+
+    // =========================================================================
     // 2. AKILLI OTOMATİK SİMGE ALGILAMA & MANUEL SEÇİCİ MOTORU
     // =========================================================================
     const KEYWORD_ICONS = [
@@ -1714,7 +1908,7 @@
         });
       });
 
-      // 2. Kredi Kartları & Taksitli Borçlar (fin_cards -> debt > 0 ve son ödeme günü tanımlı)
+      // 2. Kredi Kartları & Kişisel Borçlar (TL, Gram Altın ve USD kur dönüşümlü)
       allRecords.filter(r => r.module === 'fin_cards' && Number(r.data.debt || 0) > 0).forEach(r => {
         const dayNum = parseDueDayNumber(r.data.due);
         if (!dayNum) return;
@@ -1723,15 +1917,18 @@
         const targetDt = new Date(ey, em - 1, ed);
         const diffDays = Math.round((targetDt - todayStart) / (1000 * 60 * 60 * 24));
         const isCard = r.data.kind !== 'debt';
+        const cur = r.data.currency || 'TRY';
+        const tlDebt = convertUnitToTRY(r.data.debt, cur);
+        const unitNote = cur !== 'TRY' ? ` [${formatUnitAmount(r.data.debt, cur)}]` : '';
         items.push({
           id: r.id,
           source: 'card_debt',
-          title: r.data.name,
+          title: r.data.name + unitNote,
           subtitle: isCard ? `Kredi Kartı Son Ödeme (Her ayın ${dayNum}'i)` : `Borç Ödemesi (Her ayın ${dayNum}'i)`,
-          amount: Number(r.data.debt || 0),
+          amount: tlDebt,
           dueIso,
           diffDays,
-          icon: isCard ? '💳' : '🏛️'
+          icon: cur === 'GOLD_GR' ? '🪙' : (cur === 'USD' ? '💵' : (isCard ? '💳' : '🏛️'))
         });
       });
 
@@ -2050,6 +2247,7 @@
 
     async function addCardOrDebt() {
       const kind = document.getElementById('crd-kind').value;
+      const currency = kind === 'card' ? 'TRY' : (document.getElementById('crd-currency').value || 'TRY');
       const name = document.getElementById('crd-name').value.trim();
       const limit = parseFloat(document.getElementById('crd-limit').value) || 0;
       const debt = parseFloat(document.getElementById('crd-debt').value) || 0;
@@ -2057,25 +2255,29 @@
       const due = document.getElementById('crd-due').value.trim();
       if (!name) return alert('Kart veya borç adı giriniz.');
 
-      await insertRecord('fin_cards', { kind, name, limit, debt, cutoff, due }, true);
+      await insertRecord('fin_cards', { kind, currency, name, limit, debt, cutoff, due }, true);
       document.getElementById('crd-name').value = '';
       document.getElementById('crd-limit').value = '';
       document.getElementById('crd-debt').value = '';
-      triggerAppNotification('finance', 'Kart / Borç Eklendi', `${name} finansal hesabınıza tanımlandı.`, false);
+      updateCardFormTlPreview();
+      const tlVal = convertUnitToTRY(debt, currency);
+      triggerAppNotification('finance', 'Kart / Borç Eklendi', `${name} (${formatUnitAmount(debt, currency)} ≈ ${formatTRY(tlVal)})`, false);
       runStartupSmartAlerts();
     }
 
     async function payCardDebt(id) {
       const rec = allRecords.find(r => r.id === id);
       if (!rec) return;
-      const amountStr = prompt(`${rec.data.name} için ödenecek tutarı girin (Güncel borç: ${Number(rec.data.debt).toLocaleString('tr-TR')} ₺):`, rec.data.debt);
+      const cur = rec.data.currency || 'TRY';
+      const unitLabel = cur === 'GOLD_GR' ? 'Gram' : (cur === 'USD' ? 'USD ($)' : '₺');
+      const amountStr = prompt(`${rec.data.name} için ödenecek miktarı (${unitLabel}) girin (Güncel borç: ${formatUnitAmount(rec.data.debt, cur)}):`, rec.data.debt);
       if (amountStr === null) return;
-      const payAmt = parseFloat(amountStr);
+      const payAmt = parseFloat(amountStr.replace(',', '.'));
       if (!payAmt || payAmt <= 0) return;
 
-      const newDebt = Math.max(0, Number(rec.data.debt) - payAmt);
+      const newDebt = Math.max(0, Number((Number(rec.data.debt) - payAmt).toFixed(4)));
       await updateRecord(id, { ...rec.data, debt: newDebt });
-      triggerAppNotification('finance', 'Borç Ödemesi İşlendi', `${rec.data.name} borcundan ${payAmt.toLocaleString('tr-TR')} ₺ düşüldü.`, false);
+      triggerAppNotification('finance', 'Borç Ödemesi İşlendi', `${rec.data.name} borcundan ${formatUnitAmount(payAmt, cur)} düşüldü.`, false);
     }
 
     async function addSubscription() {
@@ -2107,17 +2309,31 @@
     }
 
     async function addAsset() {
-      const type = document.getElementById('ast-type').value;
+      const unitType = document.getElementById('ast-type').value;
       const name = document.getElementById('ast-name').value.trim();
-      const qty = document.getElementById('ast-qty').value.trim();
-      const value = parseFloat(document.getElementById('ast-value').value) || 0;
-      if (!name || value <= 0) return alert('Varlık adı ve TL değerini giriniz.');
+      const amount = parseFloat(document.getElementById('ast-amount').value) || 0;
+      const note = document.getElementById('ast-qty').value.trim();
+      if (!name || amount <= 0) return alert('Varlık açıklaması ve miktar/tutar giriniz.');
 
-      await insertRecord('fin_assets', { type, name, qty, value }, true);
+      const isFxOrGold = (unitType === 'GOLD_GR' || unitType === 'USD');
+      const currency = isFxOrGold ? unitType : 'TRY';
+      const typeLabel = unitType === 'GOLD_GR' ? 'Altın (Gram)' : (unitType === 'USD' ? 'Döviz (USD)' : unitType);
+      const tlValue = convertUnitToTRY(amount, currency);
+
+      await insertRecord('fin_assets', {
+        type: typeLabel,
+        currency,
+        amount,
+        name,
+        qty: note,
+        value: tlValue
+      }, true);
+
       document.getElementById('ast-name').value = '';
+      document.getElementById('ast-amount').value = '';
       document.getElementById('ast-qty').value = '';
-      document.getElementById('ast-value').value = '';
-      triggerAppNotification('finance', 'Varlık Portföye Eklendi', `${name} (${value.toLocaleString('tr-TR')} ₺)`, false);
+      updateAssetFormTlPreview();
+      triggerAppNotification('finance', 'Varlık Portföye Eklendi', `${name}: ${formatUnitAmount(amount, currency)} (≈ ${formatTRY(tlValue)})`, false);
     }
 
     // --- TAKVİM & OTOMATİK YILLIK/AYLIK TEKRAR ---
@@ -2441,8 +2657,8 @@
       const cardsAndDebts = allRecords.filter(r => r.module === 'fin_cards');
       const creditCards = cardsAndDebts.filter(c => c.data.kind !== 'debt');
       const otherDebts = cardsAndDebts.filter(c => c.data.kind === 'debt');
-      const totalCardsDebt = creditCards.reduce((s, c) => s + Number(c.data.debt || 0), 0);
-      const totalOtherDebt = otherDebts.reduce((s, d) => s + Number(d.data.debt || 0), 0);
+      const totalCardsDebt = creditCards.reduce((s, c) => s + convertUnitToTRY(c.data.debt, c.data.currency || 'TRY'), 0);
+      const totalOtherDebt = otherDebts.reduce((s, d) => s + convertUnitToTRY(d.data.debt, d.data.currency || 'TRY'), 0);
 
       document.getElementById('fin-card-count-lbl').innerText = `${creditCards.length} KART`;
       document.getElementById('fin-cards-debt-total').innerText = formatTRY(totalCardsDebt);
@@ -2685,16 +2901,31 @@
 
       // --- KARTLAR & BORÇLAR SEKMESİ RENDER ---
       document.getElementById('cards-list-container').innerHTML = cardsAndDebts.map(c => {
+        const cur = c.data.currency || 'TRY';
         const limit = Number(c.data.limit || 0);
         const debt = Number(c.data.debt || 0);
         const avail = Math.max(0, limit - debt);
         const usedPct = limit > 0 ? Math.min(100, Math.round((debt / limit) * 100)) : 0;
         const isCard = c.data.kind !== 'debt';
+        const isFxOrGold = cur !== 'TRY';
+        const debtTl = convertUnitToTRY(debt, cur);
+        const limitTl = convertUnitToTRY(limit, cur);
+
+        let cardGradient = isCard
+          ? 'bg-gradient-to-br from-blue-600 via-indigo-600 to-indigo-800'
+          : 'bg-gradient-to-br from-slate-800 to-slate-900';
+        if (cur === 'GOLD_GR') cardGradient = 'bg-gradient-to-br from-amber-600 via-amber-700 to-stone-900';
+        else if (cur === 'USD') cardGradient = 'bg-gradient-to-br from-emerald-700 via-teal-800 to-slate-900';
+
+        const badgeTitle = cur === 'GOLD_GR'
+          ? '🪙 GRAM ALTIN BORCU'
+          : (cur === 'USD' ? '💵 USD DÖVİZ BORCU' : (isCard ? '💳 KREDİ KARTI' : '🏛️ KREDİ / BORÇ'));
+
         return `
-          <div class="rounded-3xl p-6 text-white shadow-lg ${isCard ? 'bg-gradient-to-br from-blue-600 via-indigo-600 to-indigo-800' : 'bg-gradient-to-br from-slate-800 to-slate-900'} space-y-4">
+          <div class="rounded-3xl p-6 text-white shadow-lg ${cardGradient} space-y-4">
             <div class="flex items-start justify-between">
               <div>
-                <span class="text-[10px] font-bold uppercase tracking-wider bg-white/15 px-2.5 py-0.5 rounded-full">${isCard ? 'KREDİ KARTI' : 'KREDİ / BORÇ'}</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider bg-white/15 px-2.5 py-0.5 rounded-full">${badgeTitle}</span>
                 <h4 class="text-xl font-extrabold mt-1.5">${c.data.name}</h4>
               </div>
               <button onclick="deleteRecord('${c.id}')" class="text-white/60 hover:text-white p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
@@ -2702,17 +2933,19 @@
             <div class="grid grid-cols-2 gap-4 pt-1">
               <div>
                 <p class="text-[11px] text-white/70 uppercase">${isCard ? 'KALAN LİMİT' : 'TOPLAM BORÇ'}</p>
-                <p class="text-2xl font-extrabold">${formatTRY(isCard ? avail : limit)}</p>
+                <p class="text-2xl font-extrabold">${formatUnitAmount(isCard ? avail : limit, cur)}</p>
+                ${isFxOrGold && limit > 0 ? `<p class="text-xs text-white/75 mt-0.5">≈ ${formatTRY(limitTl)}</p>` : ''}
               </div>
               <div class="text-right">
-                <p class="text-[11px] text-white/70 uppercase">GÜNCEL BORÇ</p>
-                <p class="text-2xl font-extrabold text-amber-300">${formatTRY(debt)}</p>
+                <p class="text-[11px] text-white/70 uppercase">GÜNCEL / KALAN BORÇ</p>
+                <p class="text-2xl font-extrabold text-amber-300">${formatUnitAmount(debt, cur)}</p>
+                ${isFxOrGold ? `<p class="text-xs font-bold text-amber-100 mt-0.5">Güncel Kur: ${formatTRY(debtTl)}</p>` : ''}
               </div>
             </div>
             <div class="space-y-1">
               <div class="flex justify-between text-[11px] text-white/80">
-                <span>Kullanılan / Ödenen: %${usedPct}</span>
-                <span>Toplam: ${formatTRY(limit)}</span>
+                <span>Kullanılan / Kalan: %${usedPct}</span>
+                <span>Toplam: ${formatUnitAmount(limit, cur)}</span>
               </div>
               <div class="w-full h-2 bg-white/20 rounded-full overflow-hidden">
                 <div class="h-full bg-amber-300 rounded-full" style="width:${usedPct}%"></div>
@@ -2729,7 +2962,7 @@
             </div>
           </div>
         `;
-      }).join('') || '<div class="glass-card p-8 text-center text-sm text-slate-400">Henüz kredi kartı veya taksitli borç tanımlanmadı. Sol panelden ekleyebilirsiniz.</div>';
+      }).join('') || '<div class="glass-card p-8 text-center text-sm text-slate-400">Henüz kredi kartı veya kişisel borç tanımlanmadı. Sol panelden TL, Gram Altın veya USD borcu ekleyebilirsiniz.</div>';
 
       // --- ABONELİK TAKVİMİ RENDER ---
       const subs = allRecords.filter(r => r.module === 'fin_subs');
@@ -2778,28 +3011,41 @@
       }
       document.getElementById('subs-calendar-grid').innerHTML = calCells.join('');
 
-      // --- BİRİKİM & VARLIKLAR RENDER ---
-      const assets = allRecords.filter(r => r.module === 'fin_assets');
-      const totalPortfolio = assets.reduce((s, a) => s + Number(a.data.value || 0), 0);
+      // --- BİRİKİM & VARLIKLAR RENDER (GÜNCEL KUR HESAPLAMALI) ---
+      const assets = allRecords.filter(r => r.module === 'fin_assets').map(a => {
+        const cur = a.data.currency || 'TRY';
+        const rawAmt = Number(a.data.amount || a.data.value || 0);
+        const currentTlVal = (cur === 'GOLD_GR' || cur === 'USD')
+          ? convertUnitToTRY(rawAmt, cur)
+          : Number(a.data.value || rawAmt);
+        return { ...a, cur, rawAmt, currentTlVal };
+      });
+
+      const totalPortfolio = assets.reduce((s, a) => s + a.currentTlVal, 0);
       document.getElementById('ast-total-portfolio').innerText = formatTRY(totalPortfolio);
 
       const astColors = ['bg-indigo-600', 'bg-emerald-500', 'bg-amber-400', 'bg-sky-500'];
       document.getElementById('ast-dist-bar').innerHTML = assets.map((a, idx) => {
-        const pct = totalPortfolio > 0 ? Math.round((Number(a.data.value || 0) / totalPortfolio) * 100) : 0;
+        const pct = totalPortfolio > 0 ? Math.round((a.currentTlVal / totalPortfolio) * 100) : 0;
         return `<div class="${astColors[idx % astColors.length]} h-full" style="width:${pct}%"></div>`;
       }).join('');
 
       document.getElementById('assets-list-container').innerHTML = assets.map(a => {
-        const val = Number(a.data.value || 0);
-        const pct = totalPortfolio > 0 ? Math.round((val / totalPortfolio) * 100) : 0;
+        const pct = totalPortfolio > 0 ? Math.round((a.currentTlVal / totalPortfolio) * 100) : 0;
+        const unitBadge = a.cur !== 'TRY'
+          ? `<span class="ml-1.5 text-[11px] font-extrabold px-2 py-0.5 rounded-full ${a.cur === 'GOLD_GR' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${formatUnitAmount(a.rawAmt, a.cur)}</span>`
+          : '';
         return `
-          <div class="py-3.5 flex items-center justify-between">
+          <div class="py-3.5 flex items-center justify-between gap-3">
             <div>
-              <p class="font-bold text-sm text-slate-800">${a.data.name} <span class="text-xs font-normal text-slate-400">(${a.data.type})</span></p>
-              <p class="text-xs text-slate-500">${a.data.qty || ''} • Portföy Payı: %${pct}</p>
+              <p class="font-bold text-sm text-slate-800">${a.data.name}${unitBadge} <span class="text-xs font-normal text-slate-400">(${a.data.type})</span></p>
+              <p class="text-xs text-slate-500 mt-0.5">${a.data.qty ? a.data.qty + ' • ' : ''}Portföy Payı: %${pct}</p>
             </div>
             <div class="flex items-center gap-3">
-              <span class="font-extrabold text-sm text-emerald-700">${formatTRY(val)}</span>
+              <div class="text-right">
+                <span class="font-extrabold text-sm text-emerald-700">${formatTRY(a.currentTlVal)}</span>
+                ${a.cur !== 'TRY' ? `<p class="text-[10px] text-slate-400">Güncel Kur Değeri</p>` : ''}
+              </div>
               <button onclick="deleteRecord('${a.id}')" class="text-slate-300 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
             </div>
           </div>
@@ -3746,6 +3992,8 @@
       lucide.createIcons();
     }
 
+    updateMarketRateBadges();
+    fetchLiveMarketRates(false);
     initAuth();
   </script>
 </body>
