@@ -981,6 +981,72 @@
           </div>
           <div id="cleaning-list" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
         </div>
+
+        <!-- GARANTİ, BAKIM VE SERVİS GEÇMİŞİ DEFTERİ (+ PDF FATURA EKLEME) -->
+        <div class="glass-card p-6 space-y-5 border-t-4 border-indigo-600">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-extrabold text-lg text-slate-800 flex items-center gap-2">
+                <i data-lucide="shield-check" class="w-5 h-5 text-indigo-600"></i> Garanti, Bakım & Servis Geçmişi Defteri
+              </h3>
+              <p class="text-xs text-slate-500">Beyaz eşya, elektronik cihaz ve araçların garanti bitiş tarihleri, servis/km notları ve PDF fatura arşivi</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="text" id="warr-search" oninput="renderWarrantySection()" placeholder="Cihaz / araç ara..." class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:w-48" />
+            </div>
+          </div>
+
+          <!-- Yeni Cihaz / Araç & PDF Fatura Ekleme Formu -->
+          <div class="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-100 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <select id="warr-category" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold bg-white">
+                <option value="Beyaz Eşya">🧺 Beyaz Eşya</option>
+                <option value="Elektronik Cihaz">📱 Elektronik Cihaz</option>
+                <option value="Araç & Otomobil">🚗 Araç & Otomobil</option>
+                <option value="Kombi / Klima / Ev">🔥 Kombi / Klima / Tesisat</option>
+              </select>
+              <input type="text" id="warr-name" placeholder="Ürün / Araç Adı (Örn: Bosch Çamaşır Makinesi, 34 ABC 123)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white font-semibold" />
+              <input type="text" id="warr-brand-model" placeholder="Marka / Model / Seri No" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white" />
+              <input type="text" id="warr-store" placeholder="Satın Alınan Yer / Yetkili Servis" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Fatura / Satın Alma Tarihi</label>
+                <input type="date" id="warr-purchase-date" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Garanti Bitiş Tarihi</label>
+                <input type="date" id="warr-expiry-date" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white font-semibold" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Son Servis Tarihi & KM / Parça</label>
+                <input type="text" id="warr-last-service" placeholder="Örn: 15.11.2026 - 65.000 km Yağ/Filtre" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Fatura PDF Dosyası (Opsiyonel)</label>
+                <label class="w-full px-3 py-2 rounded-xl border border-dashed border-indigo-300 bg-white hover:bg-indigo-50/70 text-xs font-bold text-indigo-700 flex items-center justify-center gap-1.5 cursor-pointer transition truncate">
+                  <i data-lucide="file-up" class="w-4 h-4 flex-shrink-0"></i>
+                  <span id="warr-pdf-label" class="truncate">PDF Fatura Seç</span>
+                  <input type="file" id="warr-pdf-file" accept="application/pdf,.pdf" onchange="onWarrantyPdfSelected(this)" class="hidden" />
+                </label>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+              <input type="text" id="warr-notes" placeholder="Bakım / parça / garanti notları (Örn: 3 yıl ek garanti yapıldı, pompa değişti...)" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white" />
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 px-2">
+                <input type="checkbox" id="warr-shared" checked class="rounded text-indigo-600" /> Ortak
+              </label>
+              <button type="button" onclick="addWarrantyItem()" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs shadow-sm transition">
+                Kayıt Kartı Oluştur
+              </button>
+            </div>
+          </div>
+
+          <!-- Kayıtlı Garanti, Bakım & Servis Kartları -->
+          <div id="warranty-cards-container" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+        </div>
       </section>
 
       <!-- 9. SAĞLIK & SEYAHAT PLANLAYICI -->
@@ -1048,6 +1114,63 @@
       </section>
 
     </main>
+  </div>
+
+  <!-- SERVİS / BAKIM KAYDI EKLEME & PDF FATURA GÖRÜNTÜLEME MODALI -->
+  <div id="service-log-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeServiceLogModal()">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-100">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 id="sl-modal-title" class="font-extrabold text-slate-800 text-base">Yeni Servis / Bakım Kaydı Ekle</h3>
+          <p class="text-xs text-slate-500">Yapılan işlemi, değişen parçayı, km bilgisini ve tutarını kaydedin</p>
+        </div>
+        <button onclick="closeServiceLogModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="space-y-3">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">İşlem Tarihi</label>
+            <input type="date" id="sl-date" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Kilometre / Sayaç</label>
+            <input type="text" id="sl-km" placeholder="Örn: 72.400 km" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+          </div>
+        </div>
+        <input type="text" id="sl-action" placeholder="Yapılan Bakım / Değişen Parça (Örn: Triger seti, Anakart değişimi)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold" />
+        <div class="grid grid-cols-2 gap-2.5">
+          <input type="text" id="sl-provider" placeholder="Servis / Usta Adı" class="px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+          <input type="number" step="0.01" id="sl-cost" placeholder="Servis Tutarı (₺)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold" />
+        </div>
+        <button type="button" onclick="submitNewServiceLog()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs transition">
+          Servis Geçmişine Ekle
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PDF FATURA GÖRÜNTÜLEME MODALI -->
+  <div id="pdf-viewer-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6" onclick="if(event.target===this) closePdfViewerModal()">
+    <div class="bg-white rounded-3xl max-w-4xl w-full h-[88vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-extrabold text-xs flex-shrink-0">PDF</span>
+          <div class="min-w-0">
+            <h3 id="pdf-modal-title" class="font-extrabold text-sm text-slate-800 truncate">Fatura Belgesi</h3>
+            <p id="pdf-modal-subtitle" class="text-[11px] text-slate-400 truncate">Kayıtlı PDF Fatura</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <a id="pdf-download-link" href="#" download="fatura.pdf" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center gap-1.5 transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> İndir
+          </a>
+          <button onclick="closePdfViewerModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/70"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+      </div>
+      <div class="flex-1 bg-slate-100 relative">
+        <iframe id="pdf-viewer-frame" class="w-full h-full border-0" title="PDF Fatura Önizleme"></iframe>
+      </div>
+    </div>
   </div>
 
   <!-- AKILLI & MANUEL SİMGE (ICON) SEÇİCİ PENCERESİ -->
@@ -3193,6 +3316,312 @@
       playEventSound('task');
     }
 
+    // --- GARANTİ, BAKIM & SERVİS GEÇMİŞİ DEFTERİ (+ PDF FATURA YÖNETİMİ) ---
+    let pendingWarrantyPdf = null; // { name, dataUrl, sizeKB }
+    let activeServiceLogTargetId = null;
+
+    function onWarrantyPdfSelected(inputEl) {
+      const file = inputEl.files && inputEl.files[0];
+      const lblEl = document.getElementById('warr-pdf-label');
+      if (!file) {
+        pendingWarrantyPdf = null;
+        if (lblEl) lblEl.innerText = 'PDF Fatura Seç';
+        return;
+      }
+      if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+        alert('Lütfen yalnızca PDF formatında fatura dosyası seçiniz.');
+        inputEl.value = '';
+        pendingWarrantyPdf = null;
+        if (lblEl) lblEl.innerText = 'PDF Fatura Seç';
+        return;
+      }
+      if (file.size > 4.5 * 1024 * 1024) {
+        alert('PDF dosya boyutu 4.5 MB sınırını aşıyor. Lütfen daha küçük veya sıkıştırılmış bir PDF seçiniz.');
+        inputEl.value = '';
+        pendingWarrantyPdf = null;
+        if (lblEl) lblEl.innerText = 'PDF Fatura Seç';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingWarrantyPdf = {
+          name: file.name,
+          dataUrl: reader.result,
+          sizeKB: Math.max(1, Math.round(file.size / 1024))
+        };
+        if (lblEl) lblEl.innerText = `📄 ${file.name} (${pendingWarrantyPdf.sizeKB} KB)`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function addWarrantyItem() {
+      const category = document.getElementById('warr-category').value;
+      const name = document.getElementById('warr-name').value.trim();
+      const brandModel = document.getElementById('warr-brand-model').value.trim();
+      const store = document.getElementById('warr-store').value.trim();
+      const purchaseDate = document.getElementById('warr-purchase-date').value;
+      const expiryDate = document.getElementById('warr-expiry-date').value;
+      const lastServiceSummary = document.getElementById('warr-last-service').value.trim();
+      const notes = document.getElementById('warr-notes').value.trim();
+      const isShared = document.getElementById('warr-shared').checked;
+
+      if (!name) return alert('Lütfen cihaz, beyaz eşya veya araç adını giriniz.');
+
+      const catIcons = {
+        'Beyaz Eşya': '🧺',
+        'Elektronik Cihaz': '📱',
+        'Araç & Otomobil': '🚗',
+        'Kombi / Klima / Ev': '🔥'
+      };
+      const icon = detectSmartIcon(name, category, catIcons[category] || '🛡️');
+
+      const initialLogs = [];
+      if (lastServiceSummary) {
+        initialLogs.push({
+          id: 'srv_' + Date.now(),
+          date: purchaseDate || getLocalTodayStr(),
+          km: '',
+          action: lastServiceSummary,
+          provider: store || 'Yetkili Servis',
+          cost: 0
+        });
+      }
+
+      await insertRecord('warranties', {
+        category,
+        name,
+        brandModel,
+        store,
+        purchaseDate,
+        expiryDate,
+        notes,
+        icon,
+        pdfName: pendingWarrantyPdf ? pendingWarrantyPdf.name : '',
+        pdfDataUrl: pendingWarrantyPdf ? pendingWarrantyPdf.dataUrl : '',
+        pdfSizeKB: pendingWarrantyPdf ? pendingWarrantyPdf.sizeKB : 0,
+        serviceLogs: initialLogs
+      }, isShared);
+
+      document.getElementById('warr-name').value = '';
+      document.getElementById('warr-brand-model').value = '';
+      document.getElementById('warr-store').value = '';
+      document.getElementById('warr-purchase-date').value = '';
+      document.getElementById('warr-expiry-date').value = '';
+      document.getElementById('warr-last-service').value = '';
+      document.getElementById('warr-notes').value = '';
+      document.getElementById('warr-pdf-file').value = '';
+      document.getElementById('warr-pdf-label').innerText = 'PDF Fatura Seç';
+      pendingWarrantyPdf = null;
+
+      triggerAppNotification('task', 'Garanti & Servis Kartı Oluşturuldu', `${name} deftere kaydedildi.`, false);
+    }
+
+    function attachPdfToExistingWarranty(warrantyId) {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'application/pdf,.pdf';
+      input.onchange = async () => {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        if (file.size > 4.5 * 1024 * 1024) {
+          return alert('PDF dosya boyutu 4.5 MB sınırını aşıyor.');
+        }
+        const reader = new FileReader();
+        reader.onload = async () => {
+          const rec = allRecords.find(r => r.id === warrantyId);
+          if (!rec) return;
+          await updateRecord(warrantyId, {
+            ...rec.data,
+            pdfName: file.name,
+            pdfDataUrl: reader.result,
+            pdfSizeKB: Math.max(1, Math.round(file.size / 1024))
+          });
+          triggerAppNotification('task', 'PDF Fatura Eklendi', `${rec.data.name} kartına ${file.name} eklendi.`, false);
+        };
+        reader.readAsDataURL(file);
+      };
+      input.click();
+    }
+
+    function openPdfViewerModal(warrantyId) {
+      const rec = allRecords.find(r => r.id === warrantyId);
+      if (!rec || !rec.data.pdfDataUrl) return;
+      document.getElementById('pdf-modal-title').innerText = `${rec.data.name} - Fatura`;
+      document.getElementById('pdf-modal-subtitle').innerText = `${rec.data.pdfName || 'fatura.pdf'} (${rec.data.pdfSizeKB || ''} KB)`;
+      const dlLink = document.getElementById('pdf-download-link');
+      dlLink.href = rec.data.pdfDataUrl;
+      dlLink.download = rec.data.pdfName || `${rec.data.name}-fatura.pdf`;
+      document.getElementById('pdf-viewer-frame').src = rec.data.pdfDataUrl;
+      document.getElementById('pdf-viewer-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closePdfViewerModal() {
+      document.getElementById('pdf-viewer-frame').src = 'about:blank';
+      document.getElementById('pdf-viewer-modal').classList.add('hidden');
+    }
+
+    function openServiceLogModal(warrantyId) {
+      activeServiceLogTargetId = warrantyId;
+      const rec = allRecords.find(r => r.id === warrantyId);
+      document.getElementById('sl-modal-title').innerText = `${rec ? rec.data.name : 'Ürün'} - Servis / Bakım Ekle`;
+      document.getElementById('sl-date').value = getLocalTodayStr();
+      document.getElementById('sl-km').value = '';
+      document.getElementById('sl-action').value = '';
+      document.getElementById('sl-provider').value = '';
+      document.getElementById('sl-cost').value = '';
+      document.getElementById('service-log-modal').classList.remove('hidden');
+    }
+
+    function closeServiceLogModal() {
+      activeServiceLogTargetId = null;
+      document.getElementById('service-log-modal').classList.add('hidden');
+    }
+
+    async function submitNewServiceLog() {
+      if (!activeServiceLogTargetId) return;
+      const rec = allRecords.find(r => r.id === activeServiceLogTargetId);
+      if (!rec) return;
+
+      const date = document.getElementById('sl-date').value || getLocalTodayStr();
+      const km = document.getElementById('sl-km').value.trim();
+      const action = document.getElementById('sl-action').value.trim();
+      const provider = document.getElementById('sl-provider').value.trim();
+      const cost = parseFloat(document.getElementById('sl-cost').value) || 0;
+
+      if (!action) return alert('Lütfen yapılan bakım veya değişen parça bilgisini giriniz.');
+
+      const logs = Array.isArray(rec.data.serviceLogs) ? [...rec.data.serviceLogs] : [];
+      logs.unshift({
+        id: 'srv_' + Date.now(),
+        date,
+        km,
+        action,
+        provider,
+        cost
+      });
+
+      await updateRecord(rec.id, { ...rec.data, serviceLogs: logs });
+      closeServiceLogModal();
+      triggerAppNotification('task', 'Servis Kaydı Eklendi', `${rec.data.name}: ${action}`, false);
+    }
+
+    async function deleteServiceLogEntry(warrantyId, logId) {
+      const rec = allRecords.find(r => r.id === warrantyId);
+      if (!rec) return;
+      const updatedLogs = (rec.data.serviceLogs || []).filter(l => l.id !== logId);
+      await updateRecord(warrantyId, { ...rec.data, serviceLogs: updatedLogs });
+    }
+
+    function renderWarrantySection() {
+      const container = document.getElementById('warranty-cards-container');
+      if (!container) return;
+      const query = (document.getElementById('warr-search')?.value || '').toLocaleLowerCase('tr-TR').trim();
+      const now = new Date();
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+      const items = allRecords.filter(r => r.module === 'warranties').filter(r => {
+        if (!query) return true;
+        const hay = `${r.data.name} ${r.data.brandModel} ${r.data.category} ${r.data.store} ${r.data.notes}`.toLocaleLowerCase('tr-TR');
+        return hay.includes(query);
+      });
+
+      container.innerHTML = items.map(w => {
+        const d = w.data;
+        const icon = d.icon || '🛡️';
+        let warrantyBadge = '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">Garanti Tarihi Girilmedi</span>';
+        let borderAccent = 'border-slate-200';
+
+        if (d.expiryDate) {
+          const [ey, em, ed] = d.expiryDate.split('-').map(Number);
+          const expDt = new Date(ey, em - 1, ed);
+          const diffDays = Math.round((expDt - todayStart) / (1000 * 60 * 60 * 24));
+          const formattedExp = d.expiryDate.split('-').reverse().join('.');
+
+          if (diffDays < 0) {
+            warrantyBadge = `<span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">⚠️ Garanti Sona Erdi (${formattedExp})</span>`;
+            borderAccent = 'border-rose-200';
+          } else if (diffDays <= 45) {
+            warrantyBadge = `<span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">⏳ Son ${diffDays} Gün (${formattedExp})</span>`;
+            borderAccent = 'border-amber-300';
+          } else {
+            warrantyBadge = `<span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">✓ Garantili (${formattedExp}'e kadar)</span>`;
+            borderAccent = 'border-emerald-200/80';
+          }
+        }
+
+        const logs = Array.isArray(d.serviceLogs) ? d.serviceLogs : [];
+        const hasPdf = Boolean(d.pdfDataUrl);
+
+        return `
+          <div class="p-5 rounded-2xl border ${borderAccent} bg-white shadow-2xs space-y-3.5 flex flex-col justify-between">
+            <div class="space-y-3">
+              <!-- Üst Başlık & Durum -->
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-2xl bg-indigo-50 flex items-center justify-center text-2xl flex-shrink-0">${icon}</div>
+                  <div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-600">${d.category}</span>
+                      ${w.is_shared ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-100 text-purple-700">Ortak</span>' : ''}
+                    </div>
+                    <h4 class="font-extrabold text-base text-slate-900 mt-1">${d.name}</h4>
+                    ${d.brandModel ? `<p class="text-xs text-slate-500 font-medium">${d.brandModel}</p>` : ''}
+                  </div>
+                </div>
+                <button onclick="deleteRecord('${w.id}')" title="Kartı Sil" class="text-slate-300 hover:text-rose-500 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+
+              <!-- Garanti & Fatura Bilgisi -->
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div>${warrantyBadge}</div>
+                <div class="text-[11px] text-slate-400">
+                  ${d.purchaseDate ? `Alım: <strong>${d.purchaseDate.split('-').reverse().join('.')}</strong>` : ''}
+                  ${d.store ? ` • ${d.store}` : ''}
+                </div>
+              </div>
+
+              ${d.notes ? `<p class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-100">${d.notes}</p>` : ''}
+
+              <!-- Bakım & Servis Geçmişi Listesi -->
+              <div class="space-y-1.5 pt-1">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">🔧 Servis & Bakım Geçmişi (${logs.length})</span>
+                  <button type="button" onclick="openServiceLogModal('${w.id}')" class="text-[11px] font-extrabold text-indigo-600 hover:underline">+ Servis / Bakım Ekle</button>
+                </div>
+                <div class="divide-y divide-slate-100 border border-slate-100 rounded-xl px-3 bg-slate-50/50 max-h-40 overflow-y-auto">
+                  ${logs.map(l => `
+                    <div class="py-2 flex items-start justify-between gap-2 text-xs">
+                      <div>
+                        <p class="font-bold text-slate-800">${l.action} ${l.km ? `<span class="text-[11px] font-extrabold text-indigo-600">(${l.km})</span>` : ''}</p>
+                        <p class="text-[11px] text-slate-400">${(l.date || '').split('-').reverse().join('.')} ${l.provider ? '• ' + l.provider : ''} ${l.cost > 0 ? '• ' + formatTRY(l.cost) : ''}</p>
+                      </div>
+                      <button type="button" onclick="deleteServiceLogEntry('${w.id}', '${l.id}')" class="text-slate-300 hover:text-rose-500">✕</button>
+                    </div>
+                  `).join('') || '<p class="text-[11px] text-slate-400 py-2.5 text-center">Henüz bakım / servis kaydı girilmedi.</p>'}
+                </div>
+              </div>
+            </div>
+
+            <!-- Alt PDF Fatura Aksiyon Çubuğu -->
+            <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              ${hasPdf ? `
+                <button type="button" onclick="openPdfViewerModal('${w.id}')" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-extrabold text-xs flex items-center gap-1.5 transition">
+                  <i data-lucide="file-text" class="w-4 h-4"></i> PDF Faturayı Görüntüle (${d.pdfSizeKB || ''} KB)
+                </button>
+                <button type="button" onclick="attachPdfToExistingWarranty('${w.id}')" class="text-[11px] font-semibold text-slate-400 hover:text-indigo-600">PDF Değiştir</button>
+              ` : `
+                <button type="button" onclick="attachPdfToExistingWarranty('${w.id}')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 font-bold text-xs flex items-center gap-1.5 transition">
+                  <i data-lucide="paperclip" class="w-3.5 h-3.5"></i> PDF Fatura Ekle
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('') || '<div class="lg:col-span-2 p-6 rounded-2xl border border-dashed border-slate-200 text-center text-xs text-slate-400">Henüz garanti veya servis kayıt kartı oluşturulmadı. Yukarıdaki formdan beyaz eşya, elektronik cihaz veya aracınızı PDF faturasıyla birlikte ekleyebilirsiniz.</div>';
+    }
+
     // --- SAĞLIK & SEYAHAT ---
     async function addMed() {
       const name = document.getElementById('med-name').value.trim();
@@ -4107,7 +4536,12 @@
         `;
       }).join('');
 
+      const warrantiesAll = allRecords.filter(r => r.module === 'warranties');
+      warrantiesAll.forEach(w => {
+        if (w.data.expiryDate && isExpiringSoon(w.data.expiryDate)) alertCount++;
+      });
       document.getElementById('dash-alert-count').innerText = `${alertCount} Uyarı`;
+      renderWarrantySection();
 
       const cleans = allRecords.filter(r => r.module === 'cleaning');
       document.getElementById('cleaning-list').innerHTML = cleans.map(c => {
