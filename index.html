@@ -756,29 +756,93 @@
         </div>
       </section>
 
-      <!-- 6. ORTAK ALIŞVERİŞ LİSTESİ -->
+      <!-- 6. ORTAK ALIŞVERİŞ LİSTESİ + SIK ALINANLAR + MARKET KASASI MODU + FİYAT HAFIZASI -->
       <section id="tab-shopping" class="tab-content hidden space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 class="text-2xl font-extrabold text-slate-800 flex items-center gap-2">
               Ortak Alışveriş Listesi <span class="text-xs bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full font-bold">Canlı Senkronize</span>
             </h2>
-            <p class="text-sm text-slate-500">Eşinizle aynı anda market reyonlarına göre listeyi yönetin</p>
+            <p class="text-sm text-slate-500">Tek tıkla tekrar al, kasada anlık tutar hesapla ve birim fiyat hafızasıyla indirimleri yakala</p>
           </div>
-          <div class="flex gap-2">
-            <button onclick="clearCheckedShopping()" class="px-4 py-2 bg-rose-50 text-rose-600 font-bold rounded-xl text-xs hover:bg-rose-100">Alınanları Temizle</button>
-            <button onclick="printSection('shopping-print')" class="px-4 py-2 bg-slate-800 text-white font-bold rounded-xl text-xs flex items-center gap-1.5">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="clearCheckedShopping()" class="px-3.5 py-2 bg-rose-50 text-rose-600 font-bold rounded-xl text-xs hover:bg-rose-100 transition">Alınanları Temizle</button>
+            <button onclick="printSection('shopping-print')" class="px-3.5 py-2 bg-slate-800 text-white font-bold rounded-xl text-xs flex items-center gap-1.5">
               <i data-lucide="printer" class="w-4 h-4"></i> Yazdır
             </button>
           </div>
         </div>
 
+        <!-- 1) MARKET KASASI MODU (CANLI SEPET TUTARI & GİDERLERE AKTARIM) -->
+        <div class="glass-card p-5 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 text-white shadow-lg shadow-emerald-100">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-6">
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-100 flex items-center gap-1.5">
+                  <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i> SEPETE ATILANLAR (İŞARETLİ)
+                </p>
+                <p id="shop-cart-checked-total" class="text-2xl md:text-3xl font-extrabold mt-0.5">0,00 ₺</p>
+                <p id="shop-cart-checked-count" class="text-[11px] text-emerald-100">0 ürün sepette</p>
+              </div>
+              <div class="h-10 w-px bg-white/20 hidden sm:block"></div>
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-100">TÜM LİSTE TAHMİNİ TOPLAM</p>
+                <p id="shop-cart-all-total" class="text-xl font-extrabold mt-0.5 text-amber-200">0,00 ₺</p>
+                <p id="shop-cart-unpriced-info" class="text-[11px] text-emerald-100">Fiyat girilen ürünlerin toplamı</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="text" id="shop-checkout-market" placeholder="Market adı (Örn: Migros, BİM)" class="px-3.5 py-2.5 rounded-xl bg-white/15 border border-white/25 text-white placeholder:text-emerald-100 text-xs font-semibold outline-none focus:bg-white/20 w-44" />
+              <button type="button" onclick="checkoutShoppingCartToExpense()" class="px-4 py-2.5 rounded-xl bg-white text-emerald-800 hover:bg-emerald-50 font-extrabold text-xs shadow-md flex items-center gap-1.5 transition active:scale-95">
+                <i data-lucide="receipt" class="w-4 h-4"></i> Kasada Ödendi → Giderlere Aktar
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2) TÜKENEN ÜRÜN / TEK TIKLA "TEKRAR AL" SIK ALINANLAR ÇEKMECESİ -->
+        <div class="glass-card p-5 space-y-3 border-l-4 border-indigo-500">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="font-extrabold text-sm text-slate-800 flex items-center gap-2">
+                <i data-lucide="repeat" class="w-4 h-4 text-indigo-600"></i> Sık Alınanlar & Tek Tıkla "Tekrar Al" Çekmecesi
+              </h3>
+              <p class="text-xs text-slate-500">Tükenen temel ürünleri yazmadan tek dokunuşla alışveriş listesine gönderin</p>
+            </div>
+            <button type="button" onclick="toggleFrequentAddBox()" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs w-fit transition">
+              + Sık Alınan Şablon Ekle
+            </button>
+          </div>
+
+          <!-- Yeni Sık Alınan Şablon Ekleme Kutusu -->
+          <div id="freq-add-box" class="hidden p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row gap-2">
+            <input type="text" id="freq-name" placeholder="Ürün adı (Örn: 1 Lt Günlük Süt, Tam Buğday Ekmeği)" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
+            <select id="freq-aisle" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white">
+              <option value="Süt, Kahvaltılık & Yumurta">🥚 Süt, Kahvaltılık & Yumurta</option>
+              <option value="Fırın & Unlu Mamuller">🥖 Fırın & Unlu Mamuller</option>
+              <option value="Meyve & Sebze (Manav)">🥦 Meyve & Sebze (Manav)</option>
+              <option value="Et, Tavuk & Şarküteri">🥩 Et, Tavuk & Şarküteri</option>
+              <option value="Temel Gıda & Bakliyat">🍝 Temel Gıda & Bakliyat</option>
+              <option value="İçecek, Çay & Kahve">☕ İçecek, Çay & Kahve</option>
+              <option value="Atıştırmalık & Tatlı">🍫 Atıştırmalık & Tatlı</option>
+              <option value="Temizlik & Ev Gereçleri">🧼 Temizlik & Ev Gereçleri</option>
+              <option value="Kişisel Bakım & Kozmetik">🧴 Kişisel Bakım & Kozmetik</option>
+            </select>
+            <input type="number" step="0.01" id="freq-price" placeholder="Tahmini Fiyat (₺)" class="sm:w-32 px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
+            <button type="button" onclick="addFrequentTemplate()" class="px-4 py-2 bg-indigo-600 text-white font-bold rounded-xl text-xs hover:bg-indigo-700">Şablon Kaydet</button>
+          </div>
+
+          <!-- Hızlı Çip Butonları -->
+          <div id="frequent-items-drawer" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- 3) YENİ ÜRÜN EKLEME FORMU (TAHMİNİ FİYAT DESTEKLİ) -->
         <div class="glass-card p-5">
-          <div class="flex flex-col sm:flex-row gap-3">
+          <div class="flex flex-col lg:flex-row gap-3">
             <div class="flex gap-2 flex-1">
               <button type="button" onclick="openIconPicker('shop')" id="shop-icon-btn" title="Simge Seç (Otomatik / Manuel)" class="w-11 h-11 rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 flex items-center justify-center text-xl flex-shrink-0 transition">✨</button>
               <input type="hidden" id="shop-icon" value="auto" />
-              <input type="text" id="shop-item" oninput="onShopItemInput()" placeholder="Ürün adı ve miktar (Örn: 30'lu Yumurta, 2 kg Domates, Deterjan)" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              <input type="text" id="shop-item" oninput="onShopItemInput()" placeholder="Ürün adı ve miktar (Örn: 30'lu Yumurta, 2 kg Domates)" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm" />
             </div>
             <select id="shop-aisle" onchange="shopAisleManualOverride=true" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium">
               <option value="Meyve & Sebze (Manav)">🥦 Meyve & Sebze (Manav)</option>
@@ -791,11 +855,53 @@
               <option value="Temizlik & Ev Gereçleri">🧼 Temizlik & Ev Gereçleri</option>
               <option value="Kişisel Bakım & Kozmetik">🧴 Kişisel Bakım & Kozmetik</option>
             </select>
+            <input type="number" step="0.01" id="shop-est-price" placeholder="Tahmini Fiyat (₺)" title="Opsiyonel: Sepet toplamı ve geçmiş fiyat kıyaslaması için" class="lg:w-36 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold" />
             <button onclick="addShoppingItem()" class="px-6 py-2.5 bg-emerald-600 text-white font-bold rounded-xl text-sm hover:bg-emerald-700">Listeye Ekle</button>
           </div>
         </div>
 
+        <!-- 4) REYON BAZLI ALIŞVERİŞ LİSTESİ -->
         <div id="shopping-print" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+        <!-- 5) ENFLASYON & MARKET FİYAT HAFIZASI (BİRİM FİYAT KARŞILAŞTIRICI) -->
+        <div class="glass-card p-6 space-y-5 border-t-4 border-amber-500">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="font-extrabold text-base text-slate-800 flex items-center gap-2">
+                <i data-lucide="scale" class="w-5 h-5 text-amber-600"></i> Enflasyon & Market Fiyat Hafızası (Birim Fiyat Karşılaştırıcı)
+              </h3>
+              <p class="text-xs text-slate-500">Farklı gramaj ve marketlerdeki fiyatları kg / litre / adet birim fiyatına çevirip geçmiş en iyi fiyatla kıyaslayın</p>
+            </div>
+            <input type="text" id="ph-search" oninput="renderPriceHistorySection()" placeholder="Ürün ara (Örn: Zeytinyağı, Kahve)..." class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:w-56" />
+          </div>
+
+          <!-- Yeni Fiyat Kaydı & Anlık İndirim Kıyaslama Formu -->
+          <div class="p-4 rounded-2xl bg-amber-50/60 border border-amber-200/70 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+              <input type="text" id="ph-product" oninput="previewPriceComparison()" placeholder="Ürün Adı (Örn: Sızma Zeytinyağı)" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs bg-white font-semibold" />
+              <input type="text" id="ph-market" placeholder="Market (Örn: Migros, File, BİM)" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
+              <div class="flex gap-1.5">
+                <input type="number" step="0.01" id="ph-qty" oninput="previewPriceComparison()" placeholder="Miktar (Örn: 2)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white font-bold" />
+                <select id="ph-unit" onchange="previewPriceComparison()" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs bg-white font-bold">
+                  <option value="kg">kg</option>
+                  <option value="gr">gr</option>
+                  <option value="lt">Lt</option>
+                  <option value="ml">ml</option>
+                  <option value="adet">Adet</option>
+                </select>
+              </div>
+              <input type="number" step="0.01" id="ph-price" oninput="previewPriceComparison()" placeholder="Etiket Fiyatı (₺)" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs bg-white font-bold" />
+              <button type="button" onclick="addPriceHistoryRecord()" class="py-2 px-4 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl text-xs transition">
+                Fiyat Hafızasına Kaydet
+              </button>
+            </div>
+            <!-- Anlık Birim Fiyat & Geçmiş Kıyaslama Göstergesi -->
+            <div id="ph-live-verdict" class="hidden p-3 rounded-xl bg-white border border-amber-200 text-xs flex flex-wrap items-center justify-between gap-2"></div>
+          </div>
+
+          <!-- Kayıtlı Ürünlerin Birim Fiyat Karşılaştırma Kartları -->
+          <div id="price-history-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
       </section>
 
       <!-- 7. HAFTALIK YEMEK MENÜSÜ & TARİF DEFTERİ -->
@@ -2722,15 +2828,287 @@
       playEventSound('task');
     }
 
-    // --- ORTAK ALIŞVERİŞ ---
+    // --- ORTAK ALIŞVERİŞ, SIK ALINANLAR, MARKET KASASI & BİRİM FİYAT HAFIZASI ---
+    const DEFAULT_FREQUENT_TEMPLATES = [
+      { id: 'def_ekmek', name: 'Ekmek', aisle: 'Fırın & Unlu Mamuller', price: 15, icon: '🥖', isDefault: true },
+      { id: 'def_sut', name: '1 Lt Süt', aisle: 'Süt, Kahvaltılık & Yumurta', price: 42, icon: '🥛', isDefault: true },
+      { id: 'def_yumurta', name: "15'li Yumurta", aisle: 'Süt, Kahvaltılık & Yumurta', price: 85, icon: '🥚', isDefault: true },
+      { id: 'def_su', name: '5 Lt Su', aisle: 'İçecek, Çay & Kahve', price: 35, icon: '🥤', isDefault: true },
+      { id: 'def_yogurt', name: 'Yoğurt', aisle: 'Süt, Kahvaltılık & Yumurta', price: 65, icon: '🥛', isDefault: true },
+      { id: 'def_domates', name: '1 kg Domates', aisle: 'Meyve & Sebze (Manav)', price: 45, icon: '🍅', isDefault: true },
+      { id: 'def_kahve', name: 'Türk Kahvesi', aisle: 'İçecek, Çay & Kahve', price: 55, icon: '☕', isDefault: true },
+      { id: 'def_pecete', name: 'Kağıt Havlu', aisle: 'Temizlik & Ev Gereçleri', price: 120, icon: '🧼', isDefault: true }
+    ];
+
+    function toggleFrequentAddBox() {
+      document.getElementById('freq-add-box').classList.toggle('hidden');
+    }
+
+    async function addFrequentTemplate() {
+      const name = document.getElementById('freq-name').value.trim();
+      const aisle = document.getElementById('freq-aisle').value;
+      const price = parseFloat(document.getElementById('freq-price').value) || 0;
+      if (!name) return alert('Lütfen sık alınan ürün adını giriniz.');
+      const icon = detectSmartIcon(name, aisle, '🛒');
+      await insertRecord('shop_frequent', { name, aisle, price, icon }, true);
+      document.getElementById('freq-name').value = '';
+      document.getElementById('freq-price').value = '';
+      document.getElementById('freq-add-box').classList.add('hidden');
+      playEventSound('task');
+    }
+
+    async function quickRebuyItem(name, aisle, price = 0, icon = '') {
+      const resolvedIcon = icon || detectSmartIcon(name, aisle, '🛒');
+      await insertRecord('shopping', {
+        item: name,
+        aisle,
+        price: Number(price || 0),
+        checked: false,
+        icon: resolvedIcon
+      }, true);
+      triggerAppNotification('shopping', 'Tek Tıkla Sepete Eklendi', `${name} (${aisle})`, false);
+    }
+
+    async function updateShoppingItemPrice(id, rawPriceStr) {
+      const rec = allRecords.find(r => r.id === id);
+      if (!rec) return;
+      const val = parseFloat(String(rawPriceStr).replace(',', '.'));
+      const cleanPrice = (!isNaN(val) && val >= 0) ? val : 0;
+      if (Number(rec.data.price || 0) === cleanPrice) return;
+      await updateRecord(id, { ...rec.data, price: cleanPrice });
+    }
+
+    async function checkoutShoppingCartToExpense() {
+      const shopItems = allRecords.filter(r => r.module === 'shopping');
+      const checkedItems = shopItems.filter(s => s.data.checked);
+      if (checkedItems.length === 0) {
+        return alert('Kasada ödemek için önce sepete attığınız (işaretlediğiniz) en az 1 ürün olmalıdır.');
+      }
+
+      const calculatedSum = checkedItems.reduce((acc, s) => acc + Number(s.data.price || 0), 0);
+      const marketName = document.getElementById('shop-checkout-market').value.trim() || 'Market Alışverişi';
+      const defaultPromptVal = calculatedSum > 0 ? calculatedSum.toFixed(2) : '';
+
+      const finalAmountStr = prompt(
+        `${marketName} (${checkedItems.length} ürün) için kasada ödenen toplam fiş tutarını (₺) onaylayın veya düzenleyin:`,
+        defaultPromptVal
+      );
+      if (finalAmountStr === null) return;
+      const finalAmount = parseFloat(finalAmountStr.replace(',', '.'));
+      if (!finalAmount || finalAmount <= 0) return alert('Geçerli bir fiş tutarı giriniz.');
+
+      const isoDate = getLocalTodayStr();
+      const summaryNames = checkedItems.slice(0, 4).map(i => i.data.item).join(', ') + (checkedItems.length > 4 ? ` +${checkedItems.length - 4} ürün` : '');
+
+      // 1. Finans & Bütçe modülüne Market & Gıda gideri olarak kaydet
+      await insertRecord('finance', {
+        type: 'expense',
+        category: 'Market & Gıda',
+        bucket: 'Zorunlu',
+        desc: `${marketName} (${summaryNames})`,
+        amount: finalAmount,
+        isoDate,
+        date: isoDate.split('-').reverse().join('.'),
+        cardId: '',
+        icon: '🛒'
+      }, true);
+
+      // 2. Fiyatı girilmiş olan sepetteki ürünleri otomatik olarak Fiyat Hafızasına da kaydet
+      for (const s of checkedItems) {
+        const p = Number(s.data.price || 0);
+        if (p > 0) {
+          const parsedUnit = extractQuantityAndUnit(s.data.item);
+          const norm = normalizeToStandardUnit(parsedUnit.qty, parsedUnit.unit);
+          await insertRecord('price_history', {
+            product: parsedUnit.cleanName,
+            market: marketName,
+            qty: parsedUnit.qty,
+            unit: parsedUnit.unit,
+            price: p,
+            unitPrice: Number((p / norm.stdQty).toFixed(2)),
+            stdUnitLabel: norm.stdLabel,
+            isoDate
+          }, true);
+        }
+      }
+
+      // 3. Sepetteki (alınan) ürünleri listeden temizle
+      for (const rec of checkedItems) {
+        await deleteRecord(rec.id);
+      }
+
+      document.getElementById('shop-checkout-market').value = '';
+      triggerAppNotification('finance', 'Market Fişi Giderlere Aktarıldı', `${marketName}: ${formatTRY(finalAmount)} Market & Gıda giderine işlendi.`);
+    }
+
+    function extractQuantityAndUnit(itemStr) {
+      const m = String(itemStr).match(/(\d+(?:[.,]\d+)?)\s*(kg|gr|g|lt|l|ml|adet|li|lu)/i);
+      if (m) {
+        const qty = parseFloat(m[1].replace(',', '.')) || 1;
+        let u = m[2].toLocaleLowerCase('tr-TR');
+        if (u === 'g') u = 'gr';
+        if (u === 'l') u = 'lt';
+        if (u === 'li' || u === 'lu') u = 'adet';
+        const cleanName = itemStr.replace(m[0], '').replace(/['’]/g, '').trim() || itemStr.trim();
+        return { qty, unit: u, cleanName };
+      }
+      return { qty: 1, unit: 'adet', cleanName: itemStr.trim() };
+    }
+
+    function normalizeToStandardUnit(qty, unit) {
+      const q = Number(qty || 1) > 0 ? Number(qty || 1) : 1;
+      if (unit === 'gr') return { stdQty: q / 1000, stdLabel: 'kg' };
+      if (unit === 'kg') return { stdQty: q, stdLabel: 'kg' };
+      if (unit === 'ml') return { stdQty: q / 1000, stdLabel: 'Lt' };
+      if (unit === 'lt') return { stdQty: q, stdLabel: 'Lt' };
+      return { stdQty: q, stdLabel: 'Adet' };
+    }
+
+    function previewPriceComparison() {
+      const product = document.getElementById('ph-product').value.trim();
+      const qty = parseFloat(document.getElementById('ph-qty').value) || 0;
+      const unit = document.getElementById('ph-unit').value;
+      const price = parseFloat(document.getElementById('ph-price').value) || 0;
+      const box = document.getElementById('ph-live-verdict');
+
+      if (!product || qty <= 0 || price <= 0) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      const norm = normalizeToStandardUnit(qty, unit);
+      const currentUnitPrice = price / norm.stdQty;
+
+      // Geçmiş kayıtları tara
+      const normProd = product.toLocaleLowerCase('tr-TR');
+      const matches = allRecords.filter(r =>
+        r.module === 'price_history' &&
+        r.data.product &&
+        r.data.product.toLocaleLowerCase('tr-TR').includes(normProd) &&
+        r.data.stdUnitLabel === norm.stdLabel
+      );
+
+      let verdictBadge = `<span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-bold">🆕 İlk Fiyat Kaydı</span>`;
+      if (matches.length > 0) {
+        const minPast = Math.min(...matches.map(m => Number(m.data.unitPrice || 0)));
+        const diffPct = Math.round(((currentUnitPrice - minPast) / minPast) * 100);
+        if (diffPct < -2) {
+          verdictBadge = `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">🔥 GERÇEK İNDİRİM! En ucuz kayıttan %${Math.abs(diffPct)} daha avantajlı</span>`;
+        } else if (diffPct <= 5) {
+          verdictBadge = `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-bold">⚖️ Normal Piyasa Fiyatı (En iyi: ${formatTRY(minPast)}/${norm.stdLabel})</span>`;
+        } else {
+          verdictBadge = `<span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 font-extrabold">⚠️ Pahalı! En uygun geçmiş fiyattan %${diffPct} daha yüksek (${formatTRY(minPast)}/${norm.stdLabel})</span>`;
+        }
+      }
+
+      box.innerHTML = `
+        <div>Birim Fiyat: <strong class="text-slate-900 text-sm">${formatTRY(currentUnitPrice)} / ${norm.stdLabel}</strong></div>
+        <div>${verdictBadge}</div>
+      `;
+      box.classList.remove('hidden');
+    }
+
+    async function addPriceHistoryRecord() {
+      const product = document.getElementById('ph-product').value.trim();
+      const market = document.getElementById('ph-market').value.trim() || 'Market';
+      const qty = parseFloat(document.getElementById('ph-qty').value) || 0;
+      const unit = document.getElementById('ph-unit').value;
+      const price = parseFloat(document.getElementById('ph-price').value) || 0;
+
+      if (!product || qty <= 0 || price <= 0) {
+        return alert('Ürün adı, miktar ve etiket fiyatını giriniz.');
+      }
+
+      const norm = normalizeToStandardUnit(qty, unit);
+      const unitPrice = Number((price / norm.stdQty).toFixed(2));
+      const isoDate = getLocalTodayStr();
+
+      await insertRecord('price_history', {
+        product,
+        market,
+        qty,
+        unit,
+        price,
+        unitPrice,
+        stdUnitLabel: norm.stdLabel,
+        isoDate
+      }, true);
+
+      document.getElementById('ph-product').value = '';
+      document.getElementById('ph-qty').value = '';
+      document.getElementById('ph-price').value = '';
+      document.getElementById('ph-live-verdict').classList.add('hidden');
+      triggerAppNotification('finance', 'Fiyat Hafızasına Kaydedildi', `${product} (${market}): ${formatTRY(unitPrice)} / ${norm.stdLabel}`, false);
+    }
+
+    function renderPriceHistorySection() {
+      const container = document.getElementById('price-history-container');
+      if (!container) return;
+      const query = (document.getElementById('ph-search')?.value || '').toLocaleLowerCase('tr-TR').trim();
+      const records = allRecords.filter(r => r.module === 'price_history');
+
+      // Ürün adına göre grupla
+      const grouped = {};
+      records.forEach(r => {
+        const key = (r.data.product || 'Ürün').trim();
+        if (query && !key.toLocaleLowerCase('tr-TR').includes(query) && !(r.data.market || '').toLocaleLowerCase('tr-TR').includes(query)) return;
+        const normKey = key.toLocaleLowerCase('tr-TR');
+        if (!grouped[normKey]) grouped[normKey] = { title: key, entries: [] };
+        grouped[normKey].entries.push(r);
+      });
+
+      const groupsArr = Object.values(grouped);
+      container.innerHTML = groupsArr.map(grp => {
+        const sortedByUnit = [...grp.entries].sort((a, b) => Number(a.data.unitPrice) - Number(b.data.unitPrice));
+        const bestRec = sortedByUnit[0];
+        const latestRec = [...grp.entries].sort((a, b) => (b.data.isoDate || '').localeCompare(a.data.isoDate || ''))[0];
+        const icon = detectSmartIcon(grp.title, '', '🏷️');
+
+        return `
+          <div class="p-4 rounded-2xl border border-slate-200/80 bg-white space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-amber-50 flex items-center justify-center text-lg">${icon}</span>
+                <div>
+                  <h4 class="font-extrabold text-sm text-slate-800">${grp.title}</h4>
+                  <p class="text-[11px] text-emerald-700 font-bold">🏆 En İyi Birim Fiyat: ${formatTRY(bestRec.data.unitPrice)} / ${bestRec.data.stdUnitLabel} (${bestRec.data.market})</p>
+                </div>
+              </div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${grp.entries.length} Kayıt</span>
+            </div>
+            <div class="divide-y divide-slate-100 text-xs">
+              ${grp.entries.slice(0, 4).map(e => {
+                const isBest = e.id === bestRec.id && grp.entries.length > 1;
+                return `
+                  <div class="py-1.5 flex items-center justify-between gap-2">
+                    <div class="min-w-0 truncate">
+                      <span class="font-bold text-slate-700">${e.data.market}</span>
+                      <span class="text-slate-400"> • ${e.data.qty} ${e.data.unit} = ${formatTRY(e.data.price)}</span>
+                      <span class="text-[10px] text-slate-400"> (${(e.data.isoDate || '').split('-').reverse().join('.')})</span>
+                    </div>
+                    <div class="flex items-center gap-2 flex-shrink-0">
+                      <span class="font-extrabold ${isBest ? 'text-emerald-600' : 'text-slate-700'}">${formatTRY(e.data.unitPrice)}/${e.data.stdUnitLabel}</span>
+                      <button onclick="deleteRecord('${e.id}')" class="text-slate-300 hover:text-rose-500">✕</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('') || '<p class="text-xs text-slate-400 col-span-2 py-3 text-center">Henüz fiyat hafızası kaydı yok. Yukarıdaki formdan veya sepetinize fiyat girip kasada ödeyerek birim fiyat geçmişi oluşturabilirsiniz.</p>';
+    }
+
     async function addShoppingItem() {
       const item = document.getElementById('shop-item').value.trim();
       const aisle = document.getElementById('shop-aisle').value;
+      const price = parseFloat(document.getElementById('shop-est-price').value) || 0;
       if (!item) return;
       const iconChoice = document.getElementById('shop-icon').value;
       const icon = iconChoice === 'auto' ? detectSmartIcon(item, aisle, '🛒') : iconChoice;
-      await insertRecord('shopping', { item, aisle, checked: false, icon }, true);
+      await insertRecord('shopping', { item, aisle, price, checked: false, icon }, true);
       document.getElementById('shop-item').value = '';
+      document.getElementById('shop-est-price').value = '';
       shopAisleManualOverride = false;
       resetIconInput('shop');
       playEventSound('shopping');
@@ -3548,11 +3926,56 @@
       }).join('');
 
       // -----------------------------------------------------------------------
-      // E. ORTAK ALIŞVERİŞ LİSTESİ
+      // E. ORTAK ALIŞVERİŞ LİSTESİ + SIK ALINANLAR + CANLI KASA + FİYAT HAFIZASI
       // -----------------------------------------------------------------------
       const shopItems = allRecords.filter(r => r.module === 'shopping');
       const unbought = shopItems.filter(s => !s.data.checked);
+      const checkedShopItems = shopItems.filter(s => s.data.checked);
       document.getElementById('dash-shop-count').innerText = `${unbought.length} Ürün`;
+
+      // Canlı Market Kasası Tutar Hesabı
+      const checkedSum = checkedShopItems.reduce((sum, s) => sum + Number(s.data.price || 0), 0);
+      const allListSum = shopItems.reduce((sum, s) => sum + Number(s.data.price || 0), 0);
+      const pricedCount = shopItems.filter(s => Number(s.data.price || 0) > 0).length;
+
+      const checkedTotalEl = document.getElementById('shop-cart-checked-total');
+      const checkedCountEl = document.getElementById('shop-cart-checked-count');
+      const allTotalEl = document.getElementById('shop-cart-all-total');
+      const unpricedInfoEl = document.getElementById('shop-cart-unpriced-info');
+      if (checkedTotalEl) checkedTotalEl.innerText = formatTRY(checkedSum);
+      if (checkedCountEl) checkedCountEl.innerText = `${checkedShopItems.length} ürün sepette işaretli`;
+      if (allTotalEl) allTotalEl.innerText = formatTRY(allListSum);
+      if (unpricedInfoEl) unpricedInfoEl.innerText = `${pricedCount}/${shopItems.length} ürüne fiyat girildi`;
+
+      // Sık Alınanlar & Tekrar Al Çekmecesi
+      const customFreqs = allRecords.filter(r => r.module === 'shop_frequent').map(r => ({
+        id: r.id,
+        name: r.data.name,
+        aisle: r.data.aisle,
+        price: Number(r.data.price || 0),
+        icon: r.data.icon || detectSmartIcon(r.data.name, r.data.aisle, '🛒'),
+        isDefault: false
+      }));
+      const combinedFreqs = [...customFreqs, ...DEFAULT_FREQUENT_TEMPLATES];
+      const activeNamesSet = new Set(unbought.map(u => (u.data.item || '').toLocaleLowerCase('tr-TR').trim()));
+
+      const freqDrawerEl = document.getElementById('frequent-items-drawer');
+      if (freqDrawerEl) {
+        freqDrawerEl.innerHTML = combinedFreqs.map(fq => {
+          const alreadyInList = activeNamesSet.has(fq.name.toLocaleLowerCase('tr-TR').trim());
+          return `
+            <div class="inline-flex items-center rounded-xl border ${alreadyInList ? 'border-emerald-200 bg-emerald-50/70 text-emerald-800' : 'border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/50 text-slate-700'} text-xs font-bold transition shadow-2xs">
+              <button type="button" onclick="quickRebuyItem('${fq.name.replace(/'/g, "\'")}', '${fq.aisle.replace(/'/g, "\'")}', ${fq.price}, '${fq.icon}')" class="px-3 py-1.5 flex items-center gap-1.5">
+                <span>${fq.icon}</span>
+                <span>${fq.name}</span>
+                ${fq.price > 0 ? `<span class="text-[10px] opacity-70">(${fq.price}₺)</span>` : ''}
+                <span class="text-[11px] font-extrabold ${alreadyInList ? 'text-emerald-600' : 'text-indigo-600'}">${alreadyInList ? '✓' : '+'}</span>
+              </button>
+              ${!fq.isDefault ? `<button type="button" onclick="deleteRecord('${fq.id}')" title="Şablonu Sil" class="pr-2 pl-1 text-slate-300 hover:text-rose-500">✕</button>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
 
       const LEGACY_AISLE_MAP = {
         'Meyve & Sebze': 'Meyve & Sebze (Manav)',
@@ -3566,20 +3989,31 @@
           const normalizedAisle = LEGACY_AISLE_MAP[s.data.aisle] || s.data.aisle || 'Temel Gıda & Bakliyat';
           return normalizedAisle === aisle;
         });
+        const aisleSubtotal = items.reduce((sum, x) => sum + Number(x.data.price || 0), 0);
         return `
           <div class="glass-card p-5 space-y-3">
-            <h4 class="font-extrabold text-sm text-slate-800 border-b border-slate-100 pb-2">${aisle} (${items.length})</h4>
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <h4 class="font-extrabold text-sm text-slate-800">${aisle} (${items.length})</h4>
+              ${aisleSubtotal > 0 ? `<span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg">${formatTRY(aisleSubtotal)}</span>` : ''}
+            </div>
             <div class="space-y-2">
               ${items.map(i => {
                 const icon = resolveItemIcon(i.data, '🛒');
+                const itemPrice = Number(i.data.price || 0);
                 return `
-                  <div class="flex items-center justify-between text-sm">
-                    <label class="flex items-center gap-2 cursor-pointer flex-1">
-                      <input type="checkbox" ${i.data.checked ? 'checked' : ''} onchange="updateRecord('${i.id}', {...${JSON.stringify(i.data).replace(/"/g, '&quot;')}, checked: !${i.data.checked}}); playEventSound('shopping');" class="w-4 h-4 rounded text-emerald-600" />
-                      <span class="text-base leading-none">${icon}</span>
-                      <span class="${i.data.checked ? 'line-through text-slate-400' : 'text-slate-700 font-medium'}">${i.data.item}</span>
+                  <div class="flex items-center justify-between gap-2 text-sm py-0.5">
+                    <label class="flex items-center gap-2 cursor-pointer flex-1 min-w-0">
+                      <input type="checkbox" ${i.data.checked ? 'checked' : ''} onchange="updateRecord('${i.id}', {...${JSON.stringify(i.data).replace(/"/g, '&quot;')}, checked: !${i.data.checked}}); playEventSound('shopping');" class="w-4 h-4 rounded text-emerald-600 flex-shrink-0" />
+                      <span class="text-base leading-none flex-shrink-0">${icon}</span>
+                      <span class="truncate ${i.data.checked ? 'line-through text-slate-400' : 'text-slate-700 font-medium'}">${i.data.item}</span>
                     </label>
-                    <button onclick="deleteRecord('${i.id}')" class="text-slate-300 hover:text-rose-500 no-print"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                    <div class="flex items-center gap-1.5 flex-shrink-0">
+                      <div class="relative flex items-center no-print">
+                        <input type="number" step="0.01" value="${itemPrice > 0 ? itemPrice : ''}" placeholder="0 ₺" onblur="updateShoppingItemPrice('${i.id}', this.value)" onkeydown="if(event.key==='Enter') this.blur()" title="Ürün fiyatı girin" class="w-20 px-2 py-1 text-right text-xs font-bold rounded-lg border ${itemPrice > 0 ? 'border-emerald-200 bg-emerald-50/60 text-emerald-800' : 'border-slate-200 bg-slate-50 text-slate-600'} focus:bg-white focus:border-indigo-400 outline-none" />
+                      </div>
+                      ${itemPrice > 0 ? `<span class="hidden print:inline text-xs font-bold">${formatTRY(itemPrice)}</span>` : ''}
+                      <button onclick="deleteRecord('${i.id}')" class="text-slate-300 hover:text-rose-500 no-print p-0.5"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                    </div>
                   </div>
                 `;
               }).join('') || '<p class="text-xs text-slate-300">Boş</p>'}
@@ -3587,6 +4021,9 @@
           </div>
         `;
       }).join('');
+
+      // Birim Fiyat Karşılaştırıcı Bölümünü Çiz
+      renderPriceHistorySection();
 
       // -----------------------------------------------------------------------
       // F. HAFTALIK MENÜ & TARİFLER
