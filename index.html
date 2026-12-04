@@ -99,9 +99,9 @@
           </div>
           <div>
             <h2 class="font-extrabold text-slate-800 leading-tight">Planlayıcı</h2>
-            <span id="sync-status" class="text-[11px] font-medium text-emerald-600 flex items-center gap-1">
+            <button type="button" onclick="syncOfflineQueue(true)" id="sync-status" title="Bağlantı durumu ve çevrimdışı işlem kuyruğu (Tıklayarak şimdi senkronize et)" class="text-[11px] font-medium text-emerald-600 flex items-center gap-1 hover:underline text-left">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Bulut Aktif
-            </span>
+            </button>
           </div>
         </div>
         <div class="flex items-center gap-1">
@@ -1832,6 +1832,7 @@
       document.getElementById('user-email-display').innerText = user.email;
       document.getElementById('user-avatar').innerText = user.email[0].toUpperCase();
 
+      await syncOfflineQueue(false);
       await fetchAllData();
       runStartupSmartAlerts();
       subscribeRealtime();
@@ -1842,23 +1843,193 @@
       location.reload();
     }
 
-    async function fetchAllData() {
-      const { data, error } = await sb.from('planner_data').select('*').order('created_at', { ascending: false });
-      if (!error && data) {
-        // Sadece kullanıcının kendi kayıtları VEYA is_shared === true olarak işaretlenmiş ortak kayıtlar görünür
-        const visibleData = data.filter(r => r.is_shared === true || r.user_email === currentUser.email || r.user_id === currentUser.id);
+    // =========================================================================
+    // 3B. ÇEVRİMDIŞI (OFFLINE) İŞLEM KUYRUĞU & YEREL ÖNBELLEK KORUMA KATMANI
+    // =========================================================================
+    const OFFLINE_QUEUE_KEY = 'planner_offline_queue_v1';
+    const OFFLINE_CACHE_KEY = 'planner_records_cache_v1';
+    let offlineQueue = JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY) || '[]');
+    let isSyncingOfflineQueue = false;
 
-        // Eşiniz ortak (is_shared: true) yeni bir kayıt eklediğinde gerçek zamanlı bildirim ve özel ses tetikle
-        if (initialLoadCompleted) {
-          const newItems = visibleData.filter(r => !lastKnownRecordIds.has(r.id) && r.user_email !== currentUser.email && r.is_shared === true);
-          for (const item of newItems) {
-            handlePartnerActivityNotification(item);
-          }
+    function saveOfflineQueue() {
+      localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(offlineQueue));
+      updateConnectionAndQueueUI();
+    }
+
+    function updateConnectionAndQueueUI() {
+      const statusEl = document.getElementById('sync-status');
+      if (!statusEl) return;
+      const isOnline = navigator.onLine;
+      const pendingCount = offlineQueue.length;
+
+      if (!isOnline) {
+        statusEl.className = 'text-[11px] font-bold text-amber-600 flex items-center gap-1 text-left';
+        statusEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping"></span> Çevrimdışı${pendingCount > 0 ? ` (${pendingCount} Bekliyor)` : ''}`;
+      } else if (pendingCount > 0) {
+        statusEl.className = 'text-[11px] font-bold text-indigo-600 flex items-center gap-1 hover:underline text-left';
+        statusEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-bounce"></span> Senkronize Ediliyor (${pendingCount})`;
+      } else {
+        statusEl.className = 'text-[11px] font-medium text-emerald-600 flex items-center gap-1 hover:underline text-left';
+        statusEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Bulut Aktif`;
+      }
+    }
+
+    function applyOfflineQueueOptimistically(baseRecords) {
+      let result = [...baseRecords];
+      for (const op of offlineQueue) {
+        if (op.action === 'insert') {
+          const rows = Array.isArray(op.payload) ? op.payload : [op.payload];
+          rows.forEach((row, idx) => {
+            result.unshift({
+              ...row,
+              id: row._tempId || `${op.id}-${idx}`,
+              created_at: op.createdAt,
+              _offlinePending: true
+            });
+          });
+        } else if (op.action === 'update') {
+          result = result.map(r => r.id === op.targetId ? { ...r, data: op.data, _offlinePending: true } : r);
+        } else if (op.action === 'delete') {
+          result = result.filter(r => r.id !== op.targetId);
         }
-        lastKnownRecordIds = new Set(visibleData.map(r => r.id));
-        initialLoadCompleted = true;
+      }
+      return result;
+    }
 
-        allRecords = visibleData;
+    function enqueueOfflineOperation(op) {
+      offlineQueue.push({
+        id: 'offline_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        createdAt: new Date().toISOString(),
+        ...op
+      });
+      saveOfflineQueue();
+
+      // Yerel önbellek üzerinden arayüzü anında güncelle
+      const cachedRaw = JSON.parse(localStorage.getItem(OFFLINE_CACHE_KEY) || '[]');
+      const baseVisible = cachedRaw.length > 0 ? cachedRaw : allRecords.filter(r => !r._offlinePending);
+      allRecords = applyOfflineQueueOptimistically(baseVisible);
+      renderAll();
+
+      triggerAppNotification(
+        'alert',
+        '📴 Çevrimdışı Kuyruğa Alındı',
+        `İnternet bağlantısı yok. İşlem cihaz hafızasına kaydedildi (${offlineQueue.length} bekliyor); internet geldiğinde otomatik buluta aktarılacak.`,
+        false
+      );
+    }
+
+    async function syncOfflineQueue(manualTrigger = false) {
+      updateConnectionAndQueueUI();
+      if (!navigator.onLine) {
+        if (manualTrigger) {
+          triggerAppNotification('alert', 'İnternet Bağlantısı Yok', `Kuyrukta ${offlineQueue.length} işlem bekliyor. Bağlantı sağlandığında otomatik gönderilecek.`, false);
+        }
+        return;
+      }
+      if (offlineQueue.length === 0) {
+        if (manualTrigger) {
+          await fetchAllData();
+          triggerAppNotification('task', 'Bulut Güncel', 'Bekleyen çevrimdışı işlem yok, tüm veriler senkronize.', false);
+        }
+        return;
+      }
+      if (isSyncingOfflineQueue || !currentUser) return;
+
+      isSyncingOfflineQueue = true;
+      updateConnectionAndQueueUI();
+      let syncedCount = 0;
+
+      while (offlineQueue.length > 0 && navigator.onLine) {
+        const currentOp = offlineQueue[0];
+        try {
+          if (currentOp.action === 'insert') {
+            const cleanRows = (Array.isArray(currentOp.payload) ? currentOp.payload : [currentOp.payload]).map(r => {
+              const copy = { ...r };
+              delete copy._tempId;
+              return copy;
+            });
+            const { error } = await sb.from('planner_data').insert(cleanRows);
+            if (error) throw error;
+          } else if (currentOp.action === 'update') {
+            if (!String(currentOp.targetId).startsWith('offline_')) {
+              const { error } = await sb.from('planner_data').update({ data: currentOp.data }).eq('id', currentOp.targetId);
+              if (error) throw error;
+            }
+          } else if (currentOp.action === 'delete') {
+            if (!String(currentOp.targetId).startsWith('offline_')) {
+              const { error } = await sb.from('planner_data').delete().eq('id', currentOp.targetId);
+              if (error) throw error;
+            }
+          }
+          offlineQueue.shift();
+          syncedCount++;
+          saveOfflineQueue();
+        } catch (err) {
+          // Ağ tekrar koptuysa döngüyü durdur ve kalanları kuyrukta koru
+          break;
+        }
+      }
+
+      isSyncingOfflineQueue = false;
+      updateConnectionAndQueueUI();
+
+      if (syncedCount > 0) {
+        await fetchAllData();
+        triggerAppNotification(
+          'task',
+          '☁️ Çevrimdışı İşlemler Senkronize Edildi',
+          `İnternet bağlantısı sağlandı ve bekleyen ${syncedCount} işlem buluta başarıyla aktarıldı.`
+        );
+      }
+    }
+
+    window.addEventListener('online', () => {
+      updateConnectionAndQueueUI();
+      syncOfflineQueue(false);
+    });
+    window.addEventListener('offline', () => {
+      updateConnectionAndQueueUI();
+    });
+    setInterval(() => {
+      if (navigator.onLine && offlineQueue.length > 0) {
+        syncOfflineQueue(false);
+      }
+    }, 15000);
+
+    async function fetchAllData() {
+      updateConnectionAndQueueUI();
+      if (!navigator.onLine) {
+        const cached = JSON.parse(localStorage.getItem(OFFLINE_CACHE_KEY) || '[]');
+        allRecords = applyOfflineQueueOptimistically(cached);
+        renderAll();
+        return;
+      }
+
+      try {
+        const { data, error } = await sb.from('planner_data').select('*').order('created_at', { ascending: false });
+        if (!error && data) {
+          // Sadece kullanıcının kendi kayıtları VEYA is_shared === true olarak işaretlenmiş ortak kayıtlar görünür
+          const visibleData = data.filter(r => r.is_shared === true || r.user_email === currentUser.email || r.user_id === currentUser.id);
+          localStorage.setItem(OFFLINE_CACHE_KEY, JSON.stringify(visibleData));
+
+          // Eşiniz ortak (is_shared: true) yeni bir kayıt eklediğinde gerçek zamanlı bildirim ve özel ses tetikle
+          if (initialLoadCompleted) {
+            const newItems = visibleData.filter(r => !lastKnownRecordIds.has(r.id) && r.user_email !== currentUser.email && r.is_shared === true);
+            for (const item of newItems) {
+              handlePartnerActivityNotification(item);
+            }
+          }
+          lastKnownRecordIds = new Set(visibleData.map(r => r.id));
+          initialLoadCompleted = true;
+
+          allRecords = applyOfflineQueueOptimistically(visibleData);
+          renderAll();
+        } else if (error) {
+          throw error;
+        }
+      } catch (e) {
+        const cached = JSON.parse(localStorage.getItem(OFFLINE_CACHE_KEY) || '[]');
+        allRecords = applyOfflineQueueOptimistically(cached);
         renderAll();
       }
     }
@@ -2068,24 +2239,74 @@
     }
 
     async function insertRecord(module, data, isShared = false) {
-      await sb.from('planner_data').insert([{
+      const row = {
         user_id: currentUser.id,
         user_email: currentUser.email,
         module,
         is_shared: isShared,
         data
-      }]);
-      await fetchAllData();
+      };
+      if (!navigator.onLine) {
+        enqueueOfflineOperation({ action: 'insert', payload: { ...row, _tempId: 'offline_' + Date.now() } });
+        return;
+      }
+      try {
+        const { error } = await sb.from('planner_data').insert([row]);
+        if (error) throw error;
+        await fetchAllData();
+      } catch (e) {
+        enqueueOfflineOperation({ action: 'insert', payload: { ...row, _tempId: 'offline_' + Date.now() } });
+      }
     }
 
     async function updateRecord(id, newData) {
-      await sb.from('planner_data').update({ data: newData }).eq('id', id);
-      await fetchAllData();
+      // Eğer henüz senkronize olmamış çevrimdışı bir kayıtsa doğrudan kuyruktaki verisini güncelle
+      const pendingInsertOp = offlineQueue.find(op => op.action === 'insert' && (op.payload?._tempId === id || `${op.id}-0` === id));
+      if (pendingInsertOp) {
+        pendingInsertOp.payload.data = newData;
+        saveOfflineQueue();
+        const cached = JSON.parse(localStorage.getItem(OFFLINE_CACHE_KEY) || '[]');
+        allRecords = applyOfflineQueueOptimistically(cached);
+        renderAll();
+        return;
+      }
+
+      if (!navigator.onLine) {
+        enqueueOfflineOperation({ action: 'update', targetId: id, data: newData });
+        return;
+      }
+      try {
+        const { error } = await sb.from('planner_data').update({ data: newData }).eq('id', id);
+        if (error) throw error;
+        await fetchAllData();
+      } catch (e) {
+        enqueueOfflineOperation({ action: 'update', targetId: id, data: newData });
+      }
     }
 
     async function deleteRecord(id) {
-      await sb.from('planner_data').delete().eq('id', id);
-      await fetchAllData();
+      // Eğer henüz buluta gitmemiş çevrimdışı bir kayıtsa kuyruktan çıkar
+      const pendingIdx = offlineQueue.findIndex(op => op.action === 'insert' && (op.payload?._tempId === id || `${op.id}-0` === id));
+      if (pendingIdx !== -1) {
+        offlineQueue.splice(pendingIdx, 1);
+        saveOfflineQueue();
+        const cached = JSON.parse(localStorage.getItem(OFFLINE_CACHE_KEY) || '[]');
+        allRecords = applyOfflineQueueOptimistically(cached);
+        renderAll();
+        return;
+      }
+
+      if (!navigator.onLine) {
+        enqueueOfflineOperation({ action: 'delete', targetId: id });
+        return;
+      }
+      try {
+        const { error } = await sb.from('planner_data').delete().eq('id', id);
+        if (error) throw error;
+        await fetchAllData();
+      } catch (e) {
+        enqueueOfflineOperation({ action: 'delete', targetId: id });
+      }
     }
 
     function switchTab(tabId) {
@@ -2192,8 +2413,17 @@
             }
           });
         }
-        await sb.from('planner_data').insert(rowsToInsert);
-        await fetchAllData();
+        if (!navigator.onLine) {
+          enqueueOfflineOperation({ action: 'insert', payload: rowsToInsert });
+        } else {
+          try {
+            const { error } = await sb.from('planner_data').insert(rowsToInsert);
+            if (error) throw error;
+            await fetchAllData();
+          } catch (e) {
+            enqueueOfflineOperation({ action: 'insert', payload: rowsToInsert });
+          }
+        }
       }
 
       // Eğer kredi kartı seçildiyse ve giderse toplam harcama tutarı kart borcuna yansır
