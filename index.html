@@ -449,35 +449,70 @@
           </div>
         </div>
 
-        <!-- ALT SEKME 3: BÜTÇE PLANI & BİRİKİM HEDEFİ -->
+        <!-- ALT SEKME 3: BÜTÇE PLANI, ALTIN/DÖVİZ HEDEF SİMÜLATÖRÜ & 24 SAAT SOĞUMA KUMBARASI -->
         <div id="fintab-budget" class="fin-subcontent hidden space-y-6">
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <!-- Bütçe Özeti & 3 Kova (Zorunlu / Keyfi / Birikim) -->
-            <div class="lg:col-span-2 glass-card p-6 space-y-6">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <p class="text-xs font-bold text-slate-400 uppercase">BU AY HARCAYABİLECEĞİN KALAN TUTAR</p>
-                  <p id="bg-remaining-spendable" class="text-3xl font-extrabold text-slate-900 mt-1">0 ₺</p>
-                  <p id="bg-daily-allowance" class="text-xs text-slate-500 mt-0.5">Günde 0 ₺ harcama limiti</p>
+            <!-- Sol 2 Kolon: Bütçe Özeti + Altın/Döviz Hedef Simülatörü + 24 Saat Soğuma Listesi -->
+            <div class="lg:col-span-2 space-y-6">
+              <!-- Bütçe Özeti & 3 Kova (Zorunlu / Keyfi / Birikim) -->
+              <div class="glass-card p-6 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <p class="text-xs font-bold text-slate-400 uppercase">BU AY HARCAYABİLECEĞİN KALAN TUTAR</p>
+                    <p id="bg-remaining-spendable" class="text-3xl font-extrabold text-slate-900 mt-1">0 ₺</p>
+                    <p id="bg-daily-allowance" class="text-xs text-slate-500 mt-0.5">Günde 0 ₺ harcama limiti</p>
+                  </div>
+                  <span id="bg-status-pill" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-700 w-fit">✓ Bütçenin içindesin</span>
                 </div>
-                <span id="bg-status-pill" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-700 w-fit">✓ Bütçenin içindesin</span>
+
+                <!-- Çok Renkli Birleşik Dağılım Barı -->
+                <div class="space-y-2">
+                  <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden flex" id="bg-stacked-bar"></div>
+                  <div class="grid grid-cols-3 gap-2 text-xs">
+                    <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span> Zorunlu: <strong id="bg-lbl-zorunlu">0 ₺</strong></div>
+                    <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Keyfi: <strong id="bg-lbl-keyfi">0 ₺</strong></div>
+                    <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> Birikim: <strong id="bg-lbl-birikim">0 ₺</strong></div>
+                  </div>
+                </div>
+
+                <!-- Planın Detay Kartları -->
+                <div class="space-y-4 pt-2 border-t border-slate-100" id="bg-buckets-detail"></div>
               </div>
 
-              <!-- Çok Renkli Birleşik Dağılım Barı -->
-              <div class="space-y-2">
-                <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden flex" id="bg-stacked-bar"></div>
-                <div class="grid grid-cols-3 gap-2 text-xs">
-                  <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span> Zorunlu: <strong id="bg-lbl-zorunlu">0 ₺</strong></div>
-                  <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Keyfi: <strong id="bg-lbl-keyfi">0 ₺</strong></div>
-                  <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> Birikim: <strong id="bg-lbl-birikim">0 ₺</strong></div>
+              <!-- HARCAMA ÖNCESİ "24 / 72 SAAT SOĞUMA" (İSTEK VS. İHTİYAÇ) BEKLEME LİSTESİ -->
+              <div class="glass-card p-6 space-y-4 border-t-4 border-sky-500">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <h3 class="font-extrabold text-base text-slate-800 flex items-center gap-2">
+                      <i data-lucide="hourglass" class="w-5 h-5 text-sky-600"></i> Harcama Öncesi "Soğuma" Bekleme Listesi (İstek vs. İhtiyaç)
+                    </h3>
+                    <p class="text-xs text-slate-500">Anlık hevesle alınacak ürünleri 24 veya 72 saat bekletin; vazgeçerseniz tutarı kumbaraya atın</p>
+                  </div>
+                  <div class="px-3.5 py-2 rounded-2xl bg-emerald-50 border border-emerald-200 text-right">
+                    <p class="text-[10px] font-bold text-emerald-700 uppercase">🏺 TASARRUF KUMBARASI</p>
+                    <p id="piggy-bank-total-lbl" class="text-base font-extrabold text-emerald-800">0,00 ₺</p>
+                  </div>
                 </div>
-              </div>
 
-              <!-- Planın Detay Kartları -->
-              <div class="space-y-4 pt-2 border-t border-slate-100" id="bg-buckets-detail"></div>
+                <!-- Bekleme Listesine Ürün Ekleme -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <input type="text" id="cool-name" placeholder="Alınmak istenen ürün (Örn: Yeni Kahve Makinesi, Kulaklık)" class="sm:col-span-5 px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold" />
+                  <input type="number" step="0.01" id="cool-price" placeholder="Fiyatı (₺)" class="sm:col-span-3 px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold" />
+                  <select id="cool-hours" class="sm:col-span-2 px-2.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold bg-sky-50 text-sky-900">
+                    <option value="24">⏱️ 24 Saat</option>
+                    <option value="72">⏳ 72 Saat</option>
+                  </select>
+                  <button type="button" onclick="addCoolingItem()" class="sm:col-span-2 py-2.5 px-3 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl text-xs transition">
+                    Beklet
+                  </button>
+                </div>
+
+                <!-- Bekleyen Ürünler & Geri Sayım Kartları -->
+                <div id="cooling-items-list" class="space-y-2.5"></div>
+              </div>
             </div>
 
-            <!-- Bütçe Limitlerini Düzenle & Birikim Hedefi -->
+            <!-- Sağ Kolon: Bütçe Limitlerini Düzenle + Altın/Döviz Birikim Hedefi & Simülatörü -->
             <div class="space-y-6">
               <div class="glass-card p-6 space-y-3">
                 <h3 class="font-bold text-slate-800 text-sm">Aylık Bütçe Limitlerini Ayarla</h3>
@@ -496,16 +531,53 @@
                 <button onclick="saveBudgetPlan()" class="w-full py-2.5 bg-slate-900 text-white font-bold rounded-xl text-xs hover:bg-slate-800 transition">Bütçe Planını Kaydet</button>
               </div>
 
-              <!-- Birikim Hedefi Kartı -->
-              <div class="glass-card p-6 space-y-3">
-                <h3 class="font-bold text-slate-800 text-sm">Büyük Birikim Hedefi (Örn: Tatil, Ev, Araç)</h3>
-                <input type="text" id="cfg-goal-name" placeholder="Hedef Adı (Örn: Tatil Fonu)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
-                <div class="grid grid-cols-2 gap-2">
-                  <input type="number" id="cfg-goal-current" placeholder="Biriken (₺)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-                  <input type="number" id="cfg-goal-target" placeholder="Hedef (₺)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              <!-- ALTIN / DÖVİZ BİRİKİM HEDEFİ VE HEDEF SİMÜLATÖRÜ -->
+              <div class="glass-card p-6 space-y-3.5 border-t-4 border-amber-500">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-extrabold text-slate-800 text-sm flex items-center gap-1.5">
+                    <span>🏆</span> Altın / Döviz / TL Birikim Hedefi
+                  </h3>
+                  <select id="cfg-goal-currency" onchange="onGoalCurrencyChange(); runGoalSimulator()" class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-extrabold bg-amber-50 text-amber-900">
+                    <option value="TRY">₺ TL</option>
+                    <option value="GOLD_GR">🪙 Gram Altın</option>
+                    <option value="USD">💵 USD ($)</option>
+                  </select>
                 </div>
-                <button onclick="saveSavingsGoal()" class="w-full py-2.5 bg-emerald-600 text-white font-bold rounded-xl text-xs hover:bg-emerald-700 transition">Hedefi Güncelle</button>
-                <div id="bg-savings-goal-card" class="pt-2"></div>
+                <input type="text" id="cfg-goal-name" placeholder="Hedef Adı (Örn: 50 Gr Altın Fonu, Tatil)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label id="lbl-goal-cur" class="text-[10px] font-bold text-slate-400 uppercase">Mevcut Birikim</label>
+                    <input type="number" step="0.01" id="cfg-goal-current" oninput="runGoalSimulator()" placeholder="0" class="w-full mt-0.5 px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold" />
+                  </div>
+                  <div>
+                    <label id="lbl-goal-tgt" class="text-[10px] font-bold text-slate-400 uppercase">Hedef Miktar</label>
+                    <input type="number" step="0.01" id="cfg-goal-target" oninput="runGoalSimulator()" placeholder="50" class="w-full mt-0.5 px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold" />
+                  </div>
+                </div>
+                <button onclick="saveSavingsGoal()" class="w-full py-2.5 bg-emerald-600 text-white font-bold rounded-xl text-xs hover:bg-emerald-700 transition">Hedefi Kaydet</button>
+
+                <!-- Hedef İlerleme Kartı -->
+                <div id="bg-savings-goal-card"></div>
+
+                <!-- HEDEF ZAMANLAYICI / SİMÜLATÖR -->
+                <div class="p-3.5 rounded-2xl bg-indigo-50/80 border border-indigo-100 space-y-2.5">
+                  <p class="text-[11px] font-extrabold text-indigo-900 uppercase flex items-center gap-1.5">
+                    <i data-lucide="calculator" class="w-3.5 h-3.5"></i> Hedef Zamanlayıcı (Simülatör)
+                  </p>
+                  <div>
+                    <label id="sim-monthly-label" class="text-[11px] font-semibold text-slate-600">Ayda kenara ne kadar atabilirsiniz?</label>
+                    <div class="flex gap-2 mt-1">
+                      <input type="number" step="0.01" id="sim-monthly-save" oninput="runGoalSimulator()" placeholder="Örn: 15000 (₺) veya 3 (gr)" class="flex-1 px-3 py-2 rounded-xl border border-indigo-200 bg-white text-xs font-extrabold" />
+                      <select id="sim-input-unit" onchange="runGoalSimulator()" class="px-2.5 py-2 rounded-xl border border-indigo-200 bg-white text-xs font-bold text-indigo-900">
+                        <option value="TRY">₺ / Ay</option>
+                        <option value="GOAL_UNIT">Hedef Birimi / Ay</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div id="sim-result-box" class="p-2.5 rounded-xl bg-white border border-indigo-100 text-xs text-slate-700 leading-relaxed">
+                    Aylık birikim tutarını yazdığınızda hedefe ulaşacağınız tam ay hesaplanır.
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -730,15 +802,25 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="glass-card p-6 space-y-4">
-            <h3 class="font-bold text-slate-800">Günlük Alışkanlıklarım</h3>
-            <div class="flex flex-wrap sm:flex-nowrap gap-2 items-center">
-              <button type="button" onclick="openIconPicker('habit')" id="habit-icon-btn" title="Simge Seç (Otomatik / Manuel)" class="w-10 h-10 rounded-xl border border-slate-200 bg-slate-50 hover:bg-purple-50 hover:border-purple-300 flex items-center justify-center text-lg flex-shrink-0 transition">✨</button>
-              <input type="hidden" id="habit-icon" value="auto" />
-              <input type="text" id="habit-name" oninput="previewAutoIcon('habit')" placeholder="Örn: 30 dk Egzersiz, 2.5L Su, Kitap..." class="flex-1 min-w-[150px] px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
-              <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 px-2 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer whitespace-nowrap">
-                <input type="checkbox" id="habit-shared" class="rounded text-purple-600" /> Ortak
-              </label>
-              <button onclick="addHabit()" class="px-4 py-2 bg-purple-600 text-white font-bold rounded-xl text-sm hover:bg-purple-700 transition">Ekle</button>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-slate-800">Günlük Alışkanlıklarım</h3>
+              <span id="habit-piggy-pill" class="text-[11px] font-extrabold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                🏺 Kumbara: 0,00 ₺
+              </span>
+            </div>
+            <div class="space-y-2">
+              <div class="flex flex-wrap sm:flex-nowrap gap-2 items-center">
+                <button type="button" onclick="openIconPicker('habit')" id="habit-icon-btn" title="Simge Seç (Otomatik / Manuel)" class="w-10 h-10 rounded-xl border border-slate-200 bg-slate-50 hover:bg-purple-50 hover:border-purple-300 flex items-center justify-center text-lg flex-shrink-0 transition">✨</button>
+                <input type="hidden" id="habit-icon" value="auto" />
+                <input type="text" id="habit-name" oninput="previewAutoIcon('habit')" placeholder="Örn: Evde Kahve Hazırla, Ev Yemeği, 30 dk Spor..." class="flex-1 min-w-[150px] px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+                <input type="number" step="0.01" id="habit-saving-tl" placeholder="Günlük Tasarruf (₺)" title="Opsiyonel: Bu alışkanlığı yaptığınız her gün kumbaraya otomatik eklenecek tutar (Örn: Kahve için 120 ₺)" class="w-36 px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50/50 text-xs font-bold text-emerald-900 placeholder:text-emerald-700/60" />
+              </div>
+              <div class="flex items-center justify-between">
+                <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer">
+                  <input type="checkbox" id="habit-shared" class="rounded text-purple-600" /> Eşimle Ortak Alışkanlık
+                </label>
+                <button onclick="addHabit()" class="px-5 py-2 bg-purple-600 text-white font-bold rounded-xl text-xs hover:bg-purple-700 transition">Alışkanlık Ekle</button>
+              </div>
             </div>
             <div id="habits-container" class="space-y-3"></div>
           </div>
@@ -2716,17 +2798,216 @@
       triggerAppNotification('finance', 'Bütçe Planı Güncellendi', 'Aylık harcama ve birikim limitleriniz kaydedildi.', false);
     }
 
+    function onGoalCurrencyChange() {
+      const cur = document.getElementById('cfg-goal-currency')?.value || 'TRY';
+      const lblCur = document.getElementById('lbl-goal-cur');
+      const lblTgt = document.getElementById('lbl-goal-tgt');
+      const curIn = document.getElementById('cfg-goal-current');
+      const tgtIn = document.getElementById('cfg-goal-target');
+      if (cur === 'GOLD_GR') {
+        if (lblCur) lblCur.innerText = 'Mevcut (Gram)';
+        if (lblTgt) lblTgt.innerText = 'Hedef (Gram)';
+        if (curIn) curIn.placeholder = 'Örn: 12';
+        if (tgtIn) tgtIn.placeholder = 'Örn: 50';
+      } else if (cur === 'USD') {
+        if (lblCur) lblCur.innerText = 'Mevcut (USD $)';
+        if (lblTgt) lblTgt.innerText = 'Hedef (USD $)';
+        if (curIn) curIn.placeholder = 'Örn: 1200';
+        if (tgtIn) tgtIn.placeholder = 'Örn: 5000';
+      } else {
+        if (lblCur) lblCur.innerText = 'Mevcut (₺)';
+        if (lblTgt) lblTgt.innerText = 'Hedef (₺)';
+        if (curIn) curIn.placeholder = 'Örn: 15000';
+        if (tgtIn) tgtIn.placeholder = 'Örn: 60000';
+      }
+    }
+
+    function runGoalSimulator() {
+      const outBox = document.getElementById('sim-result-box');
+      if (!outBox) return;
+      const cur = document.getElementById('cfg-goal-currency')?.value || 'TRY';
+      const currentAmt = parseFloat(document.getElementById('cfg-goal-current')?.value) || 0;
+      const targetAmt = parseFloat(document.getElementById('cfg-goal-target')?.value) || 0;
+      const monthlyInput = parseFloat(document.getElementById('sim-monthly-save')?.value) || 0;
+      const inputUnitMode = document.getElementById('sim-input-unit')?.value || 'TRY';
+
+      if (targetAmt <= 0) {
+        outBox.innerHTML = 'Önce yukarıdan hedef miktarını giriniz.';
+        return;
+      }
+      const remainingUnit = Math.max(0, targetAmt - currentAmt);
+      if (remainingUnit <= 0) {
+        outBox.innerHTML = '<span class="text-emerald-700 font-extrabold">🎉 Tebrikler! Hedef tutarına şimdiden ulaştınız.</span>';
+        return;
+      }
+      if (monthlyInput <= 0) {
+        const remTl = convertUnitToTRY(remainingUnit, cur);
+        outBox.innerHTML = `Hedefe kalan: <strong>${formatUnitAmount(remainingUnit, cur)}</strong>${cur !== 'TRY' ? ` (≈ ${formatTRY(remTl)})` : ''}. Aylık tutar girerek varış ayını hesaplayın.`;
+        return;
+      }
+
+      // Aylık katkıyı hedef birimine çevir
+      let monthlyInGoalUnit = monthlyInput;
+      if (cur !== 'TRY' && inputUnitMode === 'TRY') {
+        const unitRate = cur === 'GOLD_GR' ? Number(marketRates.GOLD_GR || 5725) : Number(marketRates.USD || 50.5);
+        monthlyInGoalUnit = monthlyInput / unitRate;
+      } else if (cur === 'TRY' && inputUnitMode === 'GOAL_UNIT') {
+        monthlyInGoalUnit = monthlyInput;
+      }
+
+      if (monthlyInGoalUnit <= 0) return;
+      const monthsNeeded = Math.ceil(remainingUnit / monthlyInGoalUnit);
+      const targetDate = new Date();
+      targetDate.setMonth(targetDate.getMonth() + monthsNeeded);
+      const arrivalMonthLabel = `${MONTHS_TR[targetDate.getMonth()]} ${targetDate.getFullYear()}`;
+      const monthlyTlDisplay = inputUnitMode === 'TRY' ? formatTRY(monthlyInput) : formatTRY(convertUnitToTRY(monthlyInput, cur));
+
+      outBox.innerHTML = `
+        <div class="space-y-1">
+          <p>Ayda <strong>${monthlyTlDisplay}</strong>${cur !== 'TRY' ? ` (≈ ${formatUnitAmount(monthlyInGoalUnit, cur)})` : ''} kenara atarsanız:</p>
+          <p class="text-indigo-700 font-extrabold text-sm">🗓️ ${arrivalMonthLabel} (${monthsNeeded} ay sonra) hedefinize ulaşırsınız!</p>
+        </div>
+      `;
+    }
+
     async function saveSavingsGoal() {
       const goalName = document.getElementById('cfg-goal-name').value.trim() || 'Birikim Hedefi';
+      const goalCurrency = document.getElementById('cfg-goal-currency').value || 'TRY';
       const goalCurrent = parseFloat(document.getElementById('cfg-goal-current').value) || 0;
       const goalTarget = parseFloat(document.getElementById('cfg-goal-target').value) || 0;
 
       const existing = allRecords.find(r => r.module === 'fin_budget_cfg');
-      const payload = { ...(existing ? existing.data : {}), goalName, goalCurrent, goalTarget };
+      const payload = { ...(existing ? existing.data : {}), goalName, goalCurrency, goalCurrent, goalTarget };
       if (existing) await updateRecord(existing.id, payload);
       else await insertRecord('fin_budget_cfg', payload, true);
 
-      triggerAppNotification('task', 'Birikim Hedefi Kaydedildi', `${goalName} hedefiniz güncellendi.`, false);
+      triggerAppNotification('task', 'Birikim Hedefi Kaydedildi', `${goalName}: ${formatUnitAmount(goalTarget, goalCurrency)}`, false);
+    }
+
+    // --- TASARRUF EDİLEN TUTAR KUMBARASI & 24/72 SAAT SOĞUMA BEKLEME LİSTESİ ---
+    function getPiggyBankTotal() {
+      // 1. Vazgeçilen soğuma ürünlerinden ve manuel kumbara kayıtlarından gelen tasarruf
+      const piggyRecords = allRecords.filter(r => r.module === 'piggy_bank');
+      const fromPiggyLogs = piggyRecords.reduce((s, r) => s + Number(r.data.amount || 0), 0);
+
+      // 2. Küçük Alışkanlık -> Büyük Tasarruf dönüştürücüsünden gelen toplam tasarruf
+      const habits = allRecords.filter(r => r.module === 'habits');
+      const fromHabits = habits.reduce((s, h) => {
+        const unitSave = Number(h.data.savingPerDay || 0);
+        const daysCount = (h.data.completedDates || []).length;
+        return s + (unitSave * daysCount);
+      }, 0);
+
+      return fromPiggyLogs + fromHabits;
+    }
+
+    async function addCoolingItem() {
+      const name = document.getElementById('cool-name').value.trim();
+      const price = parseFloat(document.getElementById('cool-price').value) || 0;
+      const hours = parseInt(document.getElementById('cool-hours').value, 10) || 24;
+      if (!name || price <= 0) return alert('Lütfen ürün adını ve fiyatını giriniz.');
+
+      const unlockAt = new Date(Date.now() + hours * 60 * 60 * 1000).toISOString();
+      const icon = detectSmartIcon(name, '', '🛍️');
+
+      await insertRecord('cooling_wishlist', {
+        name,
+        price,
+        hours,
+        unlockAt,
+        icon
+      }, true);
+
+      document.getElementById('cool-name').value = '';
+      document.getElementById('cool-price').value = '';
+      triggerAppNotification('calendar', `${hours} Saatlik Soğuma Başladı`, `${name} (${formatTRY(price)}) bekleme listesine alındı.`, false);
+    }
+
+    async function giveUpCoolingItemToPiggy(id) {
+      const rec = allRecords.find(r => r.id === id);
+      if (!rec) return;
+      const savedAmt = Number(rec.data.price || 0);
+      await insertRecord('piggy_bank', {
+        source: 'cooling_giveup',
+        title: `Vazgeçildi: ${rec.data.name}`,
+        amount: savedAmt,
+        isoDate: getLocalTodayStr()
+      }, true);
+      await deleteRecord(id);
+      triggerAppNotification('finance', '🏺 Kumbaraya Tasarruf Eklendi!', `"${rec.data.name}" almaktan vazgeçtiniz, ${formatTRY(savedAmt)} Tasarruf Kumbarasına eklendi.`);
+    }
+
+    async function approveCoolingItemToExpense(id) {
+      const rec = allRecords.find(r => r.id === id);
+      if (!rec) return;
+      const price = Number(rec.data.price || 0);
+      const isoDate = getLocalTodayStr();
+
+      await insertRecord('finance', {
+        type: 'expense',
+        category: 'Diğer',
+        bucket: 'Keyfi',
+        desc: `${rec.data.name} (Soğuma Sonrası Onaylı)`,
+        amount: price,
+        isoDate,
+        date: isoDate.split('-').reverse().join('.'),
+        cardId: '',
+        icon: rec.data.icon || '🛍️'
+      }, true);
+
+      await deleteRecord(id);
+      triggerAppNotification('finance', 'Harcama Bütçeye Onaylandı', `${rec.data.name} (${formatTRY(price)}) Keyfi Harcamalara işlendi.`, false);
+    }
+
+    function renderCoolingWishlist() {
+      const container = document.getElementById('cooling-items-list');
+      const piggyLbl = document.getElementById('piggy-bank-total-lbl');
+      const habitPiggyPill = document.getElementById('habit-piggy-pill');
+      const totalSaved = getPiggyBankTotal();
+
+      if (piggyLbl) piggyLbl.innerText = formatTRY(totalSaved);
+      if (habitPiggyPill) habitPiggyPill.innerText = `🏺 Kumbara: ${formatTRY(totalSaved)}`;
+      if (!container) return;
+
+      const items = allRecords.filter(r => r.module === 'cooling_wishlist');
+      const nowMs = Date.now();
+
+      container.innerHTML = items.map(item => {
+        const d = item.data;
+        const unlockMs = new Date(d.unlockAt).getTime();
+        const diffMs = unlockMs - nowMs;
+        const isUnlocked = diffMs <= 0;
+        const hrsLeft = Math.max(0, Math.floor(diffMs / (1000 * 60 * 60)));
+        const minsLeft = Math.max(0, Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60)));
+
+        const countdownBadge = isUnlocked
+          ? `<span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">✅ Süre Doldu! Karar Zamanı</span>`
+          : `<span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800">⏳ ${hrsLeft} sa ${minsLeft} dk kaldı</span>`;
+
+        return `
+          <div class="p-3.5 rounded-2xl border ${isUnlocked ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200/80 bg-white'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-sky-50 flex items-center justify-center text-xl flex-shrink-0">${d.icon || '🛍️'}</div>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <p class="font-bold text-sm text-slate-800 truncate">${d.name}</p>
+                  ${countdownBadge}
+                </div>
+                <p class="text-xs font-extrabold text-slate-600 mt-0.5">${formatTRY(d.price)} <span class="font-normal text-slate-400">(${d.hours} saatlik bekleme)</span></p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 self-end sm:self-center flex-shrink-0">
+              <button type="button" onclick="giveUpCoolingItemToPiggy('${item.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">
+                Vazgeçtim → Kumbaraya At
+              </button>
+              <button type="button" onclick="approveCoolingItemToExpense('${item.id}')" ${!isUnlocked ? 'title="Süre dolmadan da isterseniz onaylayabilirsiniz"' : ''} class="px-3 py-1.5 rounded-xl ${isUnlocked ? 'bg-slate-900 text-white hover:bg-slate-800' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'} font-bold text-xs transition">
+                İhtiyaç, Al
+              </button>
+              <button type="button" onclick="deleteRecord('${item.id}')" class="text-slate-300 hover:text-rose-500 p-1">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('') || '<p class="text-xs text-slate-400 py-2 text-center">Şu an soğuma listesinde bekleyen ürün yok. Anlık almak istediğiniz ürünleri ekleyerek dürtüsel harcamaları önleyebilirsiniz.</p>';
     }
 
     async function addCardOrDebt() {
@@ -2919,9 +3200,11 @@
       if (!name) return;
       const iconChoice = document.getElementById('habit-icon').value;
       const icon = iconChoice === 'auto' ? detectSmartIcon(name, '', '🔥') : iconChoice;
+      const savingPerDay = parseFloat(document.getElementById('habit-saving-tl').value) || 0;
       const isShared = document.getElementById('habit-shared').checked;
-      await insertRecord('habits', { name, completedDates: [], icon }, isShared);
+      await insertRecord('habits', { name, completedDates: [], icon, savingPerDay }, isShared);
       document.getElementById('habit-name').value = '';
+      document.getElementById('habit-saving-tl').value = '';
       document.getElementById('habit-shared').checked = false;
       resetIconInput('habit');
       playEventSound('task');
@@ -2931,11 +3214,16 @@
       const rec = allRecords.find(r => r.id === id);
       const today = getLocalTodayStr();
       let dates = rec.data.completedDates || [];
+      const savingAmt = Number(rec.data.savingPerDay || 0);
       if (dates.includes(today)) {
         dates = dates.filter(d => d !== today);
       } else {
         dates.push(today);
-        playEventSound('task');
+        if (savingAmt > 0) {
+          triggerAppNotification('finance', '🏺 Alışkanlık Tasarrufu Kumbarada!', `${rec.data.name} tamamlandı: +${formatTRY(savingAmt)} Tasarruf Kumbarasına eklendi!`, false);
+        } else {
+          playEventSound('task');
+        }
       }
       await updateRecord(id, { ...rec.data, completedDates: dates });
     }
@@ -3884,6 +4172,11 @@
       if (document.activeElement?.id !== 'cfg-zorunlu') document.getElementById('cfg-zorunlu').value = cfg.zorunlu || '';
       if (document.activeElement?.id !== 'cfg-keyfi') document.getElementById('cfg-keyfi').value = cfg.keyfi || '';
       if (document.activeElement?.id !== 'cfg-birikim') document.getElementById('cfg-birikim').value = cfg.birikim || '';
+      const gCurUnit = cfg.goalCurrency || 'TRY';
+      if (document.activeElement?.id !== 'cfg-goal-currency') {
+        document.getElementById('cfg-goal-currency').value = gCurUnit;
+        onGoalCurrencyChange();
+      }
       if (document.activeElement?.id !== 'cfg-goal-name') document.getElementById('cfg-goal-name').value = cfg.goalName || '';
       if (document.activeElement?.id !== 'cfg-goal-current') document.getElementById('cfg-goal-current').value = cfg.goalCurrent || '';
       if (document.activeElement?.id !== 'cfg-goal-target') document.getElementById('cfg-goal-target').value = cfg.goalTarget || '';
@@ -3952,18 +4245,25 @@
       const gTarget = Number(cfg.goalTarget || 0);
       const gCurrent = Number(cfg.goalCurrent || 0);
       const gPct = gTarget > 0 ? Math.min(100, Math.round((gCurrent / gTarget) * 100)) : 0;
+      const gCurrentTl = convertUnitToTRY(gCurrent, gCurUnit);
+      const gTargetTl = convertUnitToTRY(gTarget, gCurUnit);
+      const gIcon = gCurUnit === 'GOLD_GR' ? '🪙' : (gCurUnit === 'USD' ? '💵' : '🎯');
+
       document.getElementById('bg-savings-goal-card').innerHTML = gTarget > 0 ? `
         <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-100 space-y-2">
           <div class="flex justify-between items-center">
-            <span class="font-extrabold text-xs text-emerald-900">✈️ ${cfg.goalName || 'Birikim Hedefi'}</span>
+            <span class="font-extrabold text-xs text-emerald-900">${gIcon} ${cfg.goalName || 'Birikim Hedefi'}</span>
             <span class="text-xs font-extrabold text-emerald-700">%${gPct}</span>
           </div>
-          <p class="text-xs text-emerald-800 font-bold">${gCurrent.toLocaleString('tr-TR')} ₺ / ${gTarget.toLocaleString('tr-TR')} ₺</p>
+          <p class="text-xs text-emerald-800 font-bold">${formatUnitAmount(gCurrent, gCurUnit)} / ${formatUnitAmount(gTarget, gCurUnit)}</p>
+          ${gCurUnit !== 'TRY' ? `<p class="text-[11px] text-emerald-700/80">Güncel Kur: ${formatTRY(gCurrentTl)} / ${formatTRY(gTargetTl)}</p>` : ''}
           <div class="w-full h-2 bg-white rounded-full overflow-hidden">
             <div class="h-full bg-emerald-600 rounded-full" style="width:${gPct}%"></div>
           </div>
         </div>
       ` : '';
+      runGoalSimulator();
+      renderCoolingWishlist();
 
       // --- KARTLAR & BORÇLAR SEKMESİ RENDER ---
       document.getElementById('cards-list-container').innerHTML = cardsAndDebts.map(c => {
@@ -4313,6 +4613,7 @@
                   ${h.is_shared ? '<span class="px-2 py-0.2 rounded bg-purple-100 text-purple-700 font-bold text-[10px]">Ortak</span>' : '<span class="px-2 py-0.2 rounded bg-slate-100 text-slate-500 font-semibold text-[10px]">Kişisel</span>'}
                   <span>Toplam <strong class="text-slate-600">${count}</strong> gün</span>
                   ${streak > 0 ? `<span class="px-2 py-0.2 rounded-full bg-orange-50 text-orange-600 font-bold text-[11px]">🔥 ${streak} gün seri</span>` : ''}
+                  ${Number(h.data.savingPerDay || 0) > 0 ? `<span class="px-2 py-0.2 rounded-full bg-emerald-50 text-emerald-700 font-extrabold text-[11px]">🏺 +${Number(h.data.savingPerDay).toLocaleString('tr-TR')} ₺/gün (${formatTRY(Number(h.data.savingPerDay) * count)} birikti)</span>` : ''}
                 </div>
               </div>
             </div>
