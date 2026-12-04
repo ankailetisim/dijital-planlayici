@@ -510,6 +510,79 @@
                 <!-- Bekleyen Ürünler & Geri Sayım Kartları -->
                 <div id="cooling-items-list" class="space-y-2.5"></div>
               </div>
+
+              <!-- AYLIK "SIFIR HARCAMA GÜNÜ" (NO-SPEND CHALLENGE) TAKİBİ -->
+              <div class="glass-card p-6 space-y-5 border-t-4 border-emerald-500">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <h3 class="font-extrabold text-base text-slate-800 flex items-center gap-2">
+                        <i data-lucide="flame" class="w-5 h-5 text-emerald-600"></i> Aylık "Sıfır Harcama Günü" (No-Spend Challenge)
+                      </h3>
+                      <span id="nospend-rank-badge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">🌱 Başlangıç</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-0.5">Zorunlu faturalar dışında hiç keyfi harcama yapmadığınız günleri takvimde işaretleyin; kenarda kalan tahmini tutarı görün</p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <div class="bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/80">
+                      <label class="block text-[9px] font-bold text-slate-400 uppercase">Günlük Tasarruf Değeri (₺)</label>
+                      <input type="number" step="10" id="nospend-daily-val" onchange="saveNoSpendDailyValue(this.value)" placeholder="350" class="w-28 bg-transparent text-xs font-extrabold text-slate-800 outline-none mt-0.5" />
+                    </div>
+                    <button type="button" onclick="transferNoSpendToPiggyBank()" title="Bu ayın Sıfır Harcama tasarrufunu ortak kumbaraya aktar" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-2xs transition whitespace-nowrap">
+                      🏺 Kumbaraya Aktar
+                    </button>
+                  </div>
+                </div>
+
+                <!-- 4 Oyunlaştırılmış İstatistik Kartı -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div class="p-3 rounded-2xl bg-emerald-50/80 border border-emerald-100 text-center">
+                    <p class="text-[10px] font-bold text-emerald-700 uppercase">SIFIR HARCAMA GÜNÜ</p>
+                    <p id="nospend-stat-days" class="text-lg font-extrabold text-emerald-900 mt-0.5">0 / 12 Gün</p>
+                  </div>
+                  <div class="p-3 rounded-2xl bg-orange-50/80 border border-orange-100 text-center">
+                    <p class="text-[10px] font-bold text-orange-700 uppercase">AKTİF ZİNCİR (SERİ)</p>
+                    <p id="nospend-stat-streak" class="text-lg font-extrabold text-orange-700 mt-0.5">0 Gün 🔥</p>
+                  </div>
+                  <div class="p-3 rounded-2xl bg-indigo-50/80 border border-indigo-100 text-center">
+                    <p class="text-[10px] font-bold text-indigo-700 uppercase">KENARDA KALAN TAHMİNİ</p>
+                    <p id="nospend-stat-saved" class="text-lg font-extrabold text-indigo-800 mt-0.5">0,00 ₺</p>
+                  </div>
+                  <div class="p-3 rounded-2xl bg-amber-50/80 border border-amber-100 text-center">
+                    <p class="text-[10px] font-bold text-amber-700 uppercase">AYLIK HEDEF (15 GÜN)</p>
+                    <p id="nospend-stat-pct" class="text-lg font-extrabold text-amber-800 mt-0.5">%0</p>
+                  </div>
+                </div>
+
+                <!-- Aylık İlerleme Çubuğu -->
+                <div class="space-y-1.5">
+                  <div class="flex justify-between text-[11px] font-bold text-slate-500">
+                    <span id="nospend-month-title">ARALIK 2026 Meydan Okuması</span>
+                    <span id="nospend-auto-hint" class="text-emerald-700">💡 Bugün henüz keyfi harcama girilmedi!</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="nospend-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all" style="width: 0%"></div>
+                  </div>
+                </div>
+
+                <!-- Takvim Izgarası -->
+                <div class="space-y-2">
+                  <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-slate-400">
+                    <div>Pzt</div><div>Sal</div><div>Çar</div><div>Per</div><div>Cum</div><div>Cmt</div><div>Paz</div>
+                  </div>
+                  <div id="nospend-calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
+                </div>
+
+                <!-- Takvim Açıklaması -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px] text-slate-500">
+                  <div class="flex flex-wrap items-center gap-3">
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Sıfır Harcama Günü (İşaretli)</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-100 border border-amber-300 inline-block"></span> Keyfi Harcama Kaydı Var</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-50 border border-slate-200 inline-block"></span> Boş Gün (Tıkla İşaretle)</span>
+                  </div>
+                  <span class="font-semibold text-emerald-700">Güne tıklayarak işaretleyip kaldırabilirsiniz</span>
+                </div>
+              </div>
             </div>
 
             <!-- Sağ Kolon: Bütçe Limitlerini Düzenle + Altın/Döviz Birikim Hedefi & Simülatörü -->
@@ -2884,6 +2957,187 @@
       triggerAppNotification('task', 'Birikim Hedefi Kaydedildi', `${goalName}: ${formatUnitAmount(goalTarget, goalCurrency)}`, false);
     }
 
+    // --- AYLIK "SIFIR HARCAMA GÜNÜ" (NO-SPEND CHALLENGE) MOTORU ---
+    function getNoSpendConfigRecord() {
+      return allRecords.find(r => r.module === 'no_spend_challenge');
+    }
+
+    async function saveNoSpendDailyValue(rawVal) {
+      const val = parseFloat(String(rawVal).replace(',', '.'));
+      const cleanVal = (!isNaN(val) && val > 0) ? val : 350;
+      const existing = getNoSpendConfigRecord();
+      const payload = {
+        dailyValue: cleanVal,
+        dates: existing ? (existing.data.dates || []) : [],
+        transferredMonths: existing ? (existing.data.transferredMonths || []) : []
+      };
+      if (existing) await updateRecord(existing.id, payload);
+      else await insertRecord('no_spend_challenge', payload, true);
+      triggerAppNotification('finance', 'Günlük Tasarruf Değeri Güncellendi', `Her Sıfır Harcama Günü için ${formatTRY(cleanVal)} tasarruf hesaplanacak.`, false);
+    }
+
+    async function toggleNoSpendDate(isoDateStr) {
+      const todayStr = getLocalTodayStr();
+      if (isoDateStr > todayStr) return;
+
+      const existing = getNoSpendConfigRecord();
+      const dailyValue = existing ? Number(existing.data.dailyValue || 350) : (parseFloat(document.getElementById('nospend-daily-val')?.value) || 350);
+      let dates = existing ? [...(existing.data.dates || [])] : [];
+      const transferredMonths = existing ? (existing.data.transferredMonths || []) : [];
+
+      if (dates.includes(isoDateStr)) {
+        dates = dates.filter(d => d !== isoDateStr);
+      } else {
+        dates.push(isoDateStr);
+        playEventSound('task');
+      }
+
+      const payload = { dailyValue, dates, transferredMonths };
+      if (existing) await updateRecord(existing.id, payload);
+      else await insertRecord('no_spend_challenge', payload, true);
+    }
+
+    async function transferNoSpendToPiggyBank() {
+      const existing = getNoSpendConfigRecord();
+      const dailyVal = existing ? Number(existing.data.dailyValue || 350) : 350;
+      const allDates = existing ? (existing.data.dates || []) : [];
+      const monthDates = allDates.filter(d => d.startsWith(selectedFinMonth));
+
+      if (monthDates.length === 0) {
+        return alert('Bu ay için işaretlenmiş Sıfır Harcama Günü bulunmuyor.');
+      }
+
+      const totalSaved = monthDates.length * dailyVal;
+      const [y, m] = selectedFinMonth.split('-').map(Number);
+      const monthLabel = `${MONTHS_TR[m - 1]} ${y}`;
+
+      const ok = confirm(`${monthLabel} dönemindeki ${monthDates.length} Sıfır Harcama Günü karşılığı ${formatTRY(totalSaved)} tutarını ortak Tasarruf Kumbarasına aktarmak istiyor musunuz?`);
+      if (!ok) return;
+
+      await insertRecord('piggy_bank', {
+        source: 'no_spend_challenge',
+        title: `Sıfır Harcama Meydan Okuması (${monthLabel} - ${monthDates.length} Gün)`,
+        amount: totalSaved,
+        isoDate: getLocalTodayStr()
+      }, true);
+
+      triggerAppNotification('finance', '🏺 Sıfır Harcama Tasarrufu Kumbarada!', `${monthLabel} (${monthDates.length} gün) için +${formatTRY(totalSaved)} ortak kumbaraya eklendi!`);
+    }
+
+    function renderNoSpendChallenge() {
+      const gridEl = document.getElementById('nospend-calendar-grid');
+      if (!gridEl) return;
+
+      const existing = getNoSpendConfigRecord();
+      const dailyVal = existing ? Number(existing.data.dailyValue || 350) : 350;
+      const allDates = existing ? (existing.data.dates || []) : [];
+      const completedSet = new Set(allDates);
+
+      const dailyInputEl = document.getElementById('nospend-daily-val');
+      if (dailyInputEl && document.activeElement !== dailyInputEl) {
+        dailyInputEl.value = dailyVal;
+      }
+
+      const [selY, selM] = selectedFinMonth.split('-').map(Number);
+      const daysInMonth = new Date(selY, selM, 0).getDate();
+      const todayStr = getLocalTodayStr();
+
+      // Bu aydaki keyfi harcamaları gün bazında tespit et (kullanıcıya görsel ipucu vermek için)
+      const discretionaryDays = new Set();
+      allRecords.filter(r => r.module === 'finance' && r.data.type === 'expense' && (r.data.bucket || 'Zorunlu') === 'Keyfi').forEach(f => {
+        const iso = f.data.isoDate || '';
+        if (iso.startsWith(selectedFinMonth)) discretionaryDays.add(iso);
+      });
+
+      const monthNoSpendDays = allDates.filter(d => d.startsWith(selectedFinMonth));
+      const monthCount = monthNoSpendDays.length;
+      const monthlyTargetDays = 15;
+      const pct = Math.min(100, Math.round((monthCount / monthlyTargetDays) * 100));
+      const estimatedSaved = monthCount * dailyVal;
+      const streak = calculateHabitStreak(allDates);
+
+      // Oyunlaştırılmış Seviye Rozeti
+      let rankBadge = '🌱 Yeni Başlayan';
+      let rankClass = 'bg-slate-100 text-slate-700';
+      if (monthCount >= 20) {
+        rankBadge = '👑 Tasarruf Efsanesi';
+        rankClass = 'bg-amber-100 text-amber-800';
+      } else if (monthCount >= 15) {
+        rankBadge = '🏆 Bütçe Ustası';
+        rankClass = 'bg-purple-100 text-purple-800';
+      } else if (monthCount >= 8) {
+        rankBadge = '🔥 İstikrarlı Tasarrufçu';
+        rankClass = 'bg-emerald-100 text-emerald-800';
+      } else if (monthCount >= 3) {
+        rankBadge = '⚡ İrade Yolcusu';
+        rankClass = 'bg-sky-100 text-sky-800';
+      }
+
+      const badgeEl = document.getElementById('nospend-rank-badge');
+      if (badgeEl) {
+        badgeEl.innerText = rankBadge;
+        badgeEl.className = `text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${rankClass}`;
+      }
+
+      document.getElementById('nospend-stat-days').innerText = `${monthCount} / ${monthlyTargetDays} Gün`;
+      document.getElementById('nospend-stat-streak').innerText = `${streak} Gün 🔥`;
+      document.getElementById('nospend-stat-saved').innerText = formatTRY(estimatedSaved);
+      document.getElementById('nospend-stat-pct').innerText = `%${pct}`;
+      document.getElementById('nospend-month-title').innerText = `${MONTHS_TR[selM - 1]} ${selY} Meydan Okuması`;
+      document.getElementById('nospend-progress-bar').style.width = `${pct}%`;
+
+      const hintEl = document.getElementById('nospend-auto-hint');
+      if (hintEl) {
+        if (completedSet.has(todayStr)) {
+          hintEl.innerText = '✅ Bugün Sıfır Harcama Günü olarak işaretlendi!';
+          hintEl.className = 'text-emerald-700 font-extrabold';
+        } else if (discretionaryDays.has(todayStr)) {
+          hintEl.innerText = '🛍️ Bugün keyfi harcama kaydı bulunuyor';
+          hintEl.className = 'text-amber-700 font-semibold';
+        } else {
+          hintEl.innerText = '💡 Bugün henüz keyfi harcama girilmedi!';
+          hintEl.className = 'text-indigo-700 font-semibold';
+        }
+      }
+
+      // Takvim Izgarası Çizimi
+      const firstDayWeek = (new Date(selY, selM - 1, 1).getDay() + 6) % 7;
+      let cells = Array(firstDayWeek).fill('<div class="h-12 rounded-xl bg-slate-50/40"></div>');
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${selY}-${String(selM).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const isNoSpend = completedSet.has(iso);
+        const hasKeyfi = discretionaryDays.has(iso);
+        const isToday = iso === todayStr;
+        const isFuture = iso > todayStr;
+
+        let cellStyle = 'bg-slate-50 border-slate-200/70 text-slate-700 hover:bg-emerald-50 hover:border-emerald-300 cursor-pointer';
+        let subLabel = '•';
+        if (isNoSpend) {
+          cellStyle = 'bg-emerald-500 border-emerald-600 text-white shadow-2xs hover:bg-emerald-600 cursor-pointer';
+          subLabel = '0 ₺';
+        } else if (isFuture) {
+          cellStyle = 'bg-slate-50/60 border-slate-100 text-slate-300 cursor-default';
+          subLabel = '';
+        } else if (hasKeyfi) {
+          cellStyle = 'bg-amber-50 border-amber-200 text-amber-900 hover:bg-amber-100 cursor-pointer';
+          subLabel = '🛍️';
+        }
+
+        const ring = isToday ? 'ring-2 ring-indigo-600 ring-offset-1' : '';
+        const clickAttr = isFuture ? '' : `onclick="toggleNoSpendDate('${iso}')"`;
+
+        cells.push(`
+          <div ${clickAttr} title="${d}.${selM}.${selY} - ${isNoSpend ? 'Sıfır Harcama Günü (+' + formatTRY(dailyVal) + ')' : (isFuture ? 'Gelecek gün' : 'Sıfır Harcama Günü olarak işaretle')}" class="h-12 rounded-xl border ${cellStyle} ${ring} flex flex-col items-center justify-center select-none transition">
+            <span class="text-xs font-extrabold leading-none">${d}</span>
+            <span class="text-[9px] font-bold mt-1 leading-none">${subLabel}</span>
+          </div>
+        `);
+      }
+
+      gridEl.innerHTML = cells.join('');
+    }
+
     // --- TASARRUF EDİLEN TUTAR KUMBARASI & 24/72 SAAT SOĞUMA BEKLEME LİSTESİ ---
     function getPiggyBankTotal() {
       // 1. Vazgeçilen soğuma ürünlerinden ve manuel kumbara kayıtlarından gelen tasarruf
@@ -4264,6 +4518,7 @@
       ` : '';
       runGoalSimulator();
       renderCoolingWishlist();
+      renderNoSpendChallenge();
 
       // --- KARTLAR & BORÇLAR SEKMESİ RENDER ---
       document.getElementById('cards-list-container').innerHTML = cardsAndDebts.map(c => {
