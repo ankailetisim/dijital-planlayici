@@ -731,11 +731,14 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="glass-card p-6 space-y-4">
             <h3 class="font-bold text-slate-800">Günlük Alışkanlıklarım</h3>
-            <div class="flex gap-2">
+            <div class="flex flex-wrap sm:flex-nowrap gap-2 items-center">
               <button type="button" onclick="openIconPicker('habit')" id="habit-icon-btn" title="Simge Seç (Otomatik / Manuel)" class="w-10 h-10 rounded-xl border border-slate-200 bg-slate-50 hover:bg-purple-50 hover:border-purple-300 flex items-center justify-center text-lg flex-shrink-0 transition">✨</button>
               <input type="hidden" id="habit-icon" value="auto" />
-              <input type="text" id="habit-name" oninput="previewAutoIcon('habit')" placeholder="Örn: 30 dk Egzersiz, 2.5L Su, Kitap..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
-              <button onclick="addHabit()" class="px-4 py-2 bg-purple-600 text-white font-bold rounded-xl text-sm">Ekle</button>
+              <input type="text" id="habit-name" oninput="previewAutoIcon('habit')" placeholder="Örn: 30 dk Egzersiz, 2.5L Su, Kitap..." class="flex-1 min-w-[150px] px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+              <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 px-2 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer whitespace-nowrap">
+                <input type="checkbox" id="habit-shared" class="rounded text-purple-600" /> Ortak
+              </label>
+              <button onclick="addHabit()" class="px-4 py-2 bg-purple-600 text-white font-bold rounded-xl text-sm hover:bg-purple-700 transition">Ekle</button>
             </div>
             <div id="habits-container" class="space-y-3"></div>
           </div>
@@ -775,14 +778,18 @@
             <div class="flex gap-2 flex-1">
               <button type="button" onclick="openIconPicker('shop')" id="shop-icon-btn" title="Simge Seç (Otomatik / Manuel)" class="w-11 h-11 rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 flex items-center justify-center text-xl flex-shrink-0 transition">✨</button>
               <input type="hidden" id="shop-icon" value="auto" />
-              <input type="text" id="shop-item" oninput="previewAutoIcon('shop')" placeholder="Ürün adı ve miktar (Örn: 2 kg Domates, Süt, Deterjan)" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              <input type="text" id="shop-item" oninput="onShopItemInput()" placeholder="Ürün adı ve miktar (Örn: 30'lu Yumurta, 2 kg Domates, Deterjan)" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm" />
             </div>
-            <select id="shop-aisle" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium">
-              <option value="Meyve & Sebze">🥦 Meyve & Sebze</option>
-              <option value="Et, Süt & Kahvaltılık">🧀 Et, Süt & Kahvaltılık</option>
-              <option value="Kuru Gıda & Bakliyat">🍝 Kuru Gıda & Bakliyat</option>
-              <option value="Temizlik & Kağıt">🧼 Temizlik & Kağıt</option>
-              <option value="Diğer & Manav/Fırın">🥖 Diğer & Fırın</option>
+            <select id="shop-aisle" onchange="shopAisleManualOverride=true" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium">
+              <option value="Meyve & Sebze (Manav)">🥦 Meyve & Sebze (Manav)</option>
+              <option value="Et, Tavuk & Şarküteri">🥩 Et, Tavuk & Şarküteri</option>
+              <option value="Süt, Kahvaltılık & Yumurta">🥚 Süt, Kahvaltılık & Yumurta</option>
+              <option value="Fırın & Unlu Mamuller">🥖 Fırın & Unlu Mamuller</option>
+              <option value="Temel Gıda & Bakliyat">🍝 Temel Gıda & Bakliyat</option>
+              <option value="İçecek, Çay & Kahve">☕ İçecek, Çay & Kahve</option>
+              <option value="Atıştırmalık & Tatlı">🍫 Atıştırmalık & Tatlı</option>
+              <option value="Temizlik & Ev Gereçleri">🧼 Temizlik & Ev Gereçleri</option>
+              <option value="Kişisel Bakım & Kozmetik">🧴 Kişisel Bakım & Kozmetik</option>
             </select>
             <button onclick="addShoppingItem()" class="px-6 py-2.5 bg-emerald-600 text-white font-bold rounded-xl text-sm hover:bg-emerald-700">Listeye Ekle</button>
           </div>
@@ -1088,11 +1095,15 @@
           <div id="qa-extra-col">
             <label id="qa-extra-label" class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Market Reyonu</label>
             <select id="qa-aisle" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium">
-              <option value="Meyve & Sebze">🥦 Meyve & Sebze</option>
-              <option value="Et, Süt & Kahvaltılık">🧀 Et, Süt & Kahvaltılık</option>
-              <option value="Kuru Gıda & Bakliyat">🍝 Kuru Gıda & Bakliyat</option>
-              <option value="Temizlik & Kağıt">🧼 Temizlik & Kağıt</option>
-              <option value="Diğer & Manav/Fırın">🥖 Diğer & Fırın</option>
+              <option value="Meyve & Sebze (Manav)">🥦 Meyve & Sebze (Manav)</option>
+              <option value="Et, Tavuk & Şarküteri">🥩 Et, Tavuk & Şarküteri</option>
+              <option value="Süt, Kahvaltılık & Yumurta">🥚 Süt, Kahvaltılık & Yumurta</option>
+              <option value="Fırın & Unlu Mamuller">🥖 Fırın & Unlu Mamuller</option>
+              <option value="Temel Gıda & Bakliyat">🍝 Temel Gıda & Bakliyat</option>
+              <option value="İçecek, Çay & Kahve">☕ İçecek, Çay & Kahve</option>
+              <option value="Atıştırmalık & Tatlı">🍫 Atıştırmalık & Tatlı</option>
+              <option value="Temizlik & Ev Gereçleri">🧼 Temizlik & Ev Gereçleri</option>
+              <option value="Kişisel Bakım & Kozmetik">🧴 Kişisel Bakım & Kozmetik</option>
             </select>
             <input type="number" step="0.01" id="qa-amount" placeholder="Tutar (₺)" class="hidden w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold" />
             <input type="date" id="qa-date" class="hidden w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
@@ -1645,7 +1656,10 @@
       { icon: '🥩', keys: ['et', 'kıyma', 'tavuk', 'balık', 'somon', 'sucuk', 'köfte', 'hindi'] },
       { icon: '🥖', keys: ['ekmek', 'simit', 'poğaça', 'un', 'börek'] },
       { icon: '🍝', keys: ['makarna', 'pirinç', 'bulgur', 'mercimek', 'nohut', 'bakliyat', 'salça', 'zeytinyağı'] },
-      { icon: '🧴', keys: ['deterjan', 'şampuan', 'sabun', 'kağıt havlu', 'tuvalet kağıdı', 'çamaşır suyu', 'peçete'] }
+      { icon: '🧼', keys: ['deterjan', 'çamaşır suyu', 'yumuşatıcı', 'bulaşık', 'yüzey temizleyici', 'çöp poşeti', 'sünger', 'kağıt havlu', 'tuvalet kağıdı', 'peçete'] },
+      { icon: '🧴', keys: ['şampuan', 'duş jeli', 'sabun', 'diş macunu', 'diş fırçası', 'deodorant', 'parfüm', 'krem', 'ıslak mendil', 'pamuk', 'tıraş'] },
+      { icon: '🥤', keys: ['su ', 'maden suyu', 'soda', 'kola', 'gazoz', 'meyve suyu', 'limonata', 'soğuk çay', 'ice tea'] },
+      { icon: '🍫', keys: ['çikolata', 'bisküvi', 'cips', 'kraker', 'kuruyemiş', 'fındık', 'ceviz', 'badem', 'çekirdek', 'kek', 'gofret', 'dondurma'] }
     ];
 
     const MANUAL_ICON_CHOICES = [
@@ -1661,9 +1675,17 @@
     let activeIconPrefix = null;
 
     function detectSmartIcon(text, category = '', fallback = '📌') {
-      const normalized = `${text || ''} ${category || ''}`.toLocaleLowerCase('tr-TR');
-      for (const entry of KEYWORD_ICONS) {
-        if (entry.keys.some(k => normalized.includes(k))) return entry.icon;
+      const normText = (text || '').toLocaleLowerCase('tr-TR').trim();
+      if (normText) {
+        for (const entry of KEYWORD_ICONS) {
+          if (entry.keys.some(k => normText.includes(k))) return entry.icon;
+        }
+      }
+      const normCat = (category || '').toLocaleLowerCase('tr-TR').trim();
+      if (normCat) {
+        for (const entry of KEYWORD_ICONS) {
+          if (entry.keys.some(k => normCat.includes(k))) return entry.icon;
+        }
       }
       return fallback;
     }
@@ -1823,17 +1845,20 @@
     async function fetchAllData() {
       const { data, error } = await sb.from('planner_data').select('*').order('created_at', { ascending: false });
       if (!error && data) {
-        // Eşiniz yeni bir kayıt eklediğinde gerçek zamanlı bildirim ve özel ses tetikle
+        // Sadece kullanıcının kendi kayıtları VEYA is_shared === true olarak işaretlenmiş ortak kayıtlar görünür
+        const visibleData = data.filter(r => r.is_shared === true || r.user_email === currentUser.email || r.user_id === currentUser.id);
+
+        // Eşiniz ortak (is_shared: true) yeni bir kayıt eklediğinde gerçek zamanlı bildirim ve özel ses tetikle
         if (initialLoadCompleted) {
-          const newItems = data.filter(r => !lastKnownRecordIds.has(r.id) && r.user_email !== currentUser.email);
+          const newItems = visibleData.filter(r => !lastKnownRecordIds.has(r.id) && r.user_email !== currentUser.email && r.is_shared === true);
           for (const item of newItems) {
             handlePartnerActivityNotification(item);
           }
         }
-        lastKnownRecordIds = new Set(data.map(r => r.id));
+        lastKnownRecordIds = new Set(visibleData.map(r => r.id));
         initialLoadCompleted = true;
 
-        allRecords = data;
+        allRecords = visibleData;
         renderAll();
       }
     }
@@ -2435,8 +2460,10 @@
       if (!name) return;
       const iconChoice = document.getElementById('habit-icon').value;
       const icon = iconChoice === 'auto' ? detectSmartIcon(name, '', '🔥') : iconChoice;
-      await insertRecord('habits', { name, completedDates: [], icon }, false);
+      const isShared = document.getElementById('habit-shared').checked;
+      await insertRecord('habits', { name, completedDates: [], icon }, isShared);
       document.getElementById('habit-name').value = '';
+      document.getElementById('habit-shared').checked = false;
       resetIconInput('habit');
       playEventSound('task');
     }
@@ -2474,6 +2501,7 @@
       const icon = iconChoice === 'auto' ? detectSmartIcon(item, aisle, '🛒') : iconChoice;
       await insertRecord('shopping', { item, aisle, checked: false, icon }, true);
       document.getElementById('shop-item').value = '';
+      shopAisleManualOverride = false;
       resetIconInput('shop');
       playEventSound('shopping');
     }
@@ -2509,13 +2537,14 @@
     async function sendIngredientsToShop(ingredientsStr) {
       const items = ingredientsStr.split(',').map(i => i.trim()).filter(Boolean);
       for (const item of items) {
-        const icon = detectSmartIcon(item, '', '🛒');
+        const aisle = detectAisleFromText(item);
+        const icon = detectSmartIcon(item, aisle, '🛒');
         await sb.from('planner_data').insert([{
           user_id: currentUser.id,
           user_email: currentUser.email,
           module: 'shopping',
           is_shared: true,
-          data: { item, aisle: 'Kuru Gıda & Bakliyat', checked: false, icon }
+          data: { item, aisle, checked: false, icon }
         }]);
       }
       triggerAppNotification('shopping', 'Malzemeler Sepete Aktarıldı', `${items.length} malzeme Ortak Alışveriş Listesine eklendi.`, false);
@@ -3243,7 +3272,8 @@
               <div class="w-11 h-11 rounded-xl bg-purple-50 group-hover:bg-purple-100 flex items-center justify-center text-xl flex-shrink-0 transition">${icon}</div>
               <div>
                 <p class="font-bold text-sm text-slate-800 group-hover:text-purple-700 transition">${h.data.name}</p>
-                <div class="flex items-center gap-2 mt-0.5 text-xs text-slate-400">
+                <div class="flex flex-wrap items-center gap-2 mt-0.5 text-xs text-slate-400">
+                  ${h.is_shared ? '<span class="px-2 py-0.2 rounded bg-purple-100 text-purple-700 font-bold text-[10px]">Ortak</span>' : '<span class="px-2 py-0.2 rounded bg-slate-100 text-slate-500 font-semibold text-[10px]">Kişisel</span>'}
                   <span>Toplam <strong class="text-slate-600">${count}</strong> gün</span>
                   ${streak > 0 ? `<span class="px-2 py-0.2 rounded-full bg-orange-50 text-orange-600 font-bold text-[11px]">🔥 ${streak} gün seri</span>` : ''}
                 </div>
@@ -3294,9 +3324,18 @@
       const unbought = shopItems.filter(s => !s.data.checked);
       document.getElementById('dash-shop-count').innerText = `${unbought.length} Ürün`;
 
-      const aisles = ['Meyve & Sebze', 'Et, Süt & Kahvaltılık', 'Kuru Gıda & Bakliyat', 'Temizlik & Kağıt', 'Diğer & Manav/Fırın'];
-      document.getElementById('shopping-print').innerHTML = aisles.map(aisle => {
-        const items = shopItems.filter(s => s.data.aisle === aisle);
+      const LEGACY_AISLE_MAP = {
+        'Meyve & Sebze': 'Meyve & Sebze (Manav)',
+        'Et, Süt & Kahvaltılık': 'Süt, Kahvaltılık & Yumurta',
+        'Kuru Gıda & Bakliyat': 'Temel Gıda & Bakliyat',
+        'Temizlik & Kağıt': 'Temizlik & Ev Gereçleri',
+        'Diğer & Manav/Fırın': 'Fırın & Unlu Mamuller'
+      };
+      document.getElementById('shopping-print').innerHTML = MARKET_AISLES_TR.map(aisle => {
+        const items = shopItems.filter(s => {
+          const normalizedAisle = LEGACY_AISLE_MAP[s.data.aisle] || s.data.aisle || 'Temel Gıda & Bakliyat';
+          return normalizedAisle === aisle;
+        });
         return `
           <div class="glass-card p-5 space-y-3">
             <h4 class="font-extrabold text-sm text-slate-800 border-b border-slate-100 pb-2">${aisle} (${items.length})</h4>
@@ -3549,13 +3588,63 @@
       document.getElementById('qa-icon-preview').innerText = detectSmartIcon(title, mod, fallbacks[mod] || '✨');
     }
 
+    const MARKET_AISLES_TR = [
+      'Meyve & Sebze (Manav)',
+      'Et, Tavuk & Şarküteri',
+      'Süt, Kahvaltılık & Yumurta',
+      'Fırın & Unlu Mamuller',
+      'Temel Gıda & Bakliyat',
+      'İçecek, Çay & Kahve',
+      'Atıştırmalık & Tatlı',
+      'Temizlik & Ev Gereçleri',
+      'Kişisel Bakım & Kozmetik'
+    ];
+
     function detectAisleFromText(txt) {
-      const t = txt.toLocaleLowerCase('tr-TR');
-      if (['domates', 'salatalık', 'biber', 'patlıcan', 'elma', 'muz', 'meyve', 'sebze', 'patates', 'soğan', 'limon', 'ıspanak', 'marul', 'maydanoz', 'havuç'].some(k => t.includes(k))) return 'Meyve & Sebze';
-      if (['süt', 'yoğurt', 'peynir', 'kaşar', 'yumurta', 'tereyağı', 'zeytin', 'et', 'kıyma', 'tavuk', 'balık', 'sucuk', 'kahvaltı'].some(k => t.includes(k))) return 'Et, Süt & Kahvaltılık';
-      if (['makarna', 'pirinç', 'bulgur', 'mercimek', 'nohut', 'salça', 'zeytinyağı', 'un', 'şeker', 'çay', 'kahve'].some(k => t.includes(k))) return 'Kuru Gıda & Bakliyat';
-      if (['deterjan', 'şampuan', 'sabun', 'kağıt', 'havlu', 'tuvalet', 'peçete', 'çamaşır', 'temizlik'].some(k => t.includes(k))) return 'Temizlik & Kağıt';
-      return 'Diğer & Manav/Fırın';
+      const t = (txt || '').toLocaleLowerCase('tr-TR');
+      // 1. Süt, Kahvaltılık & Yumurta
+      if (['yumurta', 'süt', 'yoğurt', 'peynir', 'kaşar', 'beyaz peynir', 'lor', 'labne', 'tereyağı', 'margarin', 'zeytin', 'bal', 'reçel', 'kaymak', 'tahin', 'pekmez', 'helva', 'kahvaltı', 'kefir', 'krema'].some(k => t.includes(k))) {
+        return 'Süt, Kahvaltılık & Yumurta';
+      }
+      // 2. Et, Tavuk & Şarküteri
+      if (['et', 'kıyma', 'kuşbaşı', 'bonfile', 'antrikot', 'köfte', 'tavuk', 'kanat', 'baget', 'göğüs', 'hindi', 'balık', 'somon', 'hamsi', 'ton balığı', 'sucuk', 'salam', 'sosis', 'pastırma', 'kavurma'].some(k => t.includes(k))) {
+        return 'Et, Tavuk & Şarküteri';
+      }
+      // 3. Meyve & Sebze (Manav)
+      if (['domates', 'salatalık', 'biber', 'patlıcan', 'kabak', 'patates', 'soğan', 'sarımsak', 'havuç', 'ıspanak', 'marul', 'roka', 'maydanoz', 'dereotu', 'nane', 'brokoli', 'karnabahar', 'lahana', 'pırasa', 'kereviz', 'mantar', 'limon', 'elma', 'armut', 'muz', 'portakal', 'mandalina', 'çilek', 'karpuz', 'kavun', 'üzüm', 'kiraz', 'şeftali', 'nar', 'kivi', 'avokado', 'meyve', 'sebze'].some(k => t.includes(k))) {
+        return 'Meyve & Sebze (Manav)';
+      }
+      // 4. Fırın & Unlu Mamuller
+      if (['ekmek', 'tam buğday', 'çavdar', 'simit', 'poğaça', 'açma', 'börek', 'yufka', 'lavaş', 'bazlama', 'galeta', 'kruvasan', 'pasta', 'un ', 'maya'].some(k => t.includes(k))) {
+        return 'Fırın & Unlu Mamuller';
+      }
+      // 5. Temizlik & Ev Gereçleri
+      if (['deterjan', 'çamaşır', 'yumuşatıcı', 'bulaşık', 'tablet', 'parlatıcı', 'çamaşır suyu', 'yüzey temizleyici', 'camsil', 'tuvalet kağıdı', 'kağıt havlu', 'peçete', 'çöp poşeti', 'streç', 'folyo', 'sünger', 'bez', 'sabun', 'temizlik'].some(k => t.includes(k))) {
+        return 'Temizlik & Ev Gereçleri';
+      }
+      // 6. Kişisel Bakım & Kozmetik
+      if (['şampuan', 'saç kremi', 'duş jeli', 'diş macunu', 'diş fırçası', 'ağız bakım', 'deodorant', 'parfüm', 'el kremi', 'nemlendirici', 'güneş kremi', 'ıslak mendil', 'pamuk', 'kulak çubuğu', 'tıraş', 'jilet', 'ped', 'kozmetik'].some(k => t.includes(k))) {
+        return 'Kişisel Bakım & Kozmetik';
+      }
+      // 7. İçecek, Çay & Kahve
+      if (['çay', 'kahve', 'türk kahvesi', 'filtre kahve', 'nescafe', 'su', 'maden suyu', 'soda', 'ayran', 'kola', 'gazoz', 'meyve suyu', 'limonata', 'soğuk çay', 'şalgam', 'salep', 'sıcak çikolata'].some(k => t.includes(k))) {
+        return 'İçecek, Çay & Kahve';
+      }
+      // 8. Atıştırmalık & Tatlı
+      if (['çikolata', 'gofret', 'bisküvi', 'kraker', 'cips', 'kuruyemiş', 'fındık', 'fıstık', 'ceviz', 'badem', 'kaju', 'çekirdek', 'leblebi', 'kuru üzüm', 'hurma', 'kek', 'dondurma', 'sakız', 'şekerleme'].some(k => t.includes(k))) {
+        return 'Atıştırmalık & Tatlı';
+      }
+      // 9. Temel Gıda & Bakliyat
+      return 'Temel Gıda & Bakliyat';
+    }
+
+    let shopAisleManualOverride = false;
+    function onShopItemInput() {
+      const val = document.getElementById('shop-item').value;
+      previewAutoIcon('shop');
+      if (!shopAisleManualOverride && val.trim()) {
+        document.getElementById('shop-aisle').value = detectAisleFromText(val);
+      }
     }
 
     function detectFinCatFromText(txt) {
