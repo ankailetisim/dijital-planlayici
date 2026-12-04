@@ -144,6 +144,9 @@
         <button onclick="switchTab('health_travel')" data-tab="health_travel" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
           <i data-lucide="heart-pulse" class="w-4 h-4"></i> Sağlık & Seyahat
         </button>
+        <button onclick="switchTab('media_club')" data-tab="media_club" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <i data-lucide="clapperboard" class="w-4 h-4"></i> Medya & Kültür Kulübü
+        </button>
         <button onclick="switchTab('notes')" data-tab="notes" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
           <i data-lucide="sticky-note" class="w-4 h-4"></i> Not & İstek Listesi
         </button>
@@ -1237,7 +1240,104 @@
         </div>
       </section>
 
-      <!-- 10. NOTLAR, İSTEK LİSTESİ VE HEDİYE FİKİRLERİ -->
+      <!-- 10. ORTAK MEDYA, FİLM & KİTAP KULÜBÜ -->
+      <section id="tab-media_club" class="tab-content hidden space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-800 flex items-center gap-2">
+              Ortak Medya, Film & Kitap Kulübü <span class="text-xs bg-purple-100 text-purple-700 px-2.5 py-1 rounded-full font-bold">İkimizin Listesi</span>
+            </h2>
+            <p class="text-sm text-slate-500">Birlikte izlenecek film/diziler, okunacak kitaplar, etkinlikler, ortak puanlama ve hafta sonu seçici</p>
+          </div>
+          <!-- Hafta Sonu "Ne İzlesek / Ne Yapsak?" Hızlı Seçici Çubuğu -->
+          <div class="flex flex-wrap items-center gap-2 bg-gradient-to-r from-purple-600 to-indigo-600 p-2 rounded-2xl text-white shadow-md">
+            <select id="mc-pick-filter" class="px-3 py-2 rounded-xl bg-white/15 border border-white/20 text-white text-xs font-bold outline-none">
+              <option value="all" class="text-slate-800">🎲 Tümü (Sürpriz Seç)</option>
+              <option value="Film" class="text-slate-800">🎬 Sadece Film</option>
+              <option value="Dizi" class="text-slate-800">📺 Sadece Dizi</option>
+              <option value="Kitap" class="text-slate-800">📚 Sadece Kitap</option>
+              <option value="Etkinlik / Gösteri" class="text-slate-800">🎭 Etkinlik / Tiyatro</option>
+            </select>
+            <button type="button" onclick="pickRandomWeekendMedia()" class="px-4 py-2 rounded-xl bg-white text-indigo-800 hover:bg-indigo-50 font-extrabold text-xs flex items-center gap-1.5 shadow-2xs transition active:scale-95">
+              <i data-lucide="shuffle" class="w-4 h-4"></i> Hafta Sonu "Ne İzlesek?" Seç
+            </button>
+          </div>
+        </div>
+
+        <!-- Seçilen Hafta Sonu Önerisi Vitrin Kartı -->
+        <div id="mc-random-spotlight" class="hidden glass-card p-5 bg-gradient-to-r from-indigo-50 via-purple-50 to-pink-50 border-2 border-indigo-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div id="mc-spot-icon" class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-2xl shadow-md flex-shrink-0">🎬</div>
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-600 text-white">✨ HAFTA SONU SEÇİMİMİZ</span>
+              <h3 id="mc-spot-title" class="text-lg font-extrabold text-slate-900 mt-1">-</h3>
+              <p id="mc-spot-meta" class="text-xs text-slate-600 mt-0.5">-</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 self-end sm:self-center">
+            <button type="button" onclick="pickRandomWeekendMedia()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700">Başka Seç ↻</button>
+            <button type="button" onclick="document.getElementById('mc-random-spotlight').classList.add('hidden')" class="p-2 text-slate-400 hover:text-slate-700">✕</button>
+          </div>
+        </div>
+
+        <!-- Yeni Medya / Kitap / Etkinlik Ekleme Kartı -->
+        <div class="glass-card p-6 space-y-3">
+          <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+            <i data-lucide="plus-circle" class="w-4 h-4 text-purple-600"></i> Ortak Kültür Listesine Ekle
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+            <select id="mc-type" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold bg-purple-50/60 text-purple-900">
+              <option value="Film">🎬 Film</option>
+              <option value="Dizi">📺 Dizi</option>
+              <option value="Kitap">📚 Kitap</option>
+              <option value="Etkinlik / Gösteri">🎭 Etkinlik / Tiyatro / Konser</option>
+            </select>
+            <input type="text" id="mc-title" placeholder="Adı (Örn: Inception, Dune, Kürk Mantolu Madonna)" class="lg:col-span-2 px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold" />
+            <input type="text" id="mc-platform" placeholder="Platform / Yazar / Mekan (Örn: Netflix, Sabahattin Ali)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs" />
+            <select id="mc-status" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50">
+              <option value="planned">⏳ İzlenecek / Okunacak</option>
+              <option value="in_progress">▶️ Devam Ediyor</option>
+              <option value="completed">✅ Tamamlandı & Puanla</option>
+            </select>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+            <input type="text" id="mc-note" placeholder="Kısa not veya öneren kişi (Örn: Cuma akşamı patlamış mısırla izleyelim)" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs" />
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-bold text-slate-500 whitespace-nowrap">İlk Puan:</label>
+              <select id="mc-rating" class="px-3 py-2.5 rounded-xl border border-amber-200 bg-amber-50/70 text-xs font-extrabold text-amber-900">
+                <option value="0">Henüz Puanlanmadı</option>
+                <option value="10">⭐⭐⭐⭐⭐ 10 / 10 (Başyapıt)</option>
+                <option value="9">⭐⭐⭐⭐⭐ 9 / 10 (Harika)</option>
+                <option value="8">⭐⭐⭐⭐ 8 / 10 (Çok İyi)</option>
+                <option value="7">⭐⭐⭐⭐ 7 / 10 (İyi)</option>
+                <option value="6">⭐⭐⭐ 6 / 10 (Orta)</option>
+                <option value="5">⭐⭐⭐ 5 / 10 (İdare Eder)</option>
+              </select>
+            </div>
+            <button type="button" onclick="addMediaClubItem()" class="px-6 py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl text-xs transition">
+              Listeye Ekle
+            </button>
+          </div>
+        </div>
+
+        <!-- Filtre & İstatistik Çubuğu -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="setMediaFilter('all')" data-mcfilter="all" class="mc-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white transition">Tümü (<span id="mc-cnt-all">0</span>)</button>
+            <button type="button" onclick="setMediaFilter('planned')" data-mcfilter="planned" class="mc-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 transition">⏳ Bekleyenler (<span id="mc-cnt-planned">0</span>)</button>
+            <button type="button" onclick="setMediaFilter('completed')" data-mcfilter="completed" class="mc-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 transition">✅ Tamamlananlar (<span id="mc-cnt-completed">0</span>)</button>
+            <button type="button" onclick="setMediaFilter('Film')" data-mcfilter="Film" class="mc-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 transition">🎬 Filmler</button>
+            <button type="button" onclick="setMediaFilter('Dizi')" data-mcfilter="Dizi" class="mc-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 transition">📺 Diziler</button>
+            <button type="button" onclick="setMediaFilter('Kitap')" data-mcfilter="Kitap" class="mc-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 transition">📚 Kitaplar</button>
+          </div>
+          <input type="text" id="mc-search" oninput="renderMediaClubSection()" placeholder="Film, dizi, kitap veya yorum ara..." class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs bg-white sm:w-56" />
+        </div>
+
+        <!-- Ortak Medya & Kültür Kartları Listesi -->
+        <div id="media-club-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- 11. NOTLAR, İSTEK LİSTESİ VE HEDİYE FİKİRLERİ -->
       <section id="tab-notes" class="tab-content hidden space-y-6">
         <div>
           <h2 class="text-2xl font-extrabold text-slate-800">Notlar, Fikirler & Hediye Listesi</h2>
@@ -4186,6 +4286,244 @@
       playEventSound('calendar');
     }
 
+    // --- ORTAK MEDYA, FİLM & KİTAP KULÜBÜ ---
+    let activeMediaFilter = 'all';
+
+    function setMediaFilter(filterVal) {
+      activeMediaFilter = filterVal;
+      document.querySelectorAll('.mc-filter-btn').forEach(btn => {
+        if (btn.dataset.mcfilter === filterVal) {
+          btn.className = 'mc-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white transition';
+        } else {
+          btn.className = 'mc-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 transition';
+        }
+      });
+      renderMediaClubSection();
+    }
+
+    async function addMediaClubItem() {
+      const type = document.getElementById('mc-type').value;
+      const title = document.getElementById('mc-title').value.trim();
+      const platform = document.getElementById('mc-platform').value.trim();
+      const status = document.getElementById('mc-status').value;
+      const note = document.getElementById('mc-note').value.trim();
+      const rating = parseInt(document.getElementById('mc-rating').value, 10) || 0;
+
+      if (!title) return alert('Lütfen film, dizi, kitap veya etkinlik adını giriniz.');
+
+      const typeIcons = {
+        'Film': '🎬',
+        'Dizi': '📺',
+        'Kitap': '📚',
+        'Etkinlik / Gösteri': '🎭'
+      };
+      const icon = typeIcons[type] || '🎬';
+      const userKey = (currentUser?.email || 'ben').split('@')[0];
+
+      const ratings = {};
+      if (rating > 0) ratings[userKey] = rating;
+
+      const reviews = [];
+      if (note) {
+        reviews.push({
+          id: 'rev_' + Date.now(),
+          author: userKey,
+          text: note,
+          rating: rating > 0 ? rating : null,
+          date: getLocalTodayStr()
+        });
+      }
+
+      await insertRecord('media_club', {
+        type,
+        title,
+        platform,
+        status,
+        icon,
+        ratings,
+        reviews
+      }, true);
+
+      document.getElementById('mc-title').value = '';
+      document.getElementById('mc-platform').value = '';
+      document.getElementById('mc-note').value = '';
+      document.getElementById('mc-rating').value = '0';
+
+      triggerAppNotification('calendar', 'Kültür Listesine Eklendi', `${icon} ${title} (${type}) ortak listeye eklendi.`, false);
+    }
+
+    async function rateAndReviewMediaItem(id) {
+      const rec = allRecords.find(r => r.id === id);
+      if (!rec) return;
+      const userKey = (currentUser?.email || 'ben').split('@')[0];
+      const currentRatings = { ...(rec.data.ratings || {}) };
+      const existingMyScore = currentRatings[userKey] || 8;
+
+      const scoreStr = prompt(`"${rec.data.title}" için 1-10 arası puanınız nedir?`, existingMyScore);
+      if (scoreStr === null) return;
+      const score = Math.min(10, Math.max(1, parseInt(scoreStr, 10) || 0));
+      if (!score) return;
+
+      const commentStr = prompt(`"${rec.data.title}" hakkında kısa yorumunuz (İsterseniz boş bırakabilirsiniz):`, '');
+      currentRatings[userKey] = score;
+
+      const reviews = Array.isArray(rec.data.reviews) ? [...rec.data.reviews] : [];
+      if (commentStr && commentStr.trim()) {
+        reviews.unshift({
+          id: 'rev_' + Date.now(),
+          author: userKey,
+          text: commentStr.trim(),
+          rating: score,
+          date: getLocalTodayStr()
+        });
+      }
+
+      await updateRecord(id, {
+        ...rec.data,
+        status: 'completed',
+        ratings: currentRatings,
+        reviews
+      });
+      triggerAppNotification('task', 'Puan & Yorum Kaydedildi', `${rec.data.title} için ${score}/10 puan verdiniz.`, false);
+    }
+
+    async function changeMediaStatus(id, newStatus) {
+      const rec = allRecords.find(r => r.id === id);
+      if (!rec) return;
+      await updateRecord(id, { ...rec.data, status: newStatus });
+      if (newStatus === 'completed') playEventSound('task');
+    }
+
+    function pickRandomWeekendMedia() {
+      const filterCat = document.getElementById('mc-pick-filter')?.value || 'all';
+      const allMedia = allRecords.filter(r => r.module === 'media_club');
+      // Öncelikle henüz tamamlanmamış (izlenecek / okunacak / devam eden) içeriklerden seç
+      let candidates = allMedia.filter(r => r.data.status !== 'completed');
+      if (filterCat !== 'all') {
+        candidates = candidates.filter(r => r.data.type === filterCat);
+      }
+      if (candidates.length === 0) {
+        return alert('Seçilen kategoride henüz izlenmemiş/okunmamış kayıt bulunamadı. Önce ortak listeye birkaç seçenek ekleyin!');
+      }
+
+      const picked = candidates[Math.floor(Math.random() * candidates.length)];
+      const d = picked.data;
+      const spotBox = document.getElementById('mc-random-spotlight');
+      document.getElementById('mc-spot-icon').innerText = d.icon || '🎬';
+      document.getElementById('mc-spot-title').innerText = d.title;
+      const firstNote = (d.reviews && d.reviews.length > 0) ? ` • "${d.reviews[0].text}"` : '';
+      document.getElementById('mc-spot-meta').innerText = `${d.type}${d.platform ? ' • ' + d.platform : ''}${firstNote}`;
+      spotBox.classList.remove('hidden');
+      playEventSound('calendar');
+    }
+
+    function renderMediaClubSection() {
+      const container = document.getElementById('media-club-container');
+      if (!container) return;
+
+      const allMedia = allRecords.filter(r => r.module === 'media_club');
+      const plannedCount = allMedia.filter(r => r.data.status === 'planned' || r.data.status === 'in_progress').length;
+      const completedCount = allMedia.filter(r => r.data.status === 'completed').length;
+
+      const cntAll = document.getElementById('mc-cnt-all');
+      const cntPlan = document.getElementById('mc-cnt-planned');
+      const cntComp = document.getElementById('mc-cnt-completed');
+      if (cntAll) cntAll.innerText = allMedia.length;
+      if (cntPlan) cntPlan.innerText = plannedCount;
+      if (cntComp) cntComp.innerText = completedCount;
+
+      const query = (document.getElementById('mc-search')?.value || '').toLocaleLowerCase('tr-TR').trim();
+
+      const filtered = allMedia.filter(r => {
+        const d = r.data;
+        if (activeMediaFilter === 'planned' && d.status === 'completed') return false;
+        if (activeMediaFilter === 'completed' && d.status !== 'completed') return false;
+        if (['Film', 'Dizi', 'Kitap', 'Etkinlik / Gösteri'].includes(activeMediaFilter) && d.type !== activeMediaFilter) return false;
+
+        if (query) {
+          const revTexts = (d.reviews || []).map(x => x.text).join(' ');
+          const hay = `${d.title} ${d.platform} ${d.type} ${revTexts}`.toLocaleLowerCase('tr-TR');
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      container.innerHTML = filtered.map(item => {
+        const d = item.data;
+        const ratingsObj = d.ratings || {};
+        const ratingEntries = Object.entries(ratingsObj);
+        const avgScore = ratingEntries.length > 0
+          ? (ratingEntries.reduce((s, [, v]) => s + Number(v), 0) / ratingEntries.length).toFixed(1)
+          : null;
+
+        const statusBadges = {
+          planned: '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">⏳ Listede</span>',
+          in_progress: '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">▶️ Devam Ediyor</span>',
+          completed: '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">✅ Tamamlandı</span>'
+        };
+
+        const reviews = Array.isArray(d.reviews) ? d.reviews : [];
+
+        return `
+          <div class="glass-card p-5 space-y-3.5 flex flex-col justify-between">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-2xl bg-purple-50 flex items-center justify-center text-2xl flex-shrink-0">${d.icon || '🎬'}</div>
+                  <div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-purple-100 text-purple-800">${d.type}</span>
+                      ${statusBadges[d.status] || statusBadges.planned}
+                    </div>
+                    <h4 class="font-extrabold text-base text-slate-900 mt-1">${d.title}</h4>
+                    ${d.platform ? `<p class="text-xs text-slate-500">${d.platform}</p>` : ''}
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  ${avgScore ? `<span class="px-2.5 py-1 rounded-xl bg-amber-100 text-amber-900 font-extrabold text-xs">⭐ ${avgScore}/10</span>` : ''}
+                  <button onclick="deleteRecord('${item.id}')" class="text-slate-300 hover:text-rose-500 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
+              </div>
+
+              <!-- Eşlerin Bireysel Puanları -->
+              ${ratingEntries.length > 0 ? `
+                <div class="flex flex-wrap gap-1.5">
+                  ${ratingEntries.map(([who, sc]) => `
+                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700">
+                      👤 ${who}: <strong class="text-amber-700">${sc}/10</strong>
+                    </span>
+                  `).join('')}
+                </div>
+              ` : ''}
+
+              <!-- Ortak Yorumlar & Notlar -->
+              <div class="space-y-1.5 bg-slate-50/80 p-3 rounded-xl border border-slate-100 max-h-32 overflow-y-auto">
+                ${reviews.map(rv => `
+                  <div class="text-xs">
+                    <span class="font-extrabold text-indigo-700">${rv.author}:</span>
+                    <span class="text-slate-700">${rv.text}</span>
+                    ${rv.rating ? `<span class="text-[10px] font-bold text-amber-700 ml-1">(⭐${rv.rating})</span>` : ''}
+                  </div>
+                `).join('') || '<p class="text-[11px] text-slate-400">Henüz yorum eklenmedi.</p>'}
+              </div>
+            </div>
+
+            <!-- Alt Durum & Puanlama Aksiyonları -->
+            <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <select onchange="changeMediaStatus('${item.id}', this.value)" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold bg-white">
+                <option value="planned" ${d.status === 'planned' ? 'selected' : ''}>⏳ İzlenecek / Okunacak</option>
+                <option value="in_progress" ${d.status === 'in_progress' ? 'selected' : ''}>▶️ Devam Ediyor</option>
+                <option value="completed" ${d.status === 'completed' ? 'selected' : ''}>✅ Tamamlandı</option>
+              </select>
+              <button type="button" onclick="rateAndReviewMediaItem('${item.id}')" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs flex items-center gap-1 transition">
+                ⭐ Puanla & Yorum Yaz
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('') || '<div class="md:col-span-2 glass-card p-8 text-center text-xs text-slate-400">Ortak kültür listeniz henüz boş. Yukarıdan birlikte izlemek istediğiniz film/dizileri, kitapları veya etkinlikleri ekleyebilirsiniz.</div>';
+    }
+
     // --- NOTLAR ---
     async function addNote() {
       const cat = document.getElementById('note-cat').value;
@@ -5147,6 +5485,9 @@
       `).join('');
 
       // -----------------------------------------------------------------------
+      // H2. ORTAK MEDYA, FİLM & KİTAP KULÜBÜ
+      renderMediaClubSection();
+
       // I. NOTLAR
       // -----------------------------------------------------------------------
       const notes = allRecords.filter(r => r.module === 'notes');
