@@ -182,7 +182,10 @@
             <p class="text-xs font-medium italic">"Düzenli bir hayat, daha özgür bir hayattır."</p>
             <div class="flex flex-wrap items-center gap-2 pt-1">
               <button onclick="openMonthlyStoryModal()" class="px-3 py-1.5 rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 text-[11px] font-extrabold shadow-sm flex items-center gap-1.5 transition active:scale-95">
-                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> ✨ Bizim Ayımız Özeti
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> ✨ Bizim Ayımız
+              </button>
+              <button onclick="openYearlyStoryModal()" class="px-3 py-1.5 rounded-xl bg-amber-300 text-slate-950 hover:bg-amber-200 text-[11px] font-extrabold shadow-sm flex items-center gap-1.5 transition active:scale-95">
+                <i data-lucide="trophy" class="w-3.5 h-3.5"></i> 🏆 Bizim Yılımız
               </button>
               <button onclick="openNotificationCenter()" class="text-[11px] font-bold underline text-white/90 hover:text-white flex items-center gap-1">
                 <i data-lucide="bell" class="w-3 h-3"></i> Bildirimler
@@ -891,14 +894,22 @@
 
       <!-- 5. HEDEFLER VE ALIŞKANLIK TAKİBİ (YARARLI & ZARARLI ALIŞKANLIKLAR + AYLIK TAKVİM) -->
       <section id="tab-goals" class="tab-content hidden space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
-            <h2 class="text-2xl font-extrabold text-slate-800">Yıllık Hedefler & Alışkanlık Zinciri</h2>
+            <h2 class="text-2xl font-extrabold text-slate-800">Aylık & Yıllık Hedefler & Alışkanlık Zinciri</h2>
             <p class="text-sm text-slate-500">Yararlı alışkanlıklarınızı büyütün, zararlı alışkanlıkları fark edip azaltın.</p>
           </div>
-          <span id="habit-piggy-pill" class="text-xs font-extrabold px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 w-fit">
-            🏺 Kumbara: 0,00 ₺
-          </span>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openMonthlyStoryModal()" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-2xs flex items-center gap-1.5 transition">
+              <span>✨</span> Bizim Ayımız Özeti
+            </button>
+            <button type="button" onclick="openYearlyStoryModal()" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow-2xs flex items-center gap-1.5 transition">
+              <span>🏆</span> Bizim Yılımız Özeti
+            </button>
+            <span id="habit-piggy-pill" class="text-xs font-extrabold px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 w-fit">
+              🏺 Kumbara: 0,00 ₺
+            </span>
+          </div>
         </div>
 
         <!-- YENİ YARARLI / ZARARLI ALIŞKANLIK EKLEME FORMU -->
@@ -1579,14 +1590,14 @@
             <div id="ms-saving-breakdown-pills" class="flex flex-wrap gap-1 pt-0.5"></div>
           </div>
 
-          <!-- 4. Büyük Birikim Hedefinde İlerleme -->
+          <!-- 4. Bu Ayın Hedefleri Performansı (Sadece Aylık Hedefler) -->
           <div class="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 space-y-2">
             <div class="flex items-center justify-between">
-              <span class="text-[10px] font-extrabold uppercase tracking-wider text-purple-300">🎯 BİRİKİM HEDEFİ İLERLEMESİ</span>
-              <span id="ms-goal-icon" class="text-2xl">🏆</span>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-purple-300">🎯 AYLIK HEDEFLER PERFORMANSI</span>
+              <span id="ms-goal-icon" class="text-2xl">📅</span>
             </div>
             <p id="ms-goal-title" class="text-lg font-extrabold text-white leading-snug">-</p>
-            <p id="ms-goal-meta" class="text-xs text-indigo-200">0 / 0 (%0)</p>
+            <p id="ms-goal-meta" class="text-xs text-indigo-200">Bu ay için hedef bulunmuyor</p>
             <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden">
               <div id="ms-goal-bar" class="h-full bg-purple-400 rounded-full" style="width: 0%"></div>
             </div>
@@ -1613,6 +1624,133 @@
         <div class="p-4 rounded-2xl bg-gradient-to-r from-emerald-500/20 via-indigo-500/20 to-purple-500/20 border border-white/15">
           <p id="ms-narrative-story" class="text-xs sm:text-sm text-indigo-100 leading-relaxed font-medium">
             Bu ayki verileriniz derleniyor...
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- YIL SONU "BİZİM YILIMIZ" OTOMATİK İNFOGRAFİK ÖZETİ MODALI -->
+  <div id="yearly-story-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5" onclick="if(event.target===this) closeYearlyStoryModal()">
+    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden border border-slate-200 max-h-[94vh] flex flex-col">
+      <!-- Üst Kontrol Çubuğu -->
+      <div class="px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50 no-print">
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="changeYearlyStoryYear(-1)" class="p-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+          <span id="ys-header-year-lbl" class="font-extrabold text-xs sm:text-sm text-slate-800 min-w-[95px] text-center uppercase">2026 YILI</span>
+          <button type="button" onclick="changeYearlyStoryYear(1)" class="p-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="copyYearlyStorySummaryText()" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs flex items-center gap-1.5 transition">
+            <i data-lucide="share-2" class="w-3.5 h-3.5"></i> Özeti Kopyala
+          </button>
+          <button type="button" onclick="printSection('yearly-story-infographic')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1.5 transition">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> Kaydet / Yazdır
+          </button>
+          <button type="button" onclick="closeYearlyStoryModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/70"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+      </div>
+
+      <!-- Yıllık İnfografik Gövdesi -->
+      <div id="yearly-story-infographic" class="overflow-y-auto p-5 sm:p-7 space-y-5 bg-gradient-to-br from-slate-950 via-indigo-950 to-amber-950 text-white">
+        <!-- Kapak Başlığı -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-5">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-amber-400/15 text-amber-300 border border-amber-300/25">
+              🏆 YILLIK VİZYON & BAŞARI KARNESİ
+            </span>
+            <h2 id="ys-hero-title" class="text-2xl sm:text-3xl font-extrabold mt-2 tracking-tight">Bizim 2026 Yılımız</h2>
+            <p class="text-xs text-indigo-200 mt-1">Tüm yılın yıllık hedefleri, alışkanlık rekorları, birikim büyümesi ve kültür arşivi</p>
+          </div>
+          <div class="bg-white/10 backdrop-blur-md px-4 py-3 rounded-2xl border border-white/15 text-center sm:text-right">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-amber-200">YILIN GENEL SKORU</p>
+            <p id="ys-overall-score" class="text-2xl sm:text-3xl font-extrabold text-amber-300 mt-0.5">0 / 100</p>
+            <p id="ys-overall-badge" class="text-[11px] font-bold text-emerald-300">🌟 Unutulmaz Yıl</p>
+          </div>
+        </div>
+
+        <!-- 4 Ana Yıllık Vurgu Kartı -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- 1. Yıllık Hedefler Başarısı -->
+          <div class="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">🏆 YILLIK HEDEFLER İLERLEMESİ</span>
+              <span class="text-2xl">🎯</span>
+            </div>
+            <p id="ys-yearly-goals-title" class="text-lg font-extrabold text-white leading-snug">-</p>
+            <p id="ys-yearly-goals-meta" class="text-xs text-indigo-200">Yıllık hedef bulunmuyor</p>
+            <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+              <div id="ys-yearly-goals-bar" class="h-full bg-amber-400 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- 2. Yılın Şampiyon Alışkanlığı -->
+          <div class="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">🔥 YILIN ŞAMPİYON ALIŞKANLIĞI</span>
+              <span id="ys-habit-icon" class="text-2xl">🏋️</span>
+            </div>
+            <p id="ys-top-habit-name" class="text-lg font-extrabold text-white leading-snug">-</p>
+            <p id="ys-top-habit-meta" class="text-xs text-indigo-200">Yıl boyunca 0 gün sürdürüldü</p>
+            <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+              <div id="ys-top-habit-bar" class="h-full bg-emerald-400 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- 3. Yıllık Toplam Tasarruf & Büyük Birikim Hedefi -->
+          <div class="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-300">💰 YILLIK TASARRUF & BİRİKİM</span>
+              <span class="text-2xl">🏺</span>
+            </div>
+            <p id="ys-saving-title" class="text-lg font-extrabold text-white leading-snug">0,00 ₺</p>
+            <p id="ys-saving-meta" class="text-xs text-indigo-200">Büyük birikim hedefi durumu</p>
+            <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+              <div id="ys-saving-bar" class="h-full bg-sky-400 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- 4. Yıl Boyu Tamamlanan Görevler & Sıfır Harcama -->
+          <div class="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-purple-300">✅ YIL BOYU ÜRETKENLİK</span>
+              <span class="text-2xl">🚀</span>
+            </div>
+            <p id="ys-tasks-title" class="text-lg font-extrabold text-white leading-snug">0 Görev Tamamlandı</p>
+            <p id="ys-tasks-meta" class="text-xs text-indigo-200">0 Sıfır Harcama Günü</p>
+            <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+              <div id="ys-tasks-bar" class="h-full bg-purple-400 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Yıllık Hedeflerin Tek Tek İlerleme Özeti -->
+        <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-2.5">
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">📋 YILLIK HEDEFLER KARNESİ</p>
+          <div id="ys-yearly-goals-list" class="space-y-2 text-xs"></div>
+        </div>
+
+        <!-- Alt Özet Şeridi -->
+        <div class="p-4 rounded-2xl bg-white/5 border border-white/10 grid grid-cols-3 gap-3 text-center">
+          <div>
+            <p class="text-[10px] font-bold text-indigo-300 uppercase">SIFIR HARCAMA GÜNÜ</p>
+            <p id="ys-footer-nospend" class="text-base font-extrabold text-emerald-300 mt-0.5">0 Gün</p>
+          </div>
+          <div class="border-x border-white/10">
+            <p class="text-[10px] font-bold text-indigo-300 uppercase">TEMİZ GÜN ORANI</p>
+            <p id="ys-footer-clean" class="text-base font-extrabold text-amber-300 mt-0.5">%100</p>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold text-indigo-300 uppercase">KÜLTÜR & MEDYA</p>
+            <p id="ys-footer-media" class="text-base font-extrabold text-pink-300 mt-0.5">0 İçerik</p>
+          </div>
+        </div>
+
+        <!-- Otomatik Yıl Hikayesi Cümlesi -->
+        <div class="p-4 rounded-2xl bg-gradient-to-r from-amber-500/20 via-indigo-500/20 to-emerald-500/20 border border-white/15">
+          <p id="ys-narrative-story" class="text-xs sm:text-sm text-indigo-100 leading-relaxed font-medium">
+            Yıllık özetiniz derleniyor...
           </p>
         </div>
       </div>
@@ -2251,231 +2389,7 @@
       } catch (e) {
         // Çevrimdışı veya ağ erişimi yoksa kayıtlı son kuru koru
       }
-      // =========================================================================
-    // 8. AY SONU "BİZİM AYIMIZ" OTOMATİK İNFOGRAFİK ÖZETİ MOTORU
-    // =========================================================================
-    let activeStoryMonth = new Date().toISOString().slice(0, 7); // YYYY-MM
-    let lastStorySummaryText = '';
-
-    function openMonthlyStoryModal(monthKey = null) {
-      activeStoryMonth = monthKey || selectedFinMonth || getLocalTodayStr().slice(0, 7);
-      renderMonthlyStoryModal();
-      document.getElementById('monthly-story-modal').classList.remove('hidden');
-      playEventSound('calendar');
-      lucide.createIcons();
-    }
-
-    function closeMonthlyStoryModal() {
-      document.getElementById('monthly-story-modal').classList.add('hidden');
-    }
-
-    function changeMonthlyStoryMonth(delta) {
-      const [y, m] = activeStoryMonth.split('-').map(Number);
-      const dt = new Date(y, m - 1 + delta, 1);
-      activeStoryMonth = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
-      renderMonthlyStoryModal();
-    }
-
-    function copyMonthlyStorySummaryText() {
-      if (!lastStorySummaryText) return;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(lastStorySummaryText).then(() => {
-          triggerAppNotification('task', 'Hikaye Özeti Kopyalandı', 'Aylık infografik özet metni panoya kopyalandı, eşinizle paylaşabilirsiniz.', false);
-        });
-      } else {
-        prompt('Özeti kopyalayın:', lastStorySummaryText);
-      }
-    }
-
-    function renderMonthlyStoryModal() {
-      const [y, m] = activeStoryMonth.split('-').map(Number);
-      const monthNameUpper = MONTHS_TR[m - 1];
-      const monthNameTitle = monthNameUpper.charAt(0) + monthNameUpper.slice(1).toLocaleLowerCase('tr-TR');
-      const daysInMonth = new Date(y, m, 0).getDate();
-      const now = new Date();
-      const isCurMonth = (y === now.getFullYear() && m === now.getMonth() + 1);
-      const denomDays = isCurMonth ? Math.max(1, now.getDate()) : daysInMonth;
-
-      document.getElementById('ms-header-month-lbl').innerText = `${monthNameUpper} ${y}`;
-      document.getElementById('ms-hero-title').innerText = `Bizim ${monthNameTitle} ${y} Ayımız`;
-
-      // 1. EN ÇOK SÜRDÜRÜLEN ALIŞKANLIK (Yararlı alışkanlıklar içinden bu ay en çok işaretlenen)
-      const goodHabits = allRecords.filter(r => r.module === 'habits' && r.data.kind !== 'bad');
-      const badHabits = allRecords.filter(r => r.module === 'habits' && r.data.kind === 'bad');
-
-      let topHabit = null;
-      let topHabitDays = 0;
-      goodHabits.forEach(h => {
-        const cnt = (h.data.completedDates || []).filter(d => d.startsWith(activeStoryMonth)).length;
-        if (cnt > topHabitDays) {
-          topHabitDays = cnt;
-          topHabit = h;
-        }
-      });
-
-      const topHabitPct = denomDays > 0 ? Math.min(100, Math.round((topHabitDays / denomDays) * 100)) : 0;
-      if (topHabit && topHabitDays > 0) {
-        document.getElementById('ms-habit-icon').innerText = resolveItemIcon(topHabit.data, '🔥');
-        document.getElementById('ms-top-habit-name').innerText = topHabit.data.name;
-        document.getElementById('ms-top-habit-meta').innerText = `Bu ay ${topHabitDays} / ${denomDays} gün sürdürüldü (%${topHabitPct} istikrar)`;
-      } else {
-        document.getElementById('ms-habit-icon').innerText = '🌱';
-        document.getElementById('ms-top-habit-name').innerText = goodHabits.length > 0 ? goodHabits[0].data.name : 'Henüz Alışkanlık Yok';
-        document.getElementById('ms-top-habit-meta').innerText = 'Bu ay henüz alışkanlık işaretlemesi yapılmadı';
-      }
-      document.getElementById('ms-top-habit-bar').style.width = `${topHabitPct}%`;
-
-      // 2. TAMAMLANAN GÖREVLER
-      const allTasks = allRecords.filter(r => r.module === 'tasks');
-      // İlgili ayda vadesi olan veya o ay oluşturulan görevler; hiç tarih yoksa genel tamamlanan görevler
-      const monthTasks = allTasks.filter(t => {
-        const refDate = t.data.due || (t.created_at ? t.created_at.slice(0, 10) : '');
-        return refDate.startsWith(activeStoryMonth);
-      });
-      const scopeTasks = monthTasks.length > 0 ? monthTasks : allTasks;
-      const doneTasksCount = scopeTasks.filter(t => t.data.done).length;
-      const totalTasksCount = scopeTasks.length;
-      const taskPct = totalTasksCount > 0 ? Math.round((doneTasksCount / totalTasksCount) * 100) : 0;
-
-      document.getElementById('ms-tasks-done-val').innerText = `${doneTasksCount} Görev Tamamlandı`;
-      document.getElementById('ms-tasks-meta').innerText = totalTasksCount > 0
-        ? `Toplam ${totalTasksCount} görevden ${doneTasksCount} tanesi tamamlandı (%${taskPct})`
-        : 'Bu ay için kayıtlı görev bulunmuyor';
-      document.getElementById('ms-tasks-bar').style.width = `${taskPct}%`;
-
-      // 3. EN ÇOK TASARRUF EDİLEN KATEGORİ (Bütçe Alt Kalanı + Kumbara + Sıfır Harcama + Soğuma Vazgeçilenler)
-      const budgetCfgRec = allRecords.find(r => r.module === 'fin_budget_cfg');
-      const cfg = budgetCfgRec ? budgetCfgRec.data : { zorunlu: 37500, keyfi: 22500, birikim: 15000, goalName: 'Birikim Hedefi', goalCurrency: 'TRY', goalCurrent: 0, goalTarget: 0 };
-
-      const monthFinances = allRecords.filter(r => r.module === 'finance' && (r.data.isoDate || '').startsWith(activeStoryMonth));
-      let zorunluSpent = 0, keyfiSpent = 0, birikimSpent = 0, mIncome = 0, mExpense = 0;
-      monthFinances.forEach(f => {
-        const amt = Number(f.data.amount || 0);
-        if (f.data.type === 'income') mIncome += amt;
-        else if (f.data.type === 'expense') {
-          mExpense += amt;
-          const b = f.data.bucket || 'Zorunlu';
-          if (b === 'Keyfi') keyfiSpent += amt;
-          else if (b === 'Birikim') birikimSpent += amt;
-          else zorunluSpent += amt;
-        }
-      });
-
-      // Tasarruf kaynaklarını kıyasla
-      const keyfiSaved = Math.max(0, Number(cfg.keyfi || 0) - keyfiSpent);
-      const zorunluSaved = Math.max(0, Number(cfg.zorunlu || 0) - zorunluSpent);
-
-      const noSpendRec = getNoSpendConfigRecord();
-      const noSpendDaily = noSpendRec ? Number(noSpendRec.data.dailyValue || 350) : 350;
-      const noSpendMonthDays = noSpendRec ? (noSpendRec.data.dates || []).filter(d => d.startsWith(activeStoryMonth)).length : 0;
-      const noSpendSaved = noSpendMonthDays * noSpendDaily;
-
-      const habitMonthSaved = goodHabits.reduce((sum, h) => {
-        const unit = Number(h.data.savingPerDay || 0);
-        const cnt = (h.data.completedDates || []).filter(d => d.startsWith(activeStoryMonth)).length;
-        return sum + (unit * cnt);
-      }, 0);
-
-      const coolingPiggySaved = allRecords
-        .filter(r => r.module === 'piggy_bank' && r.data.source === 'cooling_giveup' && (r.data.isoDate || '').startsWith(activeStoryMonth))
-        .reduce((s, r) => s + Number(r.data.amount || 0), 0);
-
-      const savingCandidates = [
-        { label: 'Keyfi Harcama Bütçe Tasarrufu', amount: keyfiSaved },
-        { label: 'Sıfır Harcama (No-Spend) Günleri', amount: noSpendSaved },
-        { label: 'Küçük Alışkanlık Dönüştürücüsü', amount: habitMonthSaved },
-        { label: '24/72 Saat Soğuma Vazgeçişleri', amount: coolingPiggySaved },
-        { label: 'Zorunlu Gider Bütçe Tasarrufu', amount: zorunluSaved }
-      ].sort((a, b) => b.amount - a.amount);
-
-      const bestSaving = savingCandidates[0];
-      const totalExtraPiggy = noSpendSaved + habitMonthSaved + coolingPiggySaved;
-
-      document.getElementById('ms-top-saving-cat').innerText = bestSaving.amount > 0
-        ? `${bestSaving.label} (${formatTRY(bestSaving.amount)})`
-        : 'Bütçe Dengesi Korundu';
-      document.getElementById('ms-top-saving-meta').innerText = `Kumbara & disiplin tasarrufu toplamı: ${formatTRY(totalExtraPiggy)}`;
-
-      const pillsContainer = document.getElementById('ms-saving-breakdown-pills');
-      pillsContainer.innerHTML = savingCandidates.filter(c => c.amount > 0).slice(0, 3).map(c =>
-        `<span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-amber-400/20 text-amber-200 border border-amber-300/20">${c.label.split(' ')[0]}: ${Math.round(c.amount).toLocaleString('tr-TR')}₺</span>`
-      ).join('') || '<span class="text-[10px] text-indigo-300">Tasarruf verisi biriktikçe burada listelenir</span>';
-
-      // 4. BİRİKİM HEDEFİNDE İLERLEME
-      const gCur = cfg.goalCurrency || 'TRY';
-      const gCurrent = Number(cfg.goalCurrent || 0);
-      const gTarget = Number(cfg.goalTarget || 0);
-      const gPct = gTarget > 0 ? Math.min(100, Math.round((gCurrent / gTarget) * 100)) : 0;
-      const gIcon = gCur === 'GOLD_GR' ? '🪙' : (gCur === 'USD' ? '💵' : '🏆');
-
-      document.getElementById('ms-goal-icon').innerText = gIcon;
-      document.getElementById('ms-goal-title').innerText = cfg.goalName || 'Büyük Birikim Hedefi';
-      document.getElementById('ms-goal-meta').innerText = gTarget > 0
-        ? `${formatUnitAmount(gCurrent, gCur)} / ${formatUnitAmount(gTarget, gCur)} (%${gPct} tamamlandı)`
-        : 'Bütçe Planı sekmesinden birikim hedefi belirleyebilirsiniz';
-      document.getElementById('ms-goal-bar').style.width = `${gPct}%`;
-
-      // ALT ŞERİT METRİKLERİ (Sıfır Harcama, Zararlı Alışkanlık Temiz Gün Oranı, Kültür & Medya)
-      let badEventsThisMonth = 0;
-      badHabits.forEach(bh => {
-        badEventsThisMonth += (bh.data.completedDates || []).filter(d => d.startsWith(activeStoryMonth)).length;
-      });
-      const cleanRatePct = badHabits.length > 0
-        ? Math.max(0, Math.round(((denomDays - Math.min(denomDays, badEventsThisMonth)) / denomDays) * 100))
-        : 100;
-
-      const mediaCompletedCount = allRecords.filter(r => r.module === 'media_club' && r.data.status === 'completed').length;
-
-      document.getElementById('ms-footer-nospend').innerText = `${noSpendMonthDays} Gün`;
-      document.getElementById('ms-footer-clean').innerText = `%${cleanRatePct}`;
-      document.getElementById('ms-footer-media').innerText = `${mediaCompletedCount} İçerik`;
-
-      // GENEL AY SKORU & OTOMATİK HİKAYE ÖZETİ
-      const overallScore = Math.min(100, Math.round((topHabitPct * 0.35) + (taskPct * 0.30) + (gPct * 0.20) + (cleanRatePct * 0.15)));
-      document.getElementById('ms-overall-score').innerText = `${overallScore} / 100`;
-      document.getElementById('ms-overall-badge').innerText = overallScore >= 80
-        ? '👑 Efsane Ay!'
-        : (overallScore >= 55 ? '🌟 Güçlü İlerleme' : '🌱 İstikrarlı Başlangıç');
-
-      const storySentence = `${monthNameTitle} ${y} boyunca ${topHabit && topHabitDays > 0 ? `"${topHabit.data.name}" alışkanlığını ${topHabitDays} gün sürdürdünüz, ` : ''}${doneTasksCount} görevi tamamladınız${bestSaving.amount > 0 ? ` ve en çok ${bestSaving.label.toLocaleLowerCase('tr-TR')} alanında (${formatTRY(bestSaving.amount)}) tasarruf sağladınız` : ''}. ${gTarget > 0 ? `${cfg.goalName} hedefinizde %${gPct} seviyesine ulaştınız!` : ''}`;
-      document.getElementById('ms-narrative-story').innerText = storySentence;
-
-      lastStorySummaryText = `✨ BİZİM ${monthNameUpper} ${y} AYIMIZ ✨
-` +
-        `• En Çok Sürdürülen Alışkanlık: ${topHabit && topHabitDays > 0 ? `${topHabit.data.name} (${topHabitDays} gün)` : '-'}
-` +
-        `• Tamamlanan Görev: ${doneTasksCount} görev (%${taskPct})
-` +
-        `• En Çok Tasarruf: ${bestSaving.label} (${formatTRY(bestSaving.amount)})
-` +
-        `• Birikim Hedefi (${cfg.goalName || 'Hedef'}): %${gPct} (${formatUnitAmount(gCurrent, gCur)} / ${formatUnitAmount(gTarget, gCur)})
-` +
-        `• Sıfır Harcama Günü: ${noSpendMonthDays} gün | Temiz Gün Oranı: %${cleanRatePct}`;
-    }
-
-    // Ayın son 3 gününde otomatik "Bizim Ayımız Özeti Hazır!" bildirimi tetikle
-    function checkEndOfMonthStoryReminder() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = now.getMonth() + 1;
-      const lastDay = new Date(y, m, 0).getDate();
-      const remainingDays = lastDay - now.getDate();
-      if (remainingDays <= 2) {
-        const monthKey = getLocalTodayStr(now).slice(0, 7);
-        const shownKey = `planner_eom_story_notified_${monthKey}`;
-        if (!localStorage.getItem(shownKey)) {
-          localStorage.setItem(shownKey, 'true');
-          triggerAppNotification(
-            'calendar',
-            `✨ ${MONTHS_TR[m - 1]} Ayı Özeti Hazır!`,
-            'Ay sonuna geldik! "Bizim Ayımız Özeti" kartından bu ayki alışkanlık, görev ve tasarruf hikayenizi inceleyebilirsiniz.',
-            false
-          );
-        }
-      }
-    }
-
-    updateMarketRateBadges();
+          updateMarketRateBadges();
       updateCardFormTlPreview();
       updateAssetFormTlPreview();
       if (allRecords.length > 0) renderAll();
@@ -2499,7 +2413,7 @@
       localStorage.setItem('planner_market_rates', JSON.stringify(marketRates));
 
       // =========================================================================
-    // 8. AY SONU "BİZİM AYIMIZ" OTOMATİK İNFOGRAFİK ÖZETİ MOTORU
+    // 8. AY SONU "BİZİM AYIMIZ" & YIL SONU "BİZİM YILIMIZ" İNFOGRAFİK MOTORU
     // =========================================================================
     let activeStoryMonth = new Date().toISOString().slice(0, 7); // YYYY-MM
     let lastStorySummaryText = '';
@@ -2527,7 +2441,7 @@
       if (!lastStorySummaryText) return;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(lastStorySummaryText).then(() => {
-          triggerAppNotification('task', 'Hikaye Özeti Kopyalandı', 'Aylık infografik özet metni panoya kopyalandı, eşinizle paylaşabilirsiniz.', false);
+          triggerAppNotification('task', 'Aylık Hikaye Özeti Kopyalandı', 'Aylık infografik özet metni panoya kopyalandı, eşinizle paylaşabilirsiniz.', false);
         });
       } else {
         prompt('Özeti kopyalayın:', lastStorySummaryText);
@@ -2574,7 +2488,6 @@
 
       // 2. TAMAMLANAN GÖREVLER
       const allTasks = allRecords.filter(r => r.module === 'tasks');
-      // İlgili ayda vadesi olan veya o ay oluşturulan görevler; hiç tarih yoksa genel tamamlanan görevler
       const monthTasks = allTasks.filter(t => {
         const refDate = t.data.due || (t.created_at ? t.created_at.slice(0, 10) : '');
         return refDate.startsWith(activeStoryMonth);
@@ -2592,23 +2505,19 @@
 
       // 3. EN ÇOK TASARRUF EDİLEN KATEGORİ (Bütçe Alt Kalanı + Kumbara + Sıfır Harcama + Soğuma Vazgeçilenler)
       const budgetCfgRec = allRecords.find(r => r.module === 'fin_budget_cfg');
-      const cfg = budgetCfgRec ? budgetCfgRec.data : { zorunlu: 37500, keyfi: 22500, birikim: 15000, goalName: 'Birikim Hedefi', goalCurrency: 'TRY', goalCurrent: 0, goalTarget: 0 };
+      const cfg = budgetCfgRec ? budgetCfgRec.data : { zorunlu: 37500, keyfi: 22500, birikim: 15000 };
 
       const monthFinances = allRecords.filter(r => r.module === 'finance' && (r.data.isoDate || '').startsWith(activeStoryMonth));
-      let zorunluSpent = 0, keyfiSpent = 0, birikimSpent = 0, mIncome = 0, mExpense = 0;
+      let zorunluSpent = 0, keyfiSpent = 0;
       monthFinances.forEach(f => {
         const amt = Number(f.data.amount || 0);
-        if (f.data.type === 'income') mIncome += amt;
-        else if (f.data.type === 'expense') {
-          mExpense += amt;
+        if (f.data.type === 'expense') {
           const b = f.data.bucket || 'Zorunlu';
           if (b === 'Keyfi') keyfiSpent += amt;
-          else if (b === 'Birikim') birikimSpent += amt;
-          else zorunluSpent += amt;
+          else if (b !== 'Birikim') zorunluSpent += amt;
         }
       });
 
-      // Tasarruf kaynaklarını kıyasla
       const keyfiSaved = Math.max(0, Number(cfg.keyfi || 0) - keyfiSpent);
       const zorunluSaved = Math.max(0, Number(cfg.zorunlu || 0) - zorunluSpent);
 
@@ -2648,21 +2557,32 @@
         `<span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-amber-400/20 text-amber-200 border border-amber-300/20">${c.label.split(' ')[0]}: ${Math.round(c.amount).toLocaleString('tr-TR')}₺</span>`
       ).join('') || '<span class="text-[10px] text-indigo-300">Tasarruf verisi biriktikçe burada listelenir</span>';
 
-      // 4. BİRİKİM HEDEFİNDE İLERLEME
-      const gCur = cfg.goalCurrency || 'TRY';
-      const gCurrent = Number(cfg.goalCurrent || 0);
-      const gTarget = Number(cfg.goalTarget || 0);
-      const gPct = gTarget > 0 ? Math.min(100, Math.round((gCurrent / gTarget) * 100)) : 0;
-      const gIcon = gCur === 'GOLD_GR' ? '🪙' : (gCur === 'USD' ? '💵' : '🏆');
+      // 4. SADECE BU AYIN HEDEFLERİ PERFORMANSI (Yıllık hedefler hariç tutulur)
+      const monthlyGoalsForThisMonth = allRecords.filter(r =>
+        r.module === 'goals' &&
+        r.data.period === 'monthly' &&
+        (!r.data.targetMonth || r.data.targetMonth === activeStoryMonth)
+      );
 
-      document.getElementById('ms-goal-icon').innerText = gIcon;
-      document.getElementById('ms-goal-title').innerText = cfg.goalName || 'Büyük Birikim Hedefi';
-      document.getElementById('ms-goal-meta').innerText = gTarget > 0
-        ? `${formatUnitAmount(gCurrent, gCur)} / ${formatUnitAmount(gTarget, gCur)} (%${gPct} tamamlandı)`
-        : 'Bütçe Planı sekmesinden birikim hedefi belirleyebilirsiniz';
-      document.getElementById('ms-goal-bar').style.width = `${gPct}%`;
+      let monthlyGoalAvgPct = 0;
+      let monthlyGoalsDoneCount = 0;
+      if (monthlyGoalsForThisMonth.length > 0) {
+        const sumPct = monthlyGoalsForThisMonth.reduce((acc, g) => acc + Math.min(100, Math.max(0, Number(g.data.progress || 0))), 0);
+        monthlyGoalAvgPct = Math.round(sumPct / monthlyGoalsForThisMonth.length);
+        monthlyGoalsDoneCount = monthlyGoalsForThisMonth.filter(g => Number(g.data.progress || 0) >= 100).length;
+        const featuredGoal = [...monthlyGoalsForThisMonth].sort((a, b) => Number(b.data.progress || 0) - Number(a.data.progress || 0))[0];
 
-      // ALT ŞERİT METRİKLERİ (Sıfır Harcama, Zararlı Alışkanlık Temiz Gün Oranı, Kültür & Medya)
+        document.getElementById('ms-goal-icon').innerText = resolveItemIcon(featuredGoal.data, '📅');
+        document.getElementById('ms-goal-title').innerText = `${monthlyGoalsDoneCount} / ${monthlyGoalsForThisMonth.length} Aylık Hedef Tamamlandı`;
+        document.getElementById('ms-goal-meta').innerText = `Ortalama ilerleme: %${monthlyGoalAvgPct} • Öne çıkan: ${featuredGoal.data.title}`;
+      } else {
+        document.getElementById('ms-goal-icon').innerText = '📅';
+        document.getElementById('ms-goal-title').innerText = 'Aylık Hedef Girilmedi';
+        document.getElementById('ms-goal-meta').innerText = 'Hedef & Alışkanlık sekmesinden bu ay için hedef belirleyebilirsiniz';
+      }
+      document.getElementById('ms-goal-bar').style.width = `${monthlyGoalAvgPct}%`;
+
+      // ALT ŞERİT METRİKLERİ
       let badEventsThisMonth = 0;
       badHabits.forEach(bh => {
         badEventsThisMonth += (bh.data.completedDates || []).filter(d => d.startsWith(activeStoryMonth)).length;
@@ -2677,14 +2597,18 @@
       document.getElementById('ms-footer-clean').innerText = `%${cleanRatePct}`;
       document.getElementById('ms-footer-media').innerText = `${mediaCompletedCount} İçerik`;
 
-      // GENEL AY SKORU & OTOMATİK HİKAYE ÖZETİ
-      const overallScore = Math.min(100, Math.round((topHabitPct * 0.35) + (taskPct * 0.30) + (gPct * 0.20) + (cleanRatePct * 0.15)));
+      // GENEL AY SKORU & OTOMATİK HİKAYE ÖZETİ (Yıllık hedef detayı içermez)
+      const overallScore = Math.min(100, Math.round((topHabitPct * 0.35) + (taskPct * 0.30) + (monthlyGoalAvgPct * 0.20) + (cleanRatePct * 0.15)));
       document.getElementById('ms-overall-score').innerText = `${overallScore} / 100`;
       document.getElementById('ms-overall-badge').innerText = overallScore >= 80
         ? '👑 Efsane Ay!'
         : (overallScore >= 55 ? '🌟 Güçlü İlerleme' : '🌱 İstikrarlı Başlangıç');
 
-      const storySentence = `${monthNameTitle} ${y} boyunca ${topHabit && topHabitDays > 0 ? `"${topHabit.data.name}" alışkanlığını ${topHabitDays} gün sürdürdünüz, ` : ''}${doneTasksCount} görevi tamamladınız${bestSaving.amount > 0 ? ` ve en çok ${bestSaving.label.toLocaleLowerCase('tr-TR')} alanında (${formatTRY(bestSaving.amount)}) tasarruf sağladınız` : ''}. ${gTarget > 0 ? `${cfg.goalName} hedefinizde %${gPct} seviyesine ulaştınız!` : ''}`;
+      const monthlyGoalSentencePart = monthlyGoalsForThisMonth.length > 0
+        ? ` ${monthNameTitle} ayı için belirlediğiniz ${monthlyGoalsForThisMonth.length} aylık hedefte ortalama %${monthlyGoalAvgPct} ilerleme sağladınız.`
+        : '';
+
+      const storySentence = `${monthNameTitle} ${y} boyunca ${topHabit && topHabitDays > 0 ? `"${topHabit.data.name}" alışkanlığını ${topHabitDays} gün sürdürdünüz, ` : ''}${doneTasksCount} görevi tamamladınız${bestSaving.amount > 0 ? ` ve en çok ${bestSaving.label.toLocaleLowerCase('tr-TR')} alanında (${formatTRY(bestSaving.amount)}) tasarruf sağladınız` : ''}.${monthlyGoalSentencePart}`;
       document.getElementById('ms-narrative-story').innerText = storySentence;
 
       lastStorySummaryText = `✨ BİZİM ${monthNameUpper} ${y} AYIMIZ ✨
@@ -2695,7 +2619,7 @@
 ` +
         `• En Çok Tasarruf: ${bestSaving.label} (${formatTRY(bestSaving.amount)})
 ` +
-        `• Birikim Hedefi (${cfg.goalName || 'Hedef'}): %${gPct} (${formatUnitAmount(gCurrent, gCur)} / ${formatUnitAmount(gTarget, gCur)})
+        `• Aylık Hedefler: ${monthlyGoalsDoneCount}/${monthlyGoalsForThisMonth.length} tamamlandı (Ort. %${monthlyGoalAvgPct})
 ` +
         `• Sıfır Harcama Günü: ${noSpendMonthDays} gün | Temiz Gün Oranı: %${cleanRatePct}`;
     }
@@ -2715,11 +2639,207 @@
           triggerAppNotification(
             'calendar',
             `✨ ${MONTHS_TR[m - 1]} Ayı Özeti Hazır!`,
-            'Ay sonuna geldik! "Bizim Ayımız Özeti" kartından bu ayki alışkanlık, görev ve tasarruf hikayenizi inceleyebilirsiniz.',
+            'Ay sonuna geldik! "Bizim Ayımız" kartından bu ayki alışkanlık, görev, aylık hedef ve tasarruf hikayenizi inceleyebilirsiniz.',
             false
           );
         }
       }
+    }
+
+    // =========================================================================
+    // 8B. YIL SONU "BİZİM YILIMIZ" OTOMATİK İNFOGRAFİK ÖZETİ MOTORU
+    // =========================================================================
+    let activeStoryYear = new Date().getFullYear();
+    let lastYearlyStorySummaryText = '';
+
+    function openYearlyStoryModal(yearVal = null) {
+      activeStoryYear = yearVal || new Date().getFullYear();
+      renderYearlyStoryModal();
+      document.getElementById('yearly-story-modal').classList.remove('hidden');
+      playEventSound('calendar');
+      lucide.createIcons();
+    }
+
+    function closeYearlyStoryModal() {
+      document.getElementById('yearly-story-modal').classList.add('hidden');
+    }
+
+    function changeYearlyStoryYear(delta) {
+      activeStoryYear += delta;
+      renderYearlyStoryModal();
+    }
+
+    function copyYearlyStorySummaryText() {
+      if (!lastYearlyStorySummaryText) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lastYearlyStorySummaryText).then(() => {
+          triggerAppNotification('task', 'Yıllık Hikaye Özeti Kopyalandı', 'Yıllık infografik özet metni panoya kopyalandı.', false);
+        });
+      } else {
+        prompt('Yıllık özeti kopyalayın:', lastYearlyStorySummaryText);
+      }
+    }
+
+    function renderYearlyStoryModal() {
+      const y = activeStoryYear;
+      const yearPrefix = `${y}-`;
+      const now = new Date();
+      const isCurYear = (y === now.getFullYear());
+      const startOfYear = new Date(y, 0, 1);
+      const endOfYear = isCurYear ? now : new Date(y, 11, 31);
+      const elapsedDaysInYear = Math.max(1, Math.floor((endOfYear - startOfYear) / (1000 * 60 * 60 * 24)) + 1);
+
+      document.getElementById('ys-header-year-lbl').innerText = `${y} YILI`;
+      document.getElementById('ys-hero-title').innerText = `Bizim ${y} Yılımız`;
+
+      // 1. YILLIK HEDEFLER PERFORMANSI
+      const yearlyGoals = allRecords.filter(r =>
+        r.module === 'goals' &&
+        r.data.period !== 'monthly' &&
+        (!r.data.targetMonth || String(r.data.targetMonth).startsWith(String(y)))
+      );
+      let yearlyGoalAvgPct = 0;
+      let yearlyGoalsDoneCount = 0;
+
+      if (yearlyGoals.length > 0) {
+        const sumPct = yearlyGoals.reduce((acc, g) => acc + Math.min(100, Math.max(0, Number(g.data.progress || 0))), 0);
+        yearlyGoalAvgPct = Math.round(sumPct / yearlyGoals.length);
+        yearlyGoalsDoneCount = yearlyGoals.filter(g => Number(g.data.progress || 0) >= 100).length;
+        document.getElementById('ys-yearly-goals-title').innerText = `${yearlyGoalsDoneCount} / ${yearlyGoals.length} Yıllık Hedef Tamamlandı`;
+        document.getElementById('ys-yearly-goals-meta').innerText = `Yıllık hedeflerde ortalama başarı oranı: %${yearlyGoalAvgPct}`;
+      } else {
+        document.getElementById('ys-yearly-goals-title').innerText = 'Henüz Yıllık Hedef Yok';
+        document.getElementById('ys-yearly-goals-meta').innerText = 'Hedef & Alışkanlık sekmesinden yıllık hedef ekleyebilirsiniz';
+      }
+      document.getElementById('ys-yearly-goals-bar').style.width = `${yearlyGoalAvgPct}%`;
+
+      // Yıllık Hedeflerin Liste Özeti
+      const ygListEl = document.getElementById('ys-yearly-goals-list');
+      ygListEl.innerHTML = yearlyGoals.map(g => {
+        const pct = Math.min(100, Math.max(0, Number(g.data.progress || 0)));
+        const icon = resolveItemIcon(g.data, '🏆');
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-white truncate">${icon} ${g.data.title}</span>
+              <span class="font-extrabold ${pct >= 100 ? 'text-emerald-300' : 'text-amber-300'} ml-2">%${pct}</span>
+            </div>
+            <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+              <div class="h-full ${pct >= 100 ? 'bg-emerald-400' : 'bg-amber-400'} rounded-full" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('') || '<p class="text-indigo-300/80">Bu yıl için tanımlanmış yıllık hedef bulunmuyor.</p>';
+
+      // 2. YILIN ŞAMPİYON ALIŞKANLIĞI
+      const goodHabits = allRecords.filter(r => r.module === 'habits' && r.data.kind !== 'bad');
+      const badHabits = allRecords.filter(r => r.module === 'habits' && r.data.kind === 'bad');
+
+      let topHabit = null;
+      let topHabitDays = 0;
+      goodHabits.forEach(h => {
+        const cnt = (h.data.completedDates || []).filter(d => d.startsWith(yearPrefix)).length;
+        if (cnt > topHabitDays) {
+          topHabitDays = cnt;
+          topHabit = h;
+        }
+      });
+
+      const topHabitPct = Math.min(100, Math.round((topHabitDays / elapsedDaysInYear) * 100));
+      if (topHabit && topHabitDays > 0) {
+        document.getElementById('ys-habit-icon').innerText = resolveItemIcon(topHabit.data, '🔥');
+        document.getElementById('ys-top-habit-name').innerText = topHabit.data.name;
+        document.getElementById('ys-top-habit-meta').innerText = `${y} yılında toplam ${topHabitDays} gün sürdürüldü (%${topHabitPct})`;
+      } else {
+        document.getElementById('ys-habit-icon').innerText = '🌱';
+        document.getElementById('ys-top-habit-name').innerText = goodHabits.length > 0 ? goodHabits[0].data.name : 'Henüz Alışkanlık Yok';
+        document.getElementById('ys-top-habit-meta').innerText = 'Bu yıl henüz alışkanlık işaretlemesi yapılmadı';
+      }
+      document.getElementById('ys-top-habit-bar').style.width = `${topHabitPct}%`;
+
+      // 3. YILLIK TASARRUF & BÜYÜK BİRİKİM HEDEFİ
+      const budgetCfgRec = allRecords.find(r => r.module === 'fin_budget_cfg');
+      const cfg = budgetCfgRec ? budgetCfgRec.data : { goalName: 'Büyük Birikim Hedefi', goalCurrency: 'TRY', goalCurrent: 0, goalTarget: 0 };
+
+      const noSpendRec = getNoSpendConfigRecord();
+      const noSpendDaily = noSpendRec ? Number(noSpendRec.data.dailyValue || 350) : 350;
+      const noSpendYearDays = noSpendRec ? (noSpendRec.data.dates || []).filter(d => d.startsWith(yearPrefix)).length : 0;
+      const noSpendYearSaved = noSpendYearDays * noSpendDaily;
+
+      const habitYearSaved = goodHabits.reduce((sum, h) => {
+        const unit = Number(h.data.savingPerDay || 0);
+        const cnt = (h.data.completedDates || []).filter(d => d.startsWith(yearPrefix)).length;
+        return sum + (unit * cnt);
+      }, 0);
+
+      const piggyYearLogs = allRecords
+        .filter(r => r.module === 'piggy_bank' && (r.data.isoDate || '').startsWith(yearPrefix))
+        .reduce((s, r) => s + Number(r.data.amount || 0), 0);
+
+      const totalYearDisciplineSaved = noSpendYearSaved + habitYearSaved + piggyYearLogs;
+
+      const gCur = cfg.goalCurrency || 'TRY';
+      const gCurrent = Number(cfg.goalCurrent || 0);
+      const gTarget = Number(cfg.goalTarget || 0);
+      const gPct = gTarget > 0 ? Math.min(100, Math.round((gCurrent / gTarget) * 100)) : 0;
+
+      document.getElementById('ys-saving-title').innerText = `${formatTRY(totalYearDisciplineSaved)} Tasarruf`;
+      document.getElementById('ys-saving-meta').innerText = gTarget > 0
+        ? `${cfg.goalName}: ${formatUnitAmount(gCurrent, gCur)} / ${formatUnitAmount(gTarget, gCur)} (%${gPct})`
+        : `${noSpendYearDays} Sıfır Harcama Günü & Alışkanlık tasarrufu`;
+      document.getElementById('ys-saving-bar').style.width = `${gTarget > 0 ? gPct : (totalYearDisciplineSaved > 0 ? 75 : 0)}%`;
+
+      // 4. YIL BOYU ÜRETKENLİK (GÖREVLER)
+      const allTasks = allRecords.filter(r => r.module === 'tasks');
+      const yearTasks = allTasks.filter(t => {
+        const refDate = t.data.due || (t.created_at ? t.created_at.slice(0, 10) : '');
+        return refDate.startsWith(yearPrefix);
+      });
+      const scopeTasks = yearTasks.length > 0 ? yearTasks : allTasks;
+      const doneTasksCount = scopeTasks.filter(t => t.data.done).length;
+      const totalTasksCount = scopeTasks.length;
+      const taskPct = totalTasksCount > 0 ? Math.round((doneTasksCount / totalTasksCount) * 100) : 0;
+
+      document.getElementById('ys-tasks-title').innerText = `${doneTasksCount} Görev Tamamlandı`;
+      document.getElementById('ys-tasks-meta').innerText = `Yıllık görev tamamlanma oranı: %${taskPct} (${doneTasksCount}/${totalTasksCount})`;
+      document.getElementById('ys-tasks-bar').style.width = `${taskPct}%`;
+
+      // ALT ŞERİT METRİKLERİ
+      let badEventsThisYear = 0;
+      badHabits.forEach(bh => {
+        badEventsThisYear += (bh.data.completedDates || []).filter(d => d.startsWith(yearPrefix)).length;
+      });
+      const cleanRatePct = badHabits.length > 0
+        ? Math.max(0, Math.round(((elapsedDaysInYear - Math.min(elapsedDaysInYear, badEventsThisYear)) / elapsedDaysInYear) * 100))
+        : 100;
+
+      const mediaCompletedCount = allRecords.filter(r => r.module === 'media_club' && r.data.status === 'completed').length;
+
+      document.getElementById('ys-footer-nospend').innerText = `${noSpendYearDays} Gün`;
+      document.getElementById('ys-footer-clean').innerText = `%${cleanRatePct}`;
+      document.getElementById('ys-footer-media').innerText = `${mediaCompletedCount} İçerik`;
+
+      // GENEL YIL SKORU & YILLIK HİKAYE ÖZETİ
+      const overallYearScore = Math.min(100, Math.round((yearlyGoalAvgPct * 0.35) + (topHabitPct * 0.25) + (taskPct * 0.25) + (cleanRatePct * 0.15)));
+      document.getElementById('ys-overall-score').innerText = `${overallYearScore} / 100`;
+      document.getElementById('ys-overall-badge').innerText = overallYearScore >= 80
+        ? '👑 Efsane Bir Yıl!'
+        : (overallYearScore >= 55 ? '🌟 Güçlü Başarı Yılı' : '🌱 İstikrarlı Yıl');
+
+      const yearStorySentence = `${y} yılı boyunca ${yearlyGoals.length > 0 ? `${yearlyGoals.length} yıllık hedefinizde ortalama %${yearlyGoalAvgPct} ilerlediniz, ` : ''}${topHabit && topHabitDays > 0 ? `"${topHabit.data.name}" alışkanlığını ${topHabitDays} gün sürdürdünüz, ` : ''}${doneTasksCount} görevi tamamladınız ve ${formatTRY(totalYearDisciplineSaved)} disiplin tasarrufu biriktirdiniz!`;
+      document.getElementById('ys-narrative-story').innerText = yearStorySentence;
+
+      lastYearlyStorySummaryText = `🏆 BİZİM ${y} YILIMIZ 🏆
+` +
+        `• Yıllık Hedefler: ${yearlyGoalsDoneCount}/${yearlyGoals.length} tamamlandı (Ort. %${yearlyGoalAvgPct})
+` +
+        `• Yılın Şampiyon Alışkanlığı: ${topHabit && topHabitDays > 0 ? `${topHabit.data.name} (${topHabitDays} gün)` : '-'}
+` +
+        `• Tamamlanan Görev: ${doneTasksCount} görev (%${taskPct})
+` +
+        `• Yıllık Tasarruf Katkısı: ${formatTRY(totalYearDisciplineSaved)} (${noSpendYearDays} Sıfır Harcama Günü)
+` +
+        `• Temiz Gün Oranı: %${cleanRatePct} | Kültür & Medya: ${mediaCompletedCount} içerik`;
     }
 
     updateMarketRateBadges();
