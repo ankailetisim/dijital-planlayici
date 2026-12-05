@@ -270,10 +270,20 @@
 
           <div class="glass-card p-6 space-y-4">
             <div class="flex items-center justify-between">
-              <h3 class="font-bold text-slate-800 flex items-center gap-2"><i data-lucide="flame" class="w-4 h-4 text-orange-500"></i> Bugünkü Alışkanlıklar</h3>
-              <button onclick="switchTab('goals')" class="text-xs font-semibold text-orange-600 hover:underline">Detay →</button>
+              <h3 class="font-bold text-slate-800 flex items-center gap-2"><i data-lucide="flame" class="w-4 h-4 text-emerald-600"></i> Bugünkü Yararlı Alışkanlıklar</h3>
+              <button onclick="switchTab('goals')" class="text-xs font-semibold text-emerald-600 hover:underline">Detay →</button>
             </div>
             <div id="dash-habits-list" class="space-y-2 text-sm"></div>
+
+            <div class="pt-3 border-t border-slate-100 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h4 class="font-bold text-xs uppercase tracking-wider text-rose-700 flex items-center gap-1.5">
+                  <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-rose-600"></i> Bugünkü Zararlı Alışkanlıklar
+                </h4>
+                <span id="dash-bad-habits-summary" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">Temiz Gün ✨</span>
+              </div>
+              <div id="dash-bad-habits-list" class="space-y-2 text-sm"></div>
+            </div>
           </div>
         </div>
       </section>
@@ -869,48 +879,108 @@
         <div id="tasks-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </section>
 
-      <!-- 5. HEDEFLER VE ALIŞKANLIK TAKİBİ -->
+      <!-- 5. HEDEFLER VE ALIŞKANLIK TAKİBİ (YARARLI & ZARARLI ALIŞKANLIKLAR + AYLIK TAKVİM) -->
       <section id="tab-goals" class="tab-content hidden space-y-6">
-        <div>
-          <h2 class="text-2xl font-extrabold text-slate-800">Yıllık Hedefler & Alışkanlık Zinciri</h2>
-          <p class="text-sm text-slate-500">Küçük alışkanlıklar, büyük değişimler yaratır.</p>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-800">Yıllık Hedefler & Alışkanlık Zinciri</h2>
+            <p class="text-sm text-slate-500">Yararlı alışkanlıklarınızı büyütün, zararlı alışkanlıkları fark edip azaltın.</p>
+          </div>
+          <span id="habit-piggy-pill" class="text-xs font-extrabold px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 w-fit">
+            🏺 Kumbara: 0,00 ₺
+          </span>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="glass-card p-6 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="font-bold text-slate-800">Günlük Alışkanlıklarım</h3>
-              <span id="habit-piggy-pill" class="text-[11px] font-extrabold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                🏺 Kumbara: 0,00 ₺
-              </span>
+        <!-- YENİ YARARLI / ZARARLI ALIŞKANLIK EKLEME FORMU -->
+        <div class="glass-card p-6 space-y-3 border-t-4 border-purple-600">
+          <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+            <i data-lucide="plus-circle" class="w-4 h-4 text-purple-600"></i> Yeni Alışkanlık Tanımla (Yararlı veya Zararlı)
+          </h3>
+          <div class="flex flex-wrap lg:flex-nowrap gap-2.5 items-center">
+            <select id="habit-kind" onchange="onHabitKindChange()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-extrabold bg-emerald-50 text-emerald-900">
+              <option value="good">✅ Yararlı Alışkanlık</option>
+              <option value="bad">⚠️ Zararlı Alışkanlık (Kaçınılacak)</option>
+            </select>
+            <div class="flex gap-2 flex-1 min-w-[200px]">
+              <button type="button" onclick="openIconPicker('habit')" id="habit-icon-btn" title="Simge Seç (Otomatik / Manuel)" class="w-10 h-10 rounded-xl border border-slate-200 bg-slate-50 hover:bg-purple-50 hover:border-purple-300 flex items-center justify-center text-lg flex-shrink-0 transition">✨</button>
+              <input type="hidden" id="habit-icon" value="auto" />
+              <input type="text" id="habit-name" oninput="previewAutoIcon('habit')" placeholder="Örn: 30 dk Spor, 2.5L Su veya Abur Cubur Yedim, Nargile İçtim..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
             </div>
-            <div class="space-y-2">
-              <div class="flex flex-wrap sm:flex-nowrap gap-2 items-center">
-                <button type="button" onclick="openIconPicker('habit')" id="habit-icon-btn" title="Simge Seç (Otomatik / Manuel)" class="w-10 h-10 rounded-xl border border-slate-200 bg-slate-50 hover:bg-purple-50 hover:border-purple-300 flex items-center justify-center text-lg flex-shrink-0 transition">✨</button>
-                <input type="hidden" id="habit-icon" value="auto" />
-                <input type="text" id="habit-name" oninput="previewAutoIcon('habit')" placeholder="Örn: Evde Kahve Hazırla, Ev Yemeği, 30 dk Spor..." class="flex-1 min-w-[150px] px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
-                <input type="number" step="0.01" id="habit-saving-tl" placeholder="Günlük Tasarruf (₺)" title="Opsiyonel: Bu alışkanlığı yaptığınız her gün kumbaraya otomatik eklenecek tutar (Örn: Kahve için 120 ₺)" class="w-36 px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50/50 text-xs font-bold text-emerald-900 placeholder:text-emerald-700/60" />
-              </div>
-              <div class="flex items-center justify-between">
-                <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer">
-                  <input type="checkbox" id="habit-shared" class="rounded text-purple-600" /> Eşimle Ortak Alışkanlık
-                </label>
-                <button onclick="addHabit()" class="px-5 py-2 bg-purple-600 text-white font-bold rounded-xl text-xs hover:bg-purple-700 transition">Alışkanlık Ekle</button>
-              </div>
+            <input type="number" step="0.01" id="habit-saving-tl" placeholder="Günlük Tasarruf (₺)" title="Yararlı alışkanlıklarda yapılan her gün, zararlı alışkanlıklarda ise yapılmayan (temiz) her gün kumbaraya eklenecek tutar" class="w-40 px-3 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50/50 text-xs font-bold text-emerald-900 placeholder:text-emerald-700/60" />
+            <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer whitespace-nowrap">
+              <input type="checkbox" id="habit-shared" class="rounded text-purple-600" /> Ortak
+            </label>
+            <button onclick="addHabit()" class="px-5 py-2.5 bg-purple-600 text-white font-bold rounded-xl text-xs hover:bg-purple-700 transition whitespace-nowrap">Alışkanlık Ekle</button>
+          </div>
+          <p id="habit-kind-hint" class="text-[11px] text-slate-500">💡 <strong>Yararlı Alışkanlık:</strong> Yaptığınız günleri işaretleyerek seri oluşturun ve günlük tasarruf tutarını kumbaraya aktarın.</p>
+        </div>
+
+        <!-- YARARLI ALIŞKANLIKLAR & ZARARLI ALIŞKANLIKLAR YAN YANA 2 LİSTE -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Sol Kolon: Yararlı Alışkanlıklar -->
+          <div class="glass-card p-6 space-y-4 border-l-4 border-emerald-500">
+            <div class="flex items-center justify-between">
+              <h3 class="font-extrabold text-slate-800 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm">✅</span> Yararlı Alışkanlıklarım
+              </h3>
+              <span id="good-habits-count-badge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0</span>
             </div>
             <div id="habits-container" class="space-y-3"></div>
           </div>
 
-          <div class="glass-card p-6 space-y-4">
-            <h3 class="font-bold text-slate-800">Yılın Hedefleri</h3>
-            <div class="flex gap-2">
-              <button type="button" onclick="openIconPicker('goal')" id="goal-icon-btn" title="Simge Seç (Otomatik / Manuel)" class="w-10 h-10 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 flex items-center justify-center text-lg flex-shrink-0 transition">✨</button>
-              <input type="hidden" id="goal-icon" value="auto" />
-              <input type="text" id="goal-title" oninput="previewAutoIcon('goal')" placeholder="Örn: Acil durum fonu oluşturmak" class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
-              <button onclick="addGoal()" class="px-4 py-2 bg-indigo-600 text-white font-bold rounded-xl text-sm">Hedef Ekle</button>
+          <!-- Sağ Kolon: Zararlı Alışkanlıklar -->
+          <div class="glass-card p-6 space-y-4 border-l-4 border-rose-500">
+            <div class="flex items-center justify-between">
+              <h3 class="font-extrabold text-slate-800 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center text-sm">⚠️</span> Zararlı Alışkanlıklarım
+              </h3>
+              <span id="bad-habits-count-badge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800">0</span>
             </div>
-            <div id="goals-container" class="space-y-3"></div>
+            <div id="bad-habits-container" class="space-y-3"></div>
           </div>
+        </div>
+
+        <!-- AYLIK YARARLI & ZARARLI ALIŞKANLIK TAKVİM ŞABLONU (OTOMATİK İŞARETLEMELİ) -->
+        <div class="glass-card p-6 space-y-4 border-t-4 border-indigo-500">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-extrabold text-base text-slate-800 flex items-center gap-2">
+                <i data-lucide="calendar-check-2" class="w-5 h-5 text-indigo-600"></i> Aylık Alışkanlık Takvim Şablonu (Otomatik İşaretlemeli)
+              </h3>
+              <p class="text-xs text-slate-500">Ay içindeki yararlı ve zararlı alışkanlık kayıtlarınız takvimde otomatik işaretlenir; güne tıklayarak detay görebilirsiniz</p>
+            </div>
+            <div class="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-2xl border border-slate-200 w-fit">
+              <button type="button" onclick="changeHabitOverviewMonth(-1)" class="p-1 rounded-lg hover:bg-white text-slate-600"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+              <span id="habit-ov-month-label" class="font-extrabold text-xs text-slate-800 min-w-[115px] text-center uppercase">ARALIK 2026</span>
+              <button type="button" onclick="changeHabitOverviewMonth(1)" class="p-1 rounded-lg hover:bg-white text-slate-600"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-slate-400">
+            <div>Pzt</div><div>Sal</div><div>Çar</div><div>Per</div><div>Cum</div><div>Cmt</div><div>Paz</div>
+          </div>
+          <div id="habit-combined-monthly-grid" class="grid grid-cols-7 gap-1.5"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px] text-slate-500">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Sadece Yararlı Alışkanlık Yapıldı</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500 inline-block"></span> Zararlı Alışkanlık Yapıldı</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> Hem Yararlı Hem Zararlı Kayıt Var</span>
+            </div>
+            <span class="font-semibold text-indigo-600">Güne tıklayarak o günün özetini inceleyebilirsiniz</span>
+          </div>
+        </div>
+
+        <!-- YILIN HEDEFLERİ -->
+        <div class="glass-card p-6 space-y-4">
+          <h3 class="font-bold text-slate-800">Yılın Hedefleri</h3>
+          <div class="flex gap-2">
+            <button type="button" onclick="openIconPicker('goal')" id="goal-icon-btn" title="Simge Seç (Otomatik / Manuel)" class="w-10 h-10 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 flex items-center justify-center text-lg flex-shrink-0 transition">✨</button>
+            <input type="hidden" id="goal-icon" value="auto" />
+            <input type="text" id="goal-title" oninput="previewAutoIcon('goal')" placeholder="Örn: Acil durum fonu oluşturmak" class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+            <button onclick="addGoal()" class="px-4 py-2 bg-indigo-600 text-white font-bold rounded-xl text-sm">Hedef Ekle</button>
+          </div>
+          <div id="goals-container" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </div>
       </section>
 
@@ -2143,7 +2213,10 @@
       { icon: '🧼', keys: ['deterjan', 'çamaşır suyu', 'yumuşatıcı', 'bulaşık', 'yüzey temizleyici', 'çöp poşeti', 'sünger', 'kağıt havlu', 'tuvalet kağıdı', 'peçete'] },
       { icon: '🧴', keys: ['şampuan', 'duş jeli', 'sabun', 'diş macunu', 'diş fırçası', 'deodorant', 'parfüm', 'krem', 'ıslak mendil', 'pamuk', 'tıraş'] },
       { icon: '🥤', keys: ['su ', 'maden suyu', 'soda', 'kola', 'gazoz', 'meyve suyu', 'limonata', 'soğuk çay', 'ice tea'] },
-      { icon: '🍫', keys: ['çikolata', 'bisküvi', 'cips', 'kraker', 'kuruyemiş', 'fındık', 'ceviz', 'badem', 'çekirdek', 'kek', 'gofret', 'dondurma'] }
+      { icon: '🍫', keys: ['çikolata', 'bisküvi', 'cips', 'kraker', 'kuruyemiş', 'fındık', 'ceviz', 'badem', 'çekirdek', 'kek', 'gofret', 'dondurma', 'abur cubur', 'tatlı', 'şekerli'] },
+      { icon: '💨', keys: ['nargile', 'sigara', 'puro', 'tütün', 'elektronik sigara', 'puff'] },
+      { icon: '🍔', keys: ['fast food', 'hamburger', 'pizza', 'döner', 'kızartma', 'gece yemeği', 'aşırı yemek'] },
+      { icon: '📱', keys: ['sosyal medya', 'telefon', 'ekran', 'oyun', 'geç yat'] }
     ];
 
     const MANUAL_ICON_CHOICES = [
@@ -3248,8 +3321,11 @@
       const habits = allRecords.filter(r => r.module === 'habits');
       const fromHabits = habits.reduce((s, h) => {
         const unitSave = Number(h.data.savingPerDay || 0);
-        const daysCount = (h.data.completedDates || []).length;
-        return s + (unitSave * daysCount);
+        if (unitSave <= 0) return s;
+        const effectiveDays = h.data.kind === 'bad'
+          ? calculateBadHabitCleanDaysCount(h.data)
+          : (h.data.completedDates || []).length;
+        return s + (unitSave * effectiveDays);
       }, 0);
 
       return fromPiggyLogs + fromHabits;
@@ -3548,38 +3624,104 @@
       playEventSound('task');
     }
 
-    // --- ALIŞKANLIK & HEDEFLER ---
+    // --- ALIŞKANLIK (YARARLI & ZARARLI) & HEDEFLER ---
+    function onHabitKindChange() {
+      const kind = document.getElementById('habit-kind').value;
+      const selEl = document.getElementById('habit-kind');
+      const nameEl = document.getElementById('habit-name');
+      const hintEl = document.getElementById('habit-kind-hint');
+      if (kind === 'bad') {
+        selEl.className = 'px-3.5 py-2.5 rounded-xl border border-rose-200 text-xs font-extrabold bg-rose-50 text-rose-900';
+        nameEl.placeholder = 'Örn: Abur cubur yedim, Nargile içtim, Geç uyudum...';
+        if (hintEl) hintEl.innerHTML = '⚠️ <strong>Zararlı Alışkanlık:</strong> Yaptığınız günleri işaretleyerek farkındalık oluşturun; uzak durduğunuz (temiz) günler serinizi büyütür.';
+      } else {
+        selEl.className = 'px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-extrabold bg-emerald-50 text-emerald-900';
+        nameEl.placeholder = 'Örn: Evde Kahve Hazırla, 30 dk Spor, 2.5L Su...';
+        if (hintEl) hintEl.innerHTML = '💡 <strong>Yararlı Alışkanlık:</strong> Yaptığınız günleri işaretleyerek seri oluşturun ve günlük tasarruf tutarını kumbaraya aktarın.';
+      }
+      previewAutoIcon('habit');
+    }
+
     async function addHabit() {
       const name = document.getElementById('habit-name').value.trim();
+      const kind = document.getElementById('habit-kind')?.value || 'good';
       if (!name) return;
       const iconChoice = document.getElementById('habit-icon').value;
-      const icon = iconChoice === 'auto' ? detectSmartIcon(name, '', '🔥') : iconChoice;
+      const fallbackIcon = kind === 'bad' ? '⚠️' : '🔥';
+      const icon = iconChoice === 'auto' ? detectSmartIcon(name, '', fallbackIcon) : iconChoice;
       const savingPerDay = parseFloat(document.getElementById('habit-saving-tl').value) || 0;
       const isShared = document.getElementById('habit-shared').checked;
-      await insertRecord('habits', { name, completedDates: [], icon, savingPerDay }, isShared);
+
+      await insertRecord('habits', {
+        name,
+        kind,
+        createdDate: getLocalTodayStr(),
+        completedDates: [],
+        icon,
+        savingPerDay
+      }, isShared);
+
       document.getElementById('habit-name').value = '';
       document.getElementById('habit-saving-tl').value = '';
       document.getElementById('habit-shared').checked = false;
       resetIconInput('habit');
-      playEventSound('task');
+      playEventSound(kind === 'bad' ? 'alert' : 'task');
     }
 
     async function toggleHabitToday(id) {
       const rec = allRecords.find(r => r.id === id);
+      if (!rec) return;
       const today = getLocalTodayStr();
       let dates = rec.data.completedDates || [];
       const savingAmt = Number(rec.data.savingPerDay || 0);
+      const isBad = rec.data.kind === 'bad';
+
       if (dates.includes(today)) {
         dates = dates.filter(d => d !== today);
+        if (isBad) playEventSound('task');
       } else {
         dates.push(today);
-        if (savingAmt > 0) {
+        if (isBad) {
+          triggerAppNotification('alert', '⚠️ Zararlı Alışkanlık İşaretlendi', `"${rec.data.name}" bugün yapıldı olarak kaydedildi. Yarın temiz bir sayfa açabilirsiniz!`, false);
+        } else if (savingAmt > 0) {
           triggerAppNotification('finance', '🏺 Alışkanlık Tasarrufu Kumbarada!', `${rec.data.name} tamamlandı: +${formatTRY(savingAmt)} Tasarruf Kumbarasına eklendi!`, false);
         } else {
           playEventSound('task');
         }
       }
       await updateRecord(id, { ...rec.data, completedDates: dates });
+    }
+
+    // Zararlı alışkanlıklar için "Kaç Gün Uzak Duruldu (Temiz Seri)" hesaplayıcı
+    function calculateBadHabitCleanStreak(habitData) {
+      const badSet = new Set(habitData.completedDates || []);
+      const startIso = habitData.createdDate || getLocalTodayStr();
+      const cursor = new Date();
+      let cleanStreak = 0;
+
+      // En fazla 365 gün geriye veya alışkanlığın oluşturulduğu tarihe kadar kontrol et
+      for (let i = 0; i < 365; i++) {
+        const iso = getLocalTodayStr(cursor);
+        if (iso < startIso) break;
+        if (badSet.has(iso)) break;
+        cleanStreak++;
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      return cleanStreak;
+    }
+
+    function calculateBadHabitCleanDaysCount(habitData) {
+      const badSet = new Set(habitData.completedDates || []);
+      const startIso = habitData.createdDate || getLocalTodayStr();
+      const cursor = new Date();
+      let cleanDays = 0;
+      for (let i = 0; i < 365; i++) {
+        const iso = getLocalTodayStr(cursor);
+        if (iso < startIso) break;
+        if (!badSet.has(iso)) cleanDays++;
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      return cleanDays;
     }
 
     async function addGoal() {
@@ -5166,15 +5308,24 @@
       }).join('') || '<p class="text-slate-400 text-sm py-4">Henüz kayıt eklenmedi.</p>';
 
       // -----------------------------------------------------------------------
-      // D. ALIŞKANLIKLAR & HEDEFLER
+      // D. ALIŞKANLIKLAR (YARARLI & ZARARLI) & HEDEFLER
       // -----------------------------------------------------------------------
       const habits = allRecords.filter(r => r.module === 'habits');
-      document.getElementById('dash-habits-list').innerHTML = habits.map(h => {
+      const goodHabits = habits.filter(h => h.data.kind !== 'bad');
+      const badHabits = habits.filter(h => h.data.kind === 'bad');
+
+      const goodCountBadge = document.getElementById('good-habits-count-badge');
+      const badCountBadge = document.getElementById('bad-habits-count-badge');
+      if (goodCountBadge) goodCountBadge.innerText = `${goodHabits.length}`;
+      if (badCountBadge) badCountBadge.innerText = `${badHabits.length}`;
+
+      // Ana Sayfa: Bugünkü Yararlı Alışkanlıklar
+      document.getElementById('dash-habits-list').innerHTML = goodHabits.map(h => {
         const doneToday = (h.data.completedDates || []).includes(todayStr);
         const icon = resolveItemIcon(h.data, '🔥');
         return `
-          <div class="flex items-center justify-between p-2.5 rounded-xl bg-orange-50/50">
-            <div onclick="openHabitDetailModal('${h.id}')" class="flex items-center gap-2 cursor-pointer hover:text-indigo-700 transition min-w-0">
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50/50">
+            <div onclick="openHabitDetailModal('${h.id}')" class="flex items-center gap-2 cursor-pointer hover:text-emerald-700 transition min-w-0">
               <span class="text-base leading-none">${icon}</span>
               <span class="font-medium text-slate-700 truncate">${h.data.name}</span>
             </div>
@@ -5188,20 +5339,61 @@
             </div>
           </div>
         `;
-      }).join('') || '<p class="text-slate-400 text-xs">Alışkanlık ekleyin.</p>';
+      }).join('') || '<p class="text-slate-400 text-xs">Yararlı alışkanlık ekleyin.</p>';
 
-      document.getElementById('habits-container').innerHTML = habits.map(h => {
+      // Ana Sayfa: Bugünkü Zararlı Alışkanlıklar (Örn: Abur cubur yedim, Nargile içtim)
+      const doneBadTodayCount = badHabits.filter(h => (h.data.completedDates || []).includes(todayStr)).length;
+      const badSummaryPill = document.getElementById('dash-bad-habits-summary');
+      if (badSummaryPill) {
+        if (badHabits.length === 0) {
+          badSummaryPill.innerText = 'Kayıt Yok';
+          badSummaryPill.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500';
+        } else if (doneBadTodayCount === 0) {
+          badSummaryPill.innerText = 'Temiz Gün ✨';
+          badSummaryPill.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+        } else {
+          badSummaryPill.innerText = `⚠️ ${doneBadTodayCount} Yapıldı`;
+          badSummaryPill.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700';
+        }
+      }
+
+      const dashBadListEl = document.getElementById('dash-bad-habits-list');
+      if (dashBadListEl) {
+        dashBadListEl.innerHTML = badHabits.map(h => {
+          const happenedToday = (h.data.completedDates || []).includes(todayStr);
+          const icon = resolveItemIcon(h.data, '⚠️');
+          return `
+            <div class="flex items-center justify-between p-2.5 rounded-xl ${happenedToday ? 'bg-rose-100/80 border border-rose-200' : 'bg-rose-50/40'}">
+              <div onclick="openHabitDetailModal('${h.id}')" class="flex items-center gap-2 cursor-pointer hover:text-rose-700 transition min-w-0">
+                <span class="text-base leading-none">${icon}</span>
+                <span class="font-medium ${happenedToday ? 'text-rose-900 font-bold' : 'text-slate-700'} truncate">${h.data.name}</span>
+              </div>
+              <div class="flex items-center gap-1.5 flex-shrink-0">
+                <button onclick="openHabitDetailModal('${h.id}')" title="Aylık & Yıllık Takvim Detayı" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-rose-600 transition">
+                  <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i>
+                </button>
+                <button onclick="toggleHabitToday('${h.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition ${happenedToday ? 'bg-rose-600 text-white shadow-2xs' : 'bg-white border border-rose-200 text-rose-700 hover:bg-rose-50'}">
+                  ${happenedToday ? '⚠️ Yapıldı' : 'Yaptım İşaretle'}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('') || '<p class="text-slate-400 text-xs">Takip etmek istediğiniz zararlı alışkanlıkları (abur cubur, nargile vb.) Hedef & Alışkanlık sekmesinden ekleyebilirsiniz.</p>';
+      }
+
+      // Hedef & Alışkanlık Sekmesi: Yararlı Alışkanlıklar Listesi
+      document.getElementById('habits-container').innerHTML = goodHabits.map(h => {
         const dates = h.data.completedDates || [];
         const count = dates.length;
         const doneToday = dates.includes(todayStr);
         const streak = calculateHabitStreak(dates);
         const icon = resolveItemIcon(h.data, '🔥');
         return `
-          <div class="p-3.5 rounded-2xl border border-slate-100 hover:border-purple-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition">
+          <div class="p-3.5 rounded-2xl border border-slate-100 hover:border-emerald-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition">
             <div onclick="openHabitDetailModal('${h.id}')" class="flex items-center gap-3 cursor-pointer group">
-              <div class="w-11 h-11 rounded-xl bg-purple-50 group-hover:bg-purple-100 flex items-center justify-center text-xl flex-shrink-0 transition">${icon}</div>
+              <div class="w-11 h-11 rounded-xl bg-emerald-50 group-hover:bg-emerald-100 flex items-center justify-center text-xl flex-shrink-0 transition">${icon}</div>
               <div>
-                <p class="font-bold text-sm text-slate-800 group-hover:text-purple-700 transition">${h.data.name}</p>
+                <p class="font-bold text-sm text-slate-800 group-hover:text-emerald-700 transition">${h.data.name}</p>
                 <div class="flex flex-wrap items-center gap-2 mt-0.5 text-xs text-slate-400">
                   ${h.is_shared ? '<span class="px-2 py-0.2 rounded bg-purple-100 text-purple-700 font-bold text-[10px]">Ortak</span>' : '<span class="px-2 py-0.2 rounded bg-slate-100 text-slate-500 font-semibold text-[10px]">Kişisel</span>'}
                   <span>Toplam <strong class="text-slate-600">${count}</strong> gün</span>
@@ -5211,17 +5403,58 @@
               </div>
             </div>
             <div class="flex items-center gap-2 self-end sm:self-center">
-              <button onclick="openHabitDetailModal('${h.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-50 text-purple-700 hover:bg-purple-100 flex items-center gap-1.5 transition">
-                <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i> Detay
+              <button onclick="openHabitDetailModal('${h.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 flex items-center gap-1.5 transition">
+                <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i> Takvim
               </button>
-              <button onclick="toggleHabitToday('${h.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${doneToday ? 'bg-emerald-500 text-white shadow-2xs' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}">
-                ${doneToday ? 'Bugün Tamam ✓' : 'Bugünü İşaretle'}
+              <button onclick="toggleHabitToday('${h.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${doneToday ? 'bg-emerald-500 text-white shadow-2xs' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800'}">
+                ${doneToday ? 'Bugün Tamam ✓' : 'Tamamla'}
               </button>
               <button onclick="deleteRecord('${h.id}')" class="text-slate-400 hover:text-rose-500 p-1"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
           </div>
         `;
-      }).join('');
+      }).join('') || '<p class="text-xs text-slate-400 py-3 text-center">Henüz yararlı alışkanlık eklenmedi.</p>';
+
+      // Hedef & Alışkanlık Sekmesi: Zararlı Alışkanlıklar Listesi
+      const badContainerEl = document.getElementById('bad-habits-container');
+      if (badContainerEl) {
+        badContainerEl.innerHTML = badHabits.map(h => {
+          const dates = h.data.completedDates || [];
+          const badCount = dates.length;
+          const happenedToday = dates.includes(todayStr);
+          const cleanStreak = calculateBadHabitCleanStreak(h.data);
+          const cleanDays = calculateBadHabitCleanDaysCount(h.data);
+          const icon = resolveItemIcon(h.data, '⚠️');
+          return `
+            <div class="p-3.5 rounded-2xl border ${happenedToday ? 'border-rose-200 bg-rose-50/30' : 'border-slate-100 bg-white'} hover:border-rose-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition">
+              <div onclick="openHabitDetailModal('${h.id}')" class="flex items-center gap-3 cursor-pointer group">
+                <div class="w-11 h-11 rounded-xl bg-rose-50 group-hover:bg-rose-100 flex items-center justify-center text-xl flex-shrink-0 transition">${icon}</div>
+                <div>
+                  <p class="font-bold text-sm text-slate-800 group-hover:text-rose-700 transition">${h.data.name}</p>
+                  <div class="flex flex-wrap items-center gap-2 mt-0.5 text-xs text-slate-400">
+                    ${h.is_shared ? '<span class="px-2 py-0.2 rounded bg-purple-100 text-purple-700 font-bold text-[10px]">Ortak</span>' : '<span class="px-2 py-0.2 rounded bg-slate-100 text-slate-500 font-semibold text-[10px]">Kişisel</span>'}
+                    <span class="text-rose-600 font-semibold">Yapılan: <strong>${badCount}</strong> gün</span>
+                    ${cleanStreak > 0 ? `<span class="px-2 py-0.2 rounded-full bg-emerald-50 text-emerald-700 font-bold text-[11px]">🛡️ ${cleanStreak} gün temiz</span>` : ''}
+                    ${Number(h.data.savingPerDay || 0) > 0 ? `<span class="px-2 py-0.2 rounded-full bg-emerald-50 text-emerald-700 font-extrabold text-[11px]">🏺 ${formatTRY(Number(h.data.savingPerDay) * cleanDays)} korundu</span>` : ''}
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 self-end sm:self-center">
+                <button onclick="openHabitDetailModal('${h.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-rose-700 flex items-center gap-1.5 transition">
+                  <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i> Takvim
+                </button>
+                <button onclick="toggleHabitToday('${h.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${happenedToday ? 'bg-rose-600 text-white shadow-2xs' : 'bg-rose-50 hover:bg-rose-100 text-rose-800'}">
+                  ${happenedToday ? '⚠️ Bugün Yapıldı' : 'Bugün Yaptım'}
+                </button>
+                <button onclick="deleteRecord('${h.id}')" class="text-slate-400 hover:text-rose-500 p-1"><i data-lucide="x" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+          `;
+        }).join('') || '<p class="text-xs text-slate-400 py-3 text-center">Henüz zararlı alışkanlık kaydı eklenmedi.</p>';
+      }
+
+      // Birleşik Aylık Alışkanlık Takvim Şablonunu Çiz
+      renderCombinedHabitMonthlyCalendar();
 
       // Eğer Alışkanlık Detay Modalı açıksa canlı güncelle
       if (activeHabitDetailId) {
@@ -5958,34 +6191,120 @@
       await updateRecord(habitId, { ...rec.data, completedDates: dates });
     }
 
+    // Hedef & Alışkanlık Sekmesindeki Birleşik Aylık Takvim Şablonu (Yararlı & Zararlı Otomatik İşaretli)
+    let habitOverviewYear = new Date().getFullYear();
+    let habitOverviewMonth = new Date().getMonth();
+
+    function changeHabitOverviewMonth(delta) {
+      habitOverviewMonth += delta;
+      if (habitOverviewMonth > 11) { habitOverviewMonth = 0; habitOverviewYear += 1; }
+      if (habitOverviewMonth < 0) { habitOverviewMonth = 11; habitOverviewYear -= 1; }
+      renderCombinedHabitMonthlyCalendar();
+    }
+
+    function showDayHabitsSummary(isoDateStr) {
+      const habits = allRecords.filter(r => r.module === 'habits');
+      const doneGood = habits.filter(h => h.data.kind !== 'bad' && (h.data.completedDates || []).includes(isoDateStr));
+      const doneBad = habits.filter(h => h.data.kind === 'bad' && (h.data.completedDates || []).includes(isoDateStr));
+      const formatted = isoDateStr.split('-').reverse().join('.');
+
+      if (doneGood.length === 0 && doneBad.length === 0) {
+        triggerAppNotification('task', `${formatted} Alışkanlık Özeti`, 'Bu tarihte işaretlenmiş yararlı veya zararlı alışkanlık kaydı bulunmuyor.', false);
+        return;
+      }
+      const parts = [];
+      if (doneGood.length > 0) parts.push(`✅ Yararlı (${doneGood.length}): ${doneGood.map(h => h.data.name).join(', ')}`);
+      if (doneBad.length > 0) parts.push(`⚠️ Zararlı (${doneBad.length}): ${doneBad.map(h => h.data.name).join(', ')}`);
+      triggerAppNotification(doneBad.length > 0 ? 'alert' : 'task', `${formatted} Alışkanlık Özeti`, parts.join(' | '), false);
+    }
+
+    function renderCombinedHabitMonthlyCalendar() {
+      const gridEl = document.getElementById('habit-combined-monthly-grid');
+      const lblEl = document.getElementById('habit-ov-month-label');
+      if (!gridEl) return;
+      if (lblEl) lblEl.innerText = `${MONTHS_TR[habitOverviewMonth]} ${habitOverviewYear}`;
+
+      const habits = allRecords.filter(r => r.module === 'habits');
+      const goodHabits = habits.filter(h => h.data.kind !== 'bad');
+      const badHabits = habits.filter(h => h.data.kind === 'bad');
+
+      const daysInMonth = new Date(habitOverviewYear, habitOverviewMonth + 1, 0).getDate();
+      const firstDayWeek = (new Date(habitOverviewYear, habitOverviewMonth, 1).getDay() + 6) % 7;
+      const todayStr = getLocalTodayStr();
+
+      let cells = Array(firstDayWeek).fill('<div class="h-14 rounded-xl bg-slate-50/40"></div>');
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${habitOverviewYear}-${String(habitOverviewMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const isToday = iso === todayStr;
+        const isFuture = iso > todayStr;
+
+        const gCount = goodHabits.filter(h => (h.data.completedDates || []).includes(iso)).length;
+        const bCount = badHabits.filter(h => (h.data.completedDates || []).includes(iso)).length;
+
+        let style = 'bg-slate-50 border-slate-100 text-slate-600 hover:bg-slate-100';
+        let badgesHtml = '';
+
+        if (isFuture) {
+          style = 'bg-slate-50/50 border-slate-100 text-slate-300';
+        } else if (gCount > 0 && bCount > 0) {
+          style = 'bg-amber-50 border-amber-300 text-amber-950 hover:bg-amber-100';
+          badgesHtml = `<div class="flex items-center gap-1 text-[9px] font-extrabold"><span class="px-1 rounded bg-emerald-500 text-white">✓${gCount}</span><span class="px-1 rounded bg-rose-500 text-white">!${bCount}</span></div>`;
+        } else if (bCount > 0) {
+          style = 'bg-rose-500 border-rose-600 text-white shadow-2xs hover:bg-rose-600';
+          badgesHtml = `<span class="text-[9px] font-extrabold">⚠️ ${bCount} Zararlı</span>`;
+        } else if (gCount > 0) {
+          style = 'bg-emerald-500 border-emerald-600 text-white shadow-2xs hover:bg-emerald-600';
+          badgesHtml = `<span class="text-[9px] font-extrabold">✓ ${gCount} Yararlı</span>`;
+        }
+
+        const ring = isToday ? 'ring-2 ring-indigo-600 ring-offset-1' : '';
+        cells.push(`
+          <div onclick="showDayHabitsSummary('${iso}')" class="h-14 p-1 rounded-xl border ${style} ${ring} flex flex-col items-center justify-center gap-1 cursor-pointer select-none transition">
+            <span class="text-xs font-extrabold leading-none">${d}</span>
+            ${badgesHtml}
+          </div>
+        `);
+      }
+      gridEl.innerHTML = cells.join('');
+    }
+
     function renderHabitDetailModal() {
       if (!activeHabitDetailId) return;
       const rec = allRecords.find(r => r.id === activeHabitDetailId);
       if (!rec) return closeHabitDetailModal();
 
+      const isBad = rec.data.kind === 'bad';
       const completedSet = new Set(rec.data.completedDates || []);
       const todayStr = getLocalTodayStr();
       const now = new Date();
-      const icon = resolveItemIcon(rec.data, '🔥');
+      const icon = resolveItemIcon(rec.data, isBad ? '⚠️' : '🔥');
 
       document.getElementById('hd-icon').innerText = icon;
-      document.getElementById('hd-title').innerText = rec.data.name;
+      document.getElementById('hd-icon').className = `w-12 h-12 rounded-2xl ${isBad ? 'bg-rose-100' : 'bg-emerald-100'} flex items-center justify-center text-2xl`;
+      document.getElementById('hd-title').innerText = `${rec.data.name} ${isBad ? '(Zararlı Alışkanlık)' : '(Yararlı Alışkanlık)'}`;
 
       // İstatistikler
-      const totalDone = completedSet.size;
-      const streak = calculateHabitStreak(rec.data.completedDates || []);
+      const totalMarked = completedSet.size;
+      const streak = isBad ? calculateBadHabitCleanStreak(rec.data) : calculateHabitStreak(rec.data.completedDates || []);
       const daysInViewedMonth = new Date(habitViewYear, habitViewMonth + 1, 0).getDate();
       const isCurrentMonth = (habitViewYear === now.getFullYear() && habitViewMonth === now.getMonth());
       const denominatorDays = isCurrentMonth ? now.getDate() : daysInViewedMonth;
 
-      let monthDoneCount = 0;
+      let monthMarkedCount = 0;
       const monthPrefix = `${habitViewYear}-${String(habitViewMonth + 1).padStart(2, '0')}`;
-      completedSet.forEach(d => { if (d.startsWith(monthPrefix)) monthDoneCount++; });
-      const monthPct = denominatorDays > 0 ? Math.min(100, Math.round((monthDoneCount / denominatorDays) * 100)) : 0;
+      completedSet.forEach(d => { if (d.startsWith(monthPrefix)) monthMarkedCount++; });
+      const monthPct = denominatorDays > 0
+        ? (isBad
+            ? Math.max(0, Math.round(((denominatorDays - monthMarkedCount) / denominatorDays) * 100))
+            : Math.min(100, Math.round((monthMarkedCount / denominatorDays) * 100)))
+        : 0;
 
-      document.getElementById('hd-stat-total').innerText = `${totalDone} Gün`;
-      document.getElementById('hd-stat-streak').innerText = `${streak} Gün 🔥`;
-      document.getElementById('hd-stat-month-rate').innerText = `%${monthPct} (${monthDoneCount}/${denominatorDays})`;
+      document.getElementById('hd-stat-total').innerText = isBad ? `${totalMarked} Gün Yapıldı` : `${totalMarked} Gün`;
+      document.getElementById('hd-stat-streak').innerText = isBad ? `${streak} Gün Temiz 🛡️` : `${streak} Gün 🔥`;
+      document.getElementById('hd-stat-month-rate').innerText = isBad
+        ? `%${monthPct} Temiz`
+        : `%${monthPct} (${monthMarkedCount}/${denominatorDays})`;
 
       // Görünüm butonları
       const btnMonthly = document.getElementById('hd-btn-monthly');
@@ -6006,25 +6325,41 @@
 
         for (let d = 1; d <= daysInViewedMonth; d++) {
           const iso = `${habitViewYear}-${String(habitViewMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-          const isDone = completedSet.has(iso);
+          const isMarked = completedSet.has(iso);
           const isToday = iso === todayStr;
           const isFuture = iso > todayStr;
 
-          let cellStyle = 'bg-rose-50/80 border-rose-200/80 text-rose-800 hover:bg-rose-100 cursor-pointer';
-          let statusBadge = '✕';
-          if (isDone) {
-            cellStyle = 'bg-emerald-500 border-emerald-600 text-white shadow-2xs hover:bg-emerald-600 cursor-pointer';
-            statusBadge = '✓';
-          } else if (isFuture) {
+          let cellStyle = '';
+          let statusBadge = '';
+          if (isFuture) {
             cellStyle = 'bg-slate-50 border-slate-100 text-slate-300 cursor-default';
             statusBadge = '';
+          } else if (isBad) {
+            if (isMarked) {
+              cellStyle = 'bg-rose-500 border-rose-600 text-white shadow-2xs hover:bg-rose-600 cursor-pointer';
+              statusBadge = '⚠️';
+            } else {
+              cellStyle = 'bg-emerald-50/80 border-emerald-200 text-emerald-800 hover:bg-emerald-100 cursor-pointer';
+              statusBadge = '✓';
+            }
+          } else {
+            if (isMarked) {
+              cellStyle = 'bg-emerald-500 border-emerald-600 text-white shadow-2xs hover:bg-emerald-600 cursor-pointer';
+              statusBadge = '✓';
+            } else {
+              cellStyle = 'bg-rose-50/80 border-rose-200/80 text-rose-800 hover:bg-rose-100 cursor-pointer';
+              statusBadge = '✕';
+            }
           }
 
           const todayRing = isToday ? 'ring-2 ring-indigo-600 ring-offset-1' : '';
           const clickAttr = isFuture ? '' : `onclick="toggleHabitSpecificDate('${rec.id}', '${iso}')"`;
+          const hoverTitle = isFuture
+            ? 'Gelecek gün'
+            : (isBad ? (isMarked ? 'Zararlı alışkanlık yapıldı' : 'Temiz gün') : (isMarked ? 'Yapıldı' : 'Yapılmadı'));
 
           cells.push(`
-            <div ${clickAttr} title="${d}.${habitViewMonth + 1}.${habitViewYear} - ${isDone ? 'Yapıldı' : (isFuture ? 'Gelecek gün' : 'Yapılmadı')}" class="h-12 rounded-xl border ${cellStyle} ${todayRing} flex flex-col items-center justify-center select-none transition">
+            <div ${clickAttr} title="${d}.${habitViewMonth + 1}.${habitViewYear} - ${hoverTitle}" class="h-12 rounded-xl border ${cellStyle} ${todayRing} flex flex-col items-center justify-center select-none transition">
               <span class="text-xs font-extrabold leading-none">${d}</span>
               <span class="text-[10px] font-bold mt-1 leading-none">${statusBadge}</span>
             </div>
@@ -6043,19 +6378,28 @@
         for (let mIdx = 0; mIdx < 12; mIdx++) {
           const mDays = new Date(habitViewYear, mIdx + 1, 0).getDate();
           const mStartPad = (new Date(habitViewYear, mIdx, 1).getDay() + 6) % 7;
-          let mDone = 0;
+          let mMarked = 0;
           let miniCells = Array(mStartPad).fill('<span class="w-full aspect-square"></span>');
 
           for (let d = 1; d <= mDays; d++) {
             const iso = `${habitViewYear}-${String(mIdx + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-            const isDone = completedSet.has(iso);
+            const isMarked = completedSet.has(iso);
             const isToday = iso === todayStr;
             const isFuture = iso > todayStr;
-            if (isDone) mDone++;
+            if (isMarked) mMarked++;
 
-            let dotClass = 'bg-rose-200/80 text-rose-700 hover:bg-rose-300 cursor-pointer';
-            if (isDone) dotClass = 'bg-emerald-500 text-white font-bold hover:bg-emerald-600 cursor-pointer';
-            else if (isFuture) dotClass = 'bg-slate-100 text-slate-300 cursor-default';
+            let dotClass = '';
+            if (isFuture) {
+              dotClass = 'bg-slate-100 text-slate-300 cursor-default';
+            } else if (isBad) {
+              dotClass = isMarked
+                ? 'bg-rose-500 text-white font-bold hover:bg-rose-600 cursor-pointer'
+                : 'bg-emerald-200/80 text-emerald-800 hover:bg-emerald-300 cursor-pointer';
+            } else {
+              dotClass = isMarked
+                ? 'bg-emerald-500 text-white font-bold hover:bg-emerald-600 cursor-pointer'
+                : 'bg-rose-200/80 text-rose-700 hover:bg-rose-300 cursor-pointer';
+            }
 
             const ring = isToday ? 'ring-1 ring-indigo-600' : '';
             const clickAttr = isFuture ? '' : `onclick="toggleHabitSpecificDate('${rec.id}', '${iso}')"`;
@@ -6066,7 +6410,7 @@
             <div class="p-3 rounded-2xl border border-slate-100 bg-slate-50/50 space-y-2">
               <div class="flex items-center justify-between">
                 <button type="button" onclick="habitViewMonth=${mIdx}; switchHabitViewMode('monthly')" class="text-xs font-extrabold text-slate-800 hover:text-indigo-600">${MONTHS_TR[mIdx]}</button>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">${mDone}/${mDays} gün</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isBad ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${mMarked}/${mDays} gün</span>
               </div>
               <div class="grid grid-cols-7 gap-1">
                 ${miniCells.join('')}
