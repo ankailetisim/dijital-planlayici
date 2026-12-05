@@ -1498,6 +1498,69 @@
 
         <!-- Ortak Medya & Kültür Kartları Listesi -->
         <div id="media-club-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+        <!-- ÖZLÜ SÖZLER, KİTAP ALINTILARI & FİLM REPLİKLERİ DEFTERİ -->
+        <div class="glass-card p-6 space-y-5 border-t-4 border-amber-500">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-extrabold text-lg text-slate-800 flex items-center gap-2">
+                <i data-lucide="quote" class="w-5 h-5 text-amber-600"></i> Özlü Sözler, Kitap Alıntıları & Film Replikleri
+              </h3>
+              <p class="text-xs text-slate-500">Unutmak istemediğiniz kitap satırlarını, etkileyici film/dizi repliklerini ve özlü sözleri arşivleyin</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="showRandomQuoteSpotlight()" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-extrabold text-xs flex items-center gap-1.5 transition">
+                <span>✨</span> Rastgele Söz / Alıntı Getir
+              </button>
+              <input type="text" id="qt-search" oninput="renderMediaQuotesSection()" placeholder="Söz, eser veya yazar ara..." class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs bg-white sm:w-52" />
+            </div>
+          </div>
+
+          <!-- Rastgele İlham / Alıntı Vitrini -->
+          <div id="qt-spotlight-box" class="hidden p-4 rounded-2xl bg-gradient-to-r from-amber-50 via-orange-50/70 to-purple-50/60 border border-amber-200 flex items-start justify-between gap-3">
+            <div class="space-y-1">
+              <span id="qt-spot-badge" class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500 text-white">📖 GÜNÜN ALINTISI</span>
+              <blockquote id="qt-spot-text" class="text-sm font-bold italic text-slate-900 pt-1">"-"</blockquote>
+              <p id="qt-spot-source" class="text-xs font-semibold text-slate-600">-</p>
+            </div>
+            <button type="button" onclick="document.getElementById('qt-spotlight-box').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 text-xs font-bold p-1">✕</button>
+          </div>
+
+          <!-- Yeni Alıntı / Söz Ekleme Formu -->
+          <div class="p-4 rounded-2xl bg-slate-50/90 border border-slate-200/80 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <select id="qt-kind" class="px-3.5 py-2.5 rounded-xl border border-amber-200 bg-amber-50/70 text-amber-950 text-xs font-extrabold">
+                <option value="Kitap Alıntısı">📖 Kitap Alıntısı</option>
+                <option value="Film / Dizi Repliği">🎬 Film / Dizi Repliği</option>
+                <option value="Özlü Söz">💡 Özlü Söz / Aforizma</option>
+                <option value="Şiir / Şarkı Sözü">🎵 Şiir / Şarkı Sözü</option>
+              </select>
+              <input type="text" id="qt-work" placeholder="Eser / Film / Kaynak Adı (Örn: Suç ve Ceza, Esaretin Bedeli)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold" />
+              <input type="text" id="qt-author" placeholder="Yazar / Karakter / Söyleyen (Örn: Dostoyevski)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs" />
+              <input type="text" id="qt-page" placeholder="Sayfa / Dakika / Not (Örn: s. 142 veya 01:18:20)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs" />
+            </div>
+            <textarea id="qt-text" rows="2" placeholder="Alıntı, replik veya özlü söz metnini buraya yazın..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm leading-relaxed"></textarea>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="setQuoteFilter('all')" data-qtfilter="all" class="qt-filter-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white transition">Tümü (<span id="qt-cnt-all">0</span>)</button>
+                <button type="button" onclick="setQuoteFilter('Kitap Alıntısı')" data-qtfilter="Kitap Alıntısı" class="qt-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 transition">📖 Kitap</button>
+                <button type="button" onclick="setQuoteFilter('Film / Dizi Repliği')" data-qtfilter="Film / Dizi Repliği" class="qt-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 transition">🎬 Replik</button>
+                <button type="button" onclick="setQuoteFilter('Özlü Söz')" data-qtfilter="Özlü Söz" class="qt-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 transition">💡 Özlü Söz</button>
+              </div>
+              <div class="flex items-center gap-3">
+                <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 cursor-pointer">
+                  <input type="checkbox" id="qt-shared" checked class="rounded text-amber-600" /> Ortak Arşiv
+                </label>
+                <button type="button" onclick="addMediaQuote()" class="px-5 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl text-xs shadow-2xs transition">
+                  Alıntıyı Kaydet
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kayıtlı Alıntılar & Replikler Kart Izgarası -->
+          <div id="media-quotes-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
       </section>
 
       <!-- 11. NOTLAR, İSTEK LİSTESİ VE HEDİYE FİKİRLERİ -->
@@ -5136,6 +5199,7 @@
         }
       });
       renderMediaClubSection();
+      renderMediaQuotesSection();
     }
 
     async function addMediaClubItem() {
@@ -5359,6 +5423,158 @@
           </div>
         `;
       }).join('') || '<div class="md:col-span-2 glass-card p-8 text-center text-xs text-slate-400">Ortak kültür listeniz henüz boş. Yukarıdan birlikte izlemek istediğiniz film/dizileri, kitapları veya etkinlikleri ekleyebilirsiniz.</div>';
+    }
+
+
+    // --- ÖZLÜ SÖZLER, KİTAP ALINTILARI & FİLM REPLİKLERİ ---
+    let activeQuoteFilter = 'all';
+
+    function setQuoteFilter(val) {
+      activeQuoteFilter = val;
+      document.querySelectorAll('.qt-filter-btn').forEach(btn => {
+        if (btn.dataset.qtfilter === val) {
+          btn.className = 'qt-filter-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white transition';
+        } else {
+          btn.className = 'qt-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 transition';
+        }
+      });
+      renderMediaQuotesSection();
+    }
+
+    async function addMediaQuote() {
+      const kind = document.getElementById('qt-kind').value;
+      const work = document.getElementById('qt-work').value.trim();
+      const author = document.getElementById('qt-author').value.trim();
+      const page = document.getElementById('qt-page').value.trim();
+      const text = document.getElementById('qt-text').value.trim();
+      const isShared = document.getElementById('qt-shared').checked;
+
+      if (!text) return alert('Lütfen alıntı, replik veya özlü söz metnini giriniz.');
+
+      const addedBy = (currentUser?.email || 'ben').split('@')[0];
+      await insertRecord('media_quotes', {
+        kind,
+        work,
+        author,
+        page,
+        text,
+        favorite: false,
+        addedBy,
+        isoDate: getLocalTodayStr()
+      }, isShared);
+
+      document.getElementById('qt-work').value = '';
+      document.getElementById('qt-author').value = '';
+      document.getElementById('qt-page').value = '';
+      document.getElementById('qt-text').value = '';
+      triggerAppNotification('task', 'Alıntı Arşive Kaydedildi', `${kind}${work ? ' • ' + work : ''}`, false);
+    }
+
+    async function toggleQuoteFavorite(id) {
+      const rec = allRecords.find(r => r.id === id);
+      if (!rec) return;
+      await updateRecord(id, { ...rec.data, favorite: !rec.data.favorite });
+      playEventSound('task');
+    }
+
+    function copyQuoteToClipboard(id) {
+      const rec = allRecords.find(r => r.id === id);
+      if (!rec) return;
+      const d = rec.data;
+      const sourceLine = [d.author, d.work, d.page].filter(Boolean).join(' • ');
+      const formatted = `"${d.text}"${sourceLine ? `
+— ${sourceLine}` : ''}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(formatted).then(() => {
+          triggerAppNotification('task', 'Alıntı Kopyalandı', 'Metin panoya kopyalandı.', false);
+        });
+      } else {
+        prompt('Alıntıyı kopyalayın:', formatted);
+      }
+    }
+
+    function showRandomQuoteSpotlight() {
+      const quotes = allRecords.filter(r => r.module === 'media_quotes');
+      if (quotes.length === 0) {
+        return alert('Henüz kayıtlı özlü söz veya alıntı bulunmuyor. Aşağıdaki formdan ilk kaydınızı ekleyebilirsiniz.');
+      }
+      const picked = quotes[Math.floor(Math.random() * quotes.length)].data;
+      const box = document.getElementById('qt-spotlight-box');
+      document.getElementById('qt-spot-badge').innerText = `✨ ${picked.kind || 'ALINTI'}`;
+      document.getElementById('qt-spot-text').innerText = `"${picked.text}"`;
+      const meta = [picked.author, picked.work, picked.page].filter(Boolean).join(' • ');
+      document.getElementById('qt-spot-source').innerText = meta ? `— ${meta}` : '';
+      box.classList.remove('hidden');
+      playEventSound('calendar');
+    }
+
+    function renderMediaQuotesSection() {
+      const container = document.getElementById('media-quotes-container');
+      if (!container) return;
+
+      const allQuotes = allRecords.filter(r => r.module === 'media_quotes');
+      const cntAll = document.getElementById('qt-cnt-all');
+      if (cntAll) cntAll.innerText = allQuotes.length;
+
+      const query = (document.getElementById('qt-search')?.value || '').toLocaleLowerCase('tr-TR').trim();
+
+      const filtered = allQuotes
+        .filter(r => {
+          const d = r.data;
+          if (activeQuoteFilter !== 'all' && d.kind !== activeQuoteFilter) return false;
+          if (query) {
+            const hay = `${d.text} ${d.work} ${d.author} ${d.kind} ${d.page}`.toLocaleLowerCase('tr-TR');
+            if (!hay.includes(query)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => (b.data.favorite ? 1 : 0) - (a.data.favorite ? 1 : 0));
+
+      const kindIcons = {
+        'Kitap Alıntısı': '📖',
+        'Film / Dizi Repliği': '🎬',
+        'Özlü Söz': '💡',
+        'Şiir / Şarkı Sözü': '🎵'
+      };
+
+      container.innerHTML = filtered.map(q => {
+        const d = q.data;
+        const icon = kindIcons[d.kind] || '💬';
+        const metaParts = [d.author, d.work, d.page].filter(Boolean);
+
+        return `
+          <div class="p-5 rounded-2xl border ${d.favorite ? 'border-amber-300 bg-amber-50/30' : 'border-slate-200/80 bg-white'} shadow-2xs space-y-3 flex flex-col justify-between transition">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">${icon} ${d.kind}</span>
+                  ${q.is_shared ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-100 text-purple-700">Ortak</span>' : '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-500">Kişisel</span>'}
+                </div>
+                <div class="flex items-center gap-1">
+                  <button type="button" onclick="toggleQuoteFavorite('${q.id}')" title="Favoriye Ekle / Çıkar" class="p-1.5 rounded-lg hover:bg-amber-100/70 text-sm transition">
+                    ${d.favorite ? '⭐' : '☆'}
+                  </button>
+                  <button type="button" onclick="copyQuoteToClipboard('${q.id}')" title="Alıntıyı Kopyala" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" onclick="deleteRecord('${q.id}')" title="Sil" class="p-1.5 rounded-lg text-slate-300 hover:text-rose-500 transition">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+
+              <blockquote class="text-sm font-medium italic text-slate-800 leading-relaxed border-l-3 border-amber-400 pl-3 py-0.5 bg-slate-50/60 rounded-r-xl">
+                “${d.text}”
+              </blockquote>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-xs text-slate-500">
+              <span class="font-bold text-slate-700 truncate">${metaParts.length > 0 ? '— ' + metaParts.join(' • ') : 'Kaynak belirtilmedi'}</span>
+              <span class="text-[10px] text-slate-400 flex-shrink-0">${d.addedBy ? '@' + d.addedBy : ''}</span>
+            </div>
+          </div>
+        `;
+      }).join('') || '<p class="text-xs text-slate-400 md:col-span-2 py-5 text-center">Henüz özlü söz, kitap alıntısı veya film repliği eklenmedi. Yukarıdaki alandan ilk alıntınızı kaydedebilirsiniz.</p>';
     }
 
     // --- NOTLAR ---
@@ -6398,6 +6614,7 @@
       // -----------------------------------------------------------------------
       // H2. ORTAK MEDYA, FİLM & KİTAP KULÜBÜ
       renderMediaClubSection();
+      renderMediaQuotesSection();
 
       // I. NOTLAR
       // -----------------------------------------------------------------------
