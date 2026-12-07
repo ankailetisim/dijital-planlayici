@@ -40,6 +40,73 @@
     }
     .mic-recording { animation: pulseRing 1.4s infinite; background: #ef4444 !important; }
 
+    /* Masaüstü Daraltılabilir (Hover ile Açılan) Sol Menü */
+    @media (min-width: 768px) {
+      #desktop-sidebar {
+        width: 4.75rem;
+        transition: width 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s ease;
+      }
+      #desktop-sidebar:hover {
+        width: 16rem;
+        box-shadow: 0 20px 45px -10px rgba(15, 23, 42, 0.14);
+      }
+      #desktop-sidebar .sidebar-label {
+        opacity: 0;
+        max-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        transition: opacity 0.2s ease, max-width 0.28s ease;
+      }
+      #desktop-sidebar:hover .sidebar-label {
+        opacity: 1;
+        max-width: 180px;
+      }
+      #desktop-sidebar .nav-item {
+        justify-content: center;
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+      }
+      #desktop-sidebar:hover .nav-item {
+        justify-content: flex-start;
+        padding-left: 1rem;
+        padding-right: 1rem;
+      }
+      #desktop-sidebar .sidebar-header-wrap {
+        flex-direction: column;
+        gap: 0.65rem;
+        padding: 1rem 0.65rem;
+      }
+      #desktop-sidebar:hover .sidebar-header-wrap {
+        flex-direction: row;
+        justify-content: space-between;
+        padding: 1.25rem 1.25rem;
+      }
+      #desktop-sidebar .sidebar-actions-wrap {
+        flex-direction: column;
+      }
+      #desktop-sidebar:hover .sidebar-actions-wrap {
+        flex-direction: row;
+      }
+      #desktop-sidebar .sidebar-footer-btn {
+        justify-content: center;
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+      }
+      #desktop-sidebar:hover .sidebar-footer-btn {
+        justify-content: space-between;
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+      }
+      #desktop-sidebar .sidebar-profile-card {
+        justify-content: center;
+        padding: 0.5rem;
+      }
+      #desktop-sidebar:hover .sidebar-profile-card {
+        justify-content: flex-start;
+        padding: 0.75rem;
+      }
+    }
+
     /* Yazdırma (Buzdolabı Çıktısı) Stilleri */
     @media print {
       body * { visibility: hidden; }
@@ -90,21 +157,21 @@
   <!-- ANA UYGULAMA EKRANI -->
   <div id="app-screen" class="hidden min-h-screen flex flex-col md:flex-row">
     
-    <!-- SOL MENÜ (MASAÜSTÜ) & ÜST BAR (MOBİL) -->
-    <aside class="w-full md:w-64 bg-white border-b md:border-b-0 md:border-r border-slate-200 flex-shrink-0 z-30 sticky top-0 md:h-screen flex flex-col">
-      <div class="p-4 md:p-6 flex items-center justify-between border-b border-slate-100">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-500 text-white flex items-center justify-center font-bold shadow-md">
+    <!-- SOL MENÜ (MASAÜSTÜ: DARALTILMIŞ SİMGE BAR + HOVER İLE AÇILIR) & ÜST BAR (MOBİL) -->
+    <aside id="desktop-sidebar" class="w-full bg-white border-b md:border-b-0 md:border-r border-slate-200 flex-shrink-0 z-30 sticky top-0 md:h-screen flex flex-col select-none">
+      <div class="sidebar-header-wrap p-4 flex items-center justify-between border-b border-slate-100">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-500 text-white flex items-center justify-center font-bold shadow-md flex-shrink-0">
             <i data-lucide="layout-grid" class="w-5 h-5"></i>
           </div>
-          <div>
+          <div class="sidebar-label">
             <h2 class="font-extrabold text-slate-800 leading-tight">Planlayıcı</h2>
             <button type="button" onclick="syncOfflineQueue(true)" id="sync-status" title="Bağlantı durumu ve çevrimdışı işlem kuyruğu (Tıklayarak şimdi senkronize et)" class="text-[11px] font-medium text-emerald-600 flex items-center gap-1 hover:underline text-left">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Bulut Aktif
             </button>
           </div>
         </div>
-        <div class="flex items-center gap-1">
+        <div class="sidebar-actions-wrap flex items-center gap-1">
           <button onclick="openNotificationCenter()" title="Bildirim Merkezi & Ses Ayarları" class="relative p-2 text-slate-500 hover:text-indigo-600 rounded-lg hover:bg-indigo-50 transition">
             <i data-lucide="bell" class="w-5 h-5"></i>
             <span id="notif-badge" class="hidden absolute top-1 right-1 w-4 h-4 bg-rose-500 text-white text-[10px] font-extrabold rounded-full flex items-center justify-center">0</span>
@@ -116,50 +183,50 @@
       </div>
 
       <!-- NAVİGASYON LİSTESİ -->
-      <nav id="nav-menu" class="flex md:flex-col overflow-x-auto md:overflow-y-auto p-2 md:p-4 gap-1.5 hide-scrollbar flex-1">
-        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-item active flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
-          <i data-lucide="home" class="w-4 h-4"></i> Ana Sayfa
+      <nav id="nav-menu" class="flex md:flex-col overflow-x-auto md:overflow-y-auto p-2 md:p-2.5 gap-1.5 hide-scrollbar flex-1">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" title="Ana Sayfa" class="nav-item active flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <i data-lucide="home" class="w-5 h-5 flex-shrink-0"></i> <span class="sidebar-label">Ana Sayfa</span>
         </button>
-        <button onclick="switchTab('finance')" data-tab="finance" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
-          <i data-lucide="wallet" class="w-4 h-4"></i> Finans & Bütçe
+        <button onclick="switchTab('finance')" data-tab="finance" title="Finans & Bütçe" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <i data-lucide="wallet" class="w-5 h-5 flex-shrink-0"></i> <span class="sidebar-label">Finans & Bütçe</span>
         </button>
-        <button onclick="switchTab('calendar')" data-tab="calendar" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
-          <i data-lucide="calendar" class="w-4 h-4"></i> Takvim & Program
+        <button onclick="switchTab('calendar')" data-tab="calendar" title="Takvim & Program" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <i data-lucide="calendar" class="w-5 h-5 flex-shrink-0"></i> <span class="sidebar-label">Takvim & Program</span>
         </button>
-        <button onclick="switchTab('tasks')" data-tab="tasks" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
-          <i data-lucide="check-square" class="w-4 h-4"></i> Görev & Projeler
+        <button onclick="switchTab('tasks')" data-tab="tasks" title="Görev & Projeler" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <i data-lucide="check-square" class="w-5 h-5 flex-shrink-0"></i> <span class="sidebar-label">Görev & Projeler</span>
         </button>
-        <button onclick="switchTab('goals')" data-tab="goals" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
-          <i data-lucide="target" class="w-4 h-4"></i> Hedef & Alışkanlık
+        <button onclick="switchTab('goals')" data-tab="goals" title="Hedef & Alışkanlık" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <i data-lucide="target" class="w-5 h-5 flex-shrink-0"></i> <span class="sidebar-label">Hedef & Alışkanlık</span>
         </button>
-        <button onclick="switchTab('shopping')" data-tab="shopping" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
-          <i data-lucide="shopping-cart" class="w-4 h-4"></i> Ortak Alışveriş
+        <button onclick="switchTab('shopping')" data-tab="shopping" title="Ortak Alışveriş" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <i data-lucide="shopping-cart" class="w-5 h-5 flex-shrink-0"></i> <span class="sidebar-label">Ortak Alışveriş</span>
         </button>
-        <button onclick="switchTab('kitchen')" data-tab="kitchen" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
-          <i data-lucide="utensils" class="w-4 h-4"></i> Menü & Tarifler
+        <button onclick="switchTab('kitchen')" data-tab="kitchen" title="Menü & Tarifler" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <i data-lucide="utensils" class="w-5 h-5 flex-shrink-0"></i> <span class="sidebar-label">Menü & Tarifler</span>
         </button>
-        <button onclick="switchTab('home_care')" data-tab="home_care" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
-          <i data-lucide="sparkles" class="w-4 h-4"></i> Ev, Erzak & Belgeler
+        <button onclick="switchTab('home_care')" data-tab="home_care" title="Ev, Erzak & Belgeler" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <i data-lucide="sparkles" class="w-5 h-5 flex-shrink-0"></i> <span class="sidebar-label">Ev, Erzak & Belgeler</span>
         </button>
-        <button onclick="switchTab('health_travel')" data-tab="health_travel" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
-          <i data-lucide="heart-pulse" class="w-4 h-4"></i> Sağlık & Seyahat
+        <button onclick="switchTab('health_travel')" data-tab="health_travel" title="Sağlık & Seyahat" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <i data-lucide="heart-pulse" class="w-5 h-5 flex-shrink-0"></i> <span class="sidebar-label">Sağlık & Seyahat</span>
         </button>
-        <button onclick="switchTab('media_club')" data-tab="media_club" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
-          <i data-lucide="clapperboard" class="w-4 h-4"></i> Medya & Kültür Kulübü
+        <button onclick="switchTab('media_club')" data-tab="media_club" title="Medya & Kültür Kulübü" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <i data-lucide="clapperboard" class="w-5 h-5 flex-shrink-0"></i> <span class="sidebar-label">Medya & Kültür Kulübü</span>
         </button>
-        <button onclick="switchTab('notes')" data-tab="notes" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
-          <i data-lucide="sticky-note" class="w-4 h-4"></i> Not & İstek Listesi
+        <button onclick="switchTab('notes')" data-tab="notes" title="Not & İstek Listesi" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <i data-lucide="sticky-note" class="w-5 h-5 flex-shrink-0"></i> <span class="sidebar-label">Not & İstek Listesi</span>
         </button>
       </nav>
 
-      <div class="hidden md:block p-4 border-t border-slate-100 space-y-2">
-        <button onclick="openNotificationCenter()" class="w-full py-2 px-3 rounded-xl bg-indigo-50/80 hover:bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-between transition">
-          <span class="flex items-center gap-2"><i data-lucide="bell-ring" class="w-3.5 h-3.5"></i> Bildirim & Sesler</span>
-          <span id="notif-side-status" class="text-[10px] px-1.5 py-0.5 rounded bg-white text-slate-600">Kontrol Et</span>
+      <div class="hidden md:block p-2.5 border-t border-slate-100 space-y-2">
+        <button onclick="openNotificationCenter()" title="Bildirim & Sesler" class="sidebar-footer-btn w-full py-2 px-3 rounded-xl bg-indigo-50/80 hover:bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-between transition">
+          <span class="flex items-center gap-2"><i data-lucide="bell-ring" class="w-4 h-4 flex-shrink-0"></i> <span class="sidebar-label">Bildirim & Sesler</span></span>
+          <span id="notif-side-status" class="sidebar-label text-[10px] px-1.5 py-0.5 rounded bg-white text-slate-600">Kontrol Et</span>
         </button>
-        <div class="bg-slate-50 p-3 rounded-xl flex items-center gap-3">
-          <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-xs" id="user-avatar">U</div>
-          <div class="overflow-hidden">
+        <div class="sidebar-profile-card bg-slate-50 p-3 rounded-xl flex items-center gap-3">
+          <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-xs flex-shrink-0" id="user-avatar">U</div>
+          <div class="sidebar-label overflow-hidden">
             <p id="user-email-display" class="text-xs font-bold text-slate-700 truncate">kullanici@mail.com</p>
             <p class="text-[10px] text-slate-400">Eşli Bulut Hesabı</p>
           </div>
@@ -172,20 +239,28 @@
       
       <!-- 1. ANA SAYFA (DASHBOARD) -->
       <section id="tab-dashboard" class="tab-content space-y-6">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 p-6 md:p-8 rounded-3xl text-white shadow-xl shadow-indigo-100">
-          <div>
-            <p class="text-indigo-100 text-sm font-medium" id="current-date-str">2 Aralık 2026, Çarşamba</p>
-            <h1 class="text-2xl md:text-3xl font-extrabold mt-1">Merhaba! 👋</h1>
-            <p class="text-indigo-100 text-sm mt-1">Hayatınızı düzenleyin, hayallerinize bir adım daha yaklaşın.</p>
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-5 bg-gradient-to-r from-slate-900 via-indigo-950 to-purple-900 p-6 md:p-8 rounded-3xl text-white shadow-xl shadow-indigo-100/70 border border-white/10">
+          <div class="space-y-1.5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold text-amber-300">
+              <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+              <span id="current-date-str">2 Aralık 2026, Çarşamba</span>
+            </div>
+            <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight pt-0.5" id="dash-greeting-heading">Ortak Yaşam & Komuta Merkezi ✨</h1>
+            <p class="text-indigo-200 text-sm max-w-xl" id="dash-greeting-subtext">Bugünün planı, ortak bütçe dengesi ve hedeflerimiz tek bakışta kontrol altında.</p>
           </div>
-          <div class="bg-white/15 backdrop-blur-md px-5 py-3.5 rounded-2xl border border-white/20 max-w-xs space-y-2">
-            <p class="text-xs font-medium italic">"Düzenli bir hayat, daha özgür bir hayattır."</p>
-            <div class="flex flex-wrap items-center gap-2 pt-0.5">
-              <button onclick="openMonthlyStoryModal()" class="px-3 py-1.5 rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 text-[11px] font-extrabold shadow-sm flex items-center gap-1.5 transition active:scale-95">
-                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> ✨ Bizim Ayımız
+          <div class="bg-white/10 backdrop-blur-md px-5 py-4 rounded-2xl border border-white/15 md:max-w-sm space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <p id="dash-daily-slogan" class="text-xs font-semibold text-indigo-100 leading-relaxed">“Küçük günlük adımlar, yıl sonunda büyük hikayelere dönüşür.”</p>
+              <button type="button" onclick="rotateDashboardSlogan()" title="Yeni Söz / İlham" class="text-white/60 hover:text-amber-300 p-1 rounded-lg transition flex-shrink-0">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
               </button>
-              <button onclick="openYearlyStoryModal()" class="px-3 py-1.5 rounded-xl bg-amber-300 text-slate-950 hover:bg-amber-200 text-[11px] font-extrabold shadow-sm flex items-center gap-1.5 transition active:scale-95">
-                <i data-lucide="trophy" class="w-3.5 h-3.5"></i> 🏆 Bizim Yılımız
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-0.5">
+              <button onclick="openMonthlyStoryModal()" class="px-3.5 py-1.5 rounded-xl bg-white text-indigo-900 hover:bg-indigo-50 text-[11px] font-extrabold shadow-sm flex items-center gap-1.5 transition active:scale-95">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-600"></i> Bizim Ayımız
+              </button>
+              <button onclick="openYearlyStoryModal()" class="px-3.5 py-1.5 rounded-xl bg-amber-400 text-slate-950 hover:bg-amber-300 text-[11px] font-extrabold shadow-sm flex items-center gap-1.5 transition active:scale-95">
+                <i data-lucide="trophy" class="w-3.5 h-3.5"></i> Bizim Yılımız
               </button>
             </div>
           </div>
@@ -216,7 +291,7 @@
               <i data-lucide="trending-up" class="w-6 h-6"></i>
               <span class="text-xs font-bold bg-amber-50 px-2.5 py-1 rounded-full" id="dash-balance">0 ₺</span>
             </div>
-            <h3 class="font-bold text-slate-800">Bu Ay Net Fark</h3>
+            <h3 class="font-bold text-slate-800">Finans & Bütçe</h3>
             <p class="text-xs text-slate-500 mt-0.5">Detaylı bütçe & kartlar</p>
           </div>
 
@@ -314,6 +389,65 @@
               <button onclick="switchTab('goals')" class="text-xs font-bold text-amber-700 hover:underline">Hedef Panosu →</button>
             </div>
             <div id="dash-monthly-goals-list" class="space-y-2.5 text-sm"></div>
+          </div>
+        </div>
+
+        <!-- EN ALT: GENİŞ VE RENKLİ BİRLEŞİK AYLIK ANA TAKVİM ŞABLONU -->
+        <div class="glass-card p-6 space-y-5 border-t-4 border-indigo-600">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-extrabold text-lg text-slate-800 flex items-center gap-2">
+                <i data-lucide="calendar-days" class="w-5 h-5 text-indigo-600"></i> Aylık Genel Bakış Takvimi
+              </h3>
+              <p class="text-xs text-slate-500">Ay içindeki tüm ödeme günleri, etkinlikler, özel günler, görev vadeleri, hedefler ve alışkanlıklar otomatik işaretlenir</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <!-- Modül Filtreleri -->
+              <div class="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-xl">
+                <button type="button" onclick="setDashCalFilter('all')" data-dcalfilter="all" class="dcal-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-white text-slate-900 shadow-2xs transition">Tümü</button>
+                <button type="button" onclick="setDashCalFilter('payments')" data-dcalfilter="payments" class="dcal-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition">💳 Ödemeler</button>
+                <button type="button" onclick="setDashCalFilter('events')" data-dcalfilter="events" class="dcal-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition">🎂 Etkinlik</button>
+                <button type="button" onclick="setDashCalFilter('tasks')" data-dcalfilter="tasks" class="dcal-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition">✅ Görev & Hedef</button>
+                <button type="button" onclick="setDashCalFilter('habits')" data-dcalfilter="habits" class="dcal-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition">🔥 Alışkanlık</button>
+              </div>
+
+              <!-- Ay Gezinme Kontrolü -->
+              <div class="flex items-center gap-1.5 bg-indigo-50/80 px-3 py-1.5 rounded-xl border border-indigo-100">
+                <button type="button" onclick="changeDashMasterCalMonth(-1)" class="p-1 rounded-lg hover:bg-white text-indigo-700"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                <span id="dash-mcal-month-lbl" class="font-extrabold text-xs text-indigo-950 min-w-[115px] text-center uppercase">ARALIK 2026</span>
+                <button type="button" onclick="changeDashMasterCalMonth(1)" class="p-1 rounded-lg hover:bg-white text-indigo-700"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Haftanın Günleri Başlığı -->
+          <div class="grid grid-cols-7 gap-2 text-center text-xs font-extrabold text-slate-500 bg-slate-50 py-2 rounded-xl border border-slate-100">
+            <div>Pazartesi</div><div>Salı</div><div>Çarşamba</div><div>Perşembe</div><div>Cuma</div><div class="text-indigo-600">Cumartesi</div><div class="text-rose-500">Pazar</div>
+          </div>
+
+          <!-- 35/42 Günlük Geniş Renkli Takvim Matrisi -->
+          <div id="dash-master-calendar-grid" class="grid grid-cols-7 gap-2"></div>
+
+          <!-- Seçilen Günün Detay Çekmecesi -->
+          <div id="dash-mcal-day-detail" class="hidden p-4 rounded-2xl bg-gradient-to-r from-indigo-50/90 via-purple-50/70 to-amber-50/60 border border-indigo-200 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h4 id="dash-mcal-detail-title" class="font-extrabold text-sm text-indigo-950">Gün Detayı</h4>
+              <button type="button" onclick="document.getElementById('dash-mcal-day-detail').classList.add('hidden')" class="text-xs font-bold text-slate-400 hover:text-slate-700 px-2 py-0.5">✕ Kapat</button>
+            </div>
+            <div id="dash-mcal-detail-items" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 text-xs"></div>
+          </div>
+
+          <!-- Renk Lejantı -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px] text-slate-500">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500 inline-block"></span> Ödeme / Fatura / Kart</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-purple-500 inline-block"></span> Etkinlik / Özel Gün</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-indigo-500 inline-block"></span> Görev Vadesi</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500 inline-block"></span> Aylık Hedef</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Yararlı Alışkanlık</span>
+            </div>
+            <span class="font-semibold text-indigo-600">Güne tıklayarak o günün tüm kayıtlarını görebilirsiniz</span>
           </div>
         </div>
       </section>
@@ -4996,6 +5130,7 @@
       dlLink.download = rec.data.pdfName || `${rec.data.name}-fatura.pdf`;
       document.getElementById('pdf-viewer-frame').src = rec.data.pdfDataUrl;
       document.getElementById('pdf-viewer-modal').classList.remove('hidden');
+      renderDashboardMasterCalendar();
       lucide.createIcons();
     }
 
@@ -7738,6 +7873,329 @@
         `• Temiz Gün Oranı: %${cleanRatePct} | Kültür & Medya: ${mediaCompletedCount} içerik`;
     }
 
+
+    // =========================================================================
+    // 9. ANA SAYFA DİNAMİK KARŞILAMA SLOGANLARI & GENİŞ AYLIK ANA TAKVİM
+    // =========================================================================
+    const PLANNER_SLOGANS = [
+      '“Küçük günlük adımlar, yıl sonunda büyük hikayelere dönüşür.”',
+      '“Ortak hedefler, paylaşılan planlarla gerçeğe dönüşür.”',
+      '“Bütçeni yönet, zamanını kazan, anın tadını çıkar.”',
+      '“Bugün atılan düzenli bir adım, yarının huzurudur.”',
+      '“Birlikte planlanan her gün, ortak hayallere bir adım daha yaklaştırır.”',
+      '“Disiplin özgürlüktür; hedeflerini görünür kıl ve takip et.”'
+    ];
+    let currentSloganIdx = new Date().getDate() % PLANNER_SLOGANS.length;
+
+    function updateDashboardGreetingHeader() {
+      const hr = new Date().getHours();
+      let titleText = 'Ortak Yaşam & Komuta Merkezi ✨';
+      let subText = 'Günün akışı, bütçe dengesi, yaklaşan ödemeler ve hedeflerimiz tek ekranda.';
+      if (hr >= 5 && hr < 12) {
+        titleText = 'Günaydın, Planımız Hazır ☀️';
+        subText = 'Yeni güne enerjik başlayalım; bugünkü ödemeler, alışkanlıklar ve hedefler aşağıda.';
+      } else if (hr >= 12 && hr < 18) {
+        titleText = 'İyi Günler, Akış Kontrol Altında 🚀';
+        subText = 'Günün ortasında görevleri, yaklaşan etkinlikleri ve bütçe durumunu gözden geçirin.';
+      } else {
+        titleText = 'İyi Akşamlar, Günün Özeti 🌙';
+        subText = 'Bugünkü alışkanlıklarınızı tamamlayın ve yarının planına göz atın.';
+      }
+      const hEl = document.getElementById('dash-greeting-heading');
+      const sEl = document.getElementById('dash-greeting-subtext');
+      const slEl = document.getElementById('dash-daily-slogan');
+      if (hEl) hEl.innerText = titleText;
+      if (sEl) sEl.innerText = subText;
+      if (slEl) slEl.innerText = PLANNER_SLOGANS[currentSloganIdx];
+    }
+
+    function rotateDashboardSlogan() {
+      currentSloganIdx = (currentSloganIdx + 1) % PLANNER_SLOGANS.length;
+      const slEl = document.getElementById('dash-daily-slogan');
+      if (slEl) slEl.innerText = PLANNER_SLOGANS[currentSloganIdx];
+    }
+
+    let dashMasterCalMonth = getLocalTodayStr().slice(0, 7); // YYYY-MM
+    let dashMasterCalFilter = 'all';
+    let lastDashCalDayMap = {};
+
+    function setDashCalFilter(filterVal) {
+      dashMasterCalFilter = filterVal;
+      document.querySelectorAll('.dcal-filter-btn').forEach(btn => {
+        if (btn.dataset.dcalfilter === filterVal) {
+          btn.className = 'dcal-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-white text-slate-900 shadow-2xs transition';
+        } else {
+          btn.className = 'dcal-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition';
+        }
+      });
+      renderDashboardMasterCalendar();
+    }
+
+    function changeDashMasterCalMonth(delta) {
+      const [y, m] = dashMasterCalMonth.split('-').map(Number);
+      const dt = new Date(y, m - 1 + delta, 1);
+      dashMasterCalMonth = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+      document.getElementById('dash-mcal-day-detail')?.classList.add('hidden');
+      renderDashboardMasterCalendar();
+    }
+
+    function openDashMasterCalDayDetail(isoDateStr) {
+      const detailBox = document.getElementById('dash-mcal-day-detail');
+      const titleEl = document.getElementById('dash-mcal-detail-title');
+      const itemsEl = document.getElementById('dash-mcal-detail-items');
+      if (!detailBox || !titleEl || !itemsEl) return;
+
+      const entries = lastDashCalDayMap[isoDateStr] || [];
+      const [yy, mm, dd] = isoDateStr.split('-').map(Number);
+      titleEl.innerText = `📅 ${dd} ${MONTHS_TR[mm - 1]} ${yy} — Günlük Plan & Kayıtlar (${entries.length})`;
+
+      if (entries.length === 0) {
+        itemsEl.innerHTML = '<p class="text-xs text-slate-500 col-span-3">Bu tarih için kayıtlı etkinlik, ödeme, görev veya alışkanlık bulunmuyor.</p>';
+      } else {
+        itemsEl.innerHTML = entries.map(e => `
+          <div onclick="switchTab('${e.targetTab}')" class="p-2.5 rounded-xl bg-white border border-slate-200/80 hover:border-indigo-300 cursor-pointer flex items-center justify-between gap-2 shadow-2xs transition">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-base leading-none flex-shrink-0">${e.icon}</span>
+              <div class="min-w-0">
+                <p class="font-bold text-slate-800 truncate">${e.label}</p>
+                <p class="text-[10px] text-slate-400 truncate">${e.typeLabel}</p>
+              </div>
+            </div>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${e.pillClass} flex-shrink-0">${e.badge}</span>
+          </div>
+        `).join('');
+      }
+      detailBox.classList.remove('hidden');
+    }
+
+    function renderDashboardMasterCalendar() {
+      const gridEl = document.getElementById('dash-master-calendar-grid');
+      const lblEl = document.getElementById('dash-mcal-month-lbl');
+      if (!gridEl) return;
+
+      const [selY, selM] = dashMasterCalMonth.split('-').map(Number);
+      if (lblEl) lblEl.innerText = `${MONTHS_TR[selM - 1]} ${selY}`;
+
+      const daysInMonth = new Date(selY, selM, 0).getDate();
+      const firstDayWeek = (new Date(selY, selM - 1, 1).getDay() + 6) % 7;
+      const todayStr = getLocalTodayStr();
+
+      const dayMap = {};
+      const pushEntry = (iso, item) => {
+        if (!iso || !iso.startsWith(dashMasterCalMonth)) return;
+        if (dashMasterCalFilter !== 'all' && item.group !== dashMasterCalFilter) return;
+        if (!dayMap[iso]) dayMap[iso] = [];
+        dayMap[iso].push(item);
+      };
+
+      // 1. ÖDEMELER: Kredi Kartları, Borçlar, Abonelikler & Beklenen/Planlı Giderler
+      allRecords.filter(r => r.module === 'fin_cards' && Number(r.data.debt || 0) > 0).forEach(c => {
+        const dayNum = parseDueDayNumber(c.data.due);
+        if (!dayNum) return;
+        const clamped = Math.min(dayNum, daysInMonth);
+        const iso = `${selY}-${String(selM).padStart(2, '0')}-${String(clamped).padStart(2, '0')}`;
+        const cur = c.data.currency || 'TRY';
+        const tlDebt = convertUnitToTRY(c.data.debt, cur);
+        pushEntry(iso, {
+          group: 'payments',
+          icon: cur === 'GOLD_GR' ? '🪙' : (cur === 'USD' ? '💵' : '💳'),
+          label: `${c.data.name}`,
+          typeLabel: `Son Ödeme (${formatTRY(tlDebt)})`,
+          badge: 'Ödeme',
+          chipClass: 'bg-rose-100 text-rose-800 border-rose-200',
+          pillClass: 'bg-rose-100 text-rose-700',
+          targetTab: 'finance'
+        });
+      });
+
+      allRecords.filter(r => r.module === 'fin_subs').forEach(s => {
+        const dayNum = Number(s.data.day);
+        if (!dayNum) return;
+        const clamped = Math.min(dayNum, daysInMonth);
+        const iso = `${selY}-${String(selM).padStart(2, '0')}-${String(clamped).padStart(2, '0')}`;
+        const isPaid = (s.data.paidMonths || []).includes(dashMasterCalMonth);
+        pushEntry(iso, {
+          group: 'payments',
+          icon: s.data.icon || '🔄',
+          label: s.data.name,
+          typeLabel: `Abonelik • ${formatTRY(s.data.amount)}`,
+          badge: isPaid ? 'Ödendi' : 'Abonelik',
+          chipClass: isPaid ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-rose-100 text-rose-800 border-rose-200',
+          pillClass: isPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700',
+          targetTab: 'finance'
+        });
+      });
+
+      allRecords.filter(r => r.module === 'finance' && r.data.type === 'expected').forEach(f => {
+        const iso = f.data.isoDate || '';
+        pushEntry(iso, {
+          group: 'payments',
+          icon: resolveItemIcon(f.data, '⏳'),
+          label: f.data.desc,
+          typeLabel: `Planlı Gider • ${formatTRY(f.data.amount)}`,
+          badge: 'Planlı',
+          chipClass: 'bg-rose-100 text-rose-800 border-rose-200',
+          pillClass: 'bg-rose-100 text-rose-700',
+          targetTab: 'finance'
+        });
+      });
+
+      // 2. ETKİNLİKLER & ÖZEL GÜNLER (Tek seferlik + Her Yıl / Her Ay tekrarlayanlar)
+      allRecords.filter(r => r.module === 'events').forEach(ev => {
+        const d = ev.data;
+        if (!d.date) return;
+        const repeatMode = d.repeat || (d.type === 'Özel Gün' ? 'yearly' : 'none');
+        const [origY, origM, origD] = d.date.split('-').map(Number);
+        let isoForSelMonth = null;
+
+        if (repeatMode === 'yearly') {
+          if (origM === selM) {
+            const clamped = Math.min(origD, daysInMonth);
+            isoForSelMonth = `${selY}-${String(selM).padStart(2, '0')}-${String(clamped).padStart(2, '0')}`;
+          }
+        } else if (repeatMode === 'monthly') {
+          const clamped = Math.min(origD, daysInMonth);
+          isoForSelMonth = `${selY}-${String(selM).padStart(2, '0')}-${String(clamped).padStart(2, '0')}`;
+        } else {
+          isoForSelMonth = d.date;
+        }
+
+        if (isoForSelMonth) {
+          const fallback = d.type === 'Özel Gün' ? '🎂' : (d.type === 'Aidat/Ödeme' ? '💳' : '📅');
+          const isPayEv = d.type === 'Aidat/Ödeme';
+          pushEntry(isoForSelMonth, {
+            group: isPayEv ? 'payments' : 'events',
+            icon: resolveItemIcon(d, fallback),
+            label: d.title,
+            typeLabel: `${d.type}${d.time ? ' • ' + d.time : ''}`,
+            badge: d.type === 'Özel Gün' ? 'Özel Gün' : 'Etkinlik',
+            chipClass: isPayEv ? 'bg-rose-100 text-rose-800 border-rose-200' : 'bg-purple-100 text-purple-800 border-purple-200',
+            pillClass: isPayEv ? 'bg-rose-100 text-rose-700' : 'bg-purple-100 text-purple-700',
+            targetTab: 'calendar'
+          });
+        }
+      });
+
+      // 3. GÖREVLER (Vade tarihi bu ayda olanlar)
+      allRecords.filter(r => r.module === 'tasks' && r.data.due).forEach(t => {
+        pushEntry(t.data.due, {
+          group: 'tasks',
+          icon: resolveItemIcon(t.data, '✅'),
+          label: t.data.title,
+          typeLabel: `Görev (${t.data.project || 'Genel'})`,
+          badge: t.data.done ? 'Bitti' : 'Görev',
+          chipClass: t.data.done ? 'bg-slate-100 text-slate-500 line-through border-slate-200' : 'bg-indigo-100 text-indigo-800 border-indigo-200',
+          pillClass: 'bg-indigo-100 text-indigo-700',
+          targetTab: 'tasks'
+        });
+      });
+
+      // 4. AYLIK HEDEFLER (İlgili ayda aktif hedefler ayın 1. günü ve ay sonu özetinde vurgulanır)
+      const monthGoals = allRecords.filter(r =>
+        r.module === 'goals' &&
+        r.data.period === 'monthly' &&
+        (!r.data.targetMonth || r.data.targetMonth === dashMasterCalMonth)
+      );
+      if (monthGoals.length > 0) {
+        const firstIso = `${selY}-${String(selM).padStart(2, '0')}-01`;
+        monthGoals.forEach(g => {
+          const pct = Math.min(100, Math.max(0, Number(g.data.progress || 0)));
+          pushEntry(firstIso, {
+            group: 'tasks',
+            icon: resolveItemIcon(g.data, '🎯'),
+            label: `${g.data.title} (%${pct})`,
+            typeLabel: `Aylık Hedef • ${g.data.category || ''}`,
+            badge: `%${pct}`,
+            chipClass: 'bg-amber-100 text-amber-900 border-amber-200',
+            pillClass: 'bg-amber-100 text-amber-800',
+            targetTab: 'goals'
+          });
+        });
+      }
+
+      // 5. ALIŞKANLIKLAR (Ay içinde tamamlanan yararlı / işaretlenen zararlı alışkanlıklar)
+      allRecords.filter(r => r.module === 'habits').forEach(h => {
+        const isBad = h.data.kind === 'bad';
+        const datesInMonth = (h.data.completedDates || []).filter(dt => dt.startsWith(dashMasterCalMonth));
+        datesInMonth.forEach(dt => {
+          pushEntry(dt, {
+            group: 'habits',
+            icon: resolveItemIcon(h.data, isBad ? '⚠️' : '🔥'),
+            label: h.data.name,
+            typeLabel: isBad ? 'Zararlı Alışkanlık Kaydı' : 'Yararlı Alışkanlık Tamamlandı',
+            badge: isBad ? 'Dikkat' : '✓',
+            chipClass: isBad ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-emerald-100 text-emerald-800 border-emerald-200',
+            pillClass: isBad ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700',
+            targetTab: 'goals'
+          });
+        });
+      });
+
+      // 6. SIFIR HARCAMA GÜNLERİ (No-Spend Challenge)
+      const noSpendRec = getNoSpendConfigRecord();
+      if (noSpendRec) {
+        (noSpendRec.data.dates || []).filter(dt => dt.startsWith(dashMasterCalMonth)).forEach(dt => {
+          pushEntry(dt, {
+            group: 'payments',
+            icon: '🏺',
+            label: 'Sıfır Harcama Günü',
+            typeLabel: 'No-Spend Challenge Başarısı',
+            badge: '0 ₺',
+            chipClass: 'bg-teal-100 text-teal-800 border-teal-200',
+            pillClass: 'bg-teal-100 text-teal-800',
+            targetTab: 'finance'
+          });
+        });
+      }
+
+      lastDashCalDayMap = dayMap;
+
+      // Takvim Hücrelerini Oluştur
+      let cells = Array(firstDayWeek).fill('<div class="min-h-[96px] rounded-2xl bg-slate-50/40 border border-slate-100/60"></div>');
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${selY}-${String(selM).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const entries = dayMap[iso] || [];
+        const isToday = iso === todayStr;
+
+        // Öncelik sırası: Ödemeler -> Etkinlikler -> Görev/Hedef -> Alışkanlıklar
+        const priority = { payments: 1, events: 2, tasks: 3, habits: 4 };
+        const sortedEntries = [...entries].sort((a, b) => (priority[a.group] || 9) - (priority[b.group] || 9));
+
+        const visibleChips = sortedEntries.slice(0, 3).map(item => `
+          <div class="px-1.5 py-0.5 rounded-md border text-[10px] font-bold truncate flex items-center gap-1 ${item.chipClass}">
+            <span class="flex-shrink-0">${item.icon}</span>
+            <span class="truncate">${item.label}</span>
+          </div>
+        `).join('');
+
+        const extraCount = sortedEntries.length - 3;
+        const extraBadge = extraCount > 0
+          ? `<div class="text-[10px] font-extrabold text-indigo-600 pl-1">+${extraCount} kayıt daha</div>`
+          : '';
+
+        const cellBg = isToday
+          ? 'bg-indigo-50/70 border-indigo-500 ring-2 ring-indigo-500/30'
+          : (sortedEntries.length > 0 ? 'bg-white border-slate-200/90 hover:border-indigo-300' : 'bg-slate-50/60 border-slate-100 hover:bg-white');
+
+        cells.push(`
+          <div onclick="openDashMasterCalDayDetail('${iso}')" class="min-h-[96px] p-2 rounded-2xl border ${cellBg} flex flex-col justify-between cursor-pointer transition group">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-extrabold ${isToday ? 'w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center' : 'text-slate-700 group-hover:text-indigo-700'}">${d}</span>
+              ${sortedEntries.length > 0 ? `<span class="text-[10px] font-bold text-slate-400">${sortedEntries.length}</span>` : ''}
+            </div>
+            <div class="space-y-1 flex-1 overflow-hidden">
+              ${visibleChips}
+              ${extraBadge}
+            </div>
+          </div>
+        `);
+      }
+
+      gridEl.innerHTML = cells.join('');
+    }
+
+    updateDashboardGreetingHeader();
     updateMarketRateBadges();
     fetchLiveMarketRates(false);
     initAuth();
