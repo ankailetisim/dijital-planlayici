@@ -2711,13 +2711,26 @@
     // 2. AKILLI OTOMATİK SİMGE ALGILAMA & MANUEL SEÇİCİ MOTORU
     // =========================================================================
     const KEYWORD_ICONS = [
-      // Özel Günler & İlişki
+      // 1. ÖNCELİKLİ SPESİFİK TEMİZLİK, KAĞIT ÜRÜNLERİ & KİŞİSEL BAKIM (Genel kelimelerden önce!)
+      { icon: '🧻', keys: ['tuvalet kağıdı', 'tuvalet kagidi', 'kağıt havlu', 'kagit havlu', 'rulo havlu', 'peçete', 'pecete', 'kağıt mendil', 'kagit mendil', 'kutu mendil'] },
+      { icon: '🫧', keys: ['ıslak mendil', 'islak mendil', 'ıslak havlu', 'islak havlu', 'yüzey temizlik havlusu', 'yuzey temizlik havlusu', 'temizlik havlusu', 'yüzey mendili', 'cep mendili'] },
+      { icon: '🧴', keys: ['yüzey temizleyici', 'yuzey temizleyici', 'camsil', 'cam temizleyici', 'yağ çözücü', 'yag cozucu', 'kireç çözücü', 'kirec cozucu', 'çamaşır suyu', 'camasir suyu', 'yumuşatıcı', 'yumusatici', 'sıvı sabun', 'sivi sabun', 'şampuan', 'sampuan', 'saç kremi', 'duş jeli', 'dus jeli', 'deodorant', 'parfüm', 'el kremi', 'nemlendirici', 'güneş kremi', 'losyon', 'kozmetik'] },
+      { icon: '🫧', keys: ['deterjan', 'bulaşık tableti', 'bulasik tableti', 'bulaşık deterjanı', 'çamaşır deterjanı', 'parlatıcı', 'köpük', 'jel kapsül'] },
+      { icon: '🧽', keys: ['bulaşık süngeri', 'bulasik sungeri', 'sünger', 'sunger', 'mikrofiber bez', 'temizlik bezi', 'bez', 'tel', 'ovma'] },
+      { icon: '🗑️', keys: ['çöp poşeti', 'cop poseti', 'çöp torbası', 'cop torbasi', 'buzdolabı poşeti', 'kilitli poşet'] },
+      { icon: '🎞️', keys: ['streç film', 'strec film', 'alüminyum folyo', 'folyo', 'pişirme kağıdı', 'yağlı kağıt'] },
+      { icon: '🧼', keys: ['katı sabun', 'kalıp sabun', 'sabun', 'el sabunu', 'arap sabunu'] },
+      { icon: '🪥', keys: ['diş macunu', 'dis macunu', 'diş fırçası', 'dis fircasi', 'ağız bakım', 'agiz bakim', 'diş ipi', 'ağız suyu'] },
+      { icon: '🪒', keys: ['tıraş', 'tiras', 'jilet', 'tıraş köpüğü', 'tıraş bıçağı', 'ağda', 'epilasyon'] },
+      { icon: '🩹', keys: ['pamuk', 'kulak çubuğu', 'yara bandı', 'hijyenik ped', 'ped', 'günlük ped', 'bebek bezi'] },
+
+      // 2. ÖZEL GÜNLER & İLİŞKİ
       { icon: '🎂', keys: ['doğum günü', 'dogum gunu', 'yaş günü', 'pasta', 'kutlama', 'parti'] },
       { icon: '💍', keys: ['evlilik', 'yıl dönümü', 'yil donumu', 'nişan', 'düğün', 'nikah', 'sevgililer'] },
       { icon: '🎁', keys: ['hediye', 'sürpriz', 'paket'] },
       { icon: '👶', keys: ['bebek', 'çocuk', 'okul', 'veli', 'karne'] },
 
-      // Spor, Sağlık & Alışkanlıklar
+      // 3. SPOR, SAĞLIK & ALIŞKANLIKLAR
       { icon: '🏋️', keys: ['egzersiz', 'spor', 'fitness', 'antrenman', 'kas', 'ağırlık', 'salon'] },
       { icon: '🏃', keys: ['koşu', 'yürüyüş', 'adım', 'maraton', 'tempolu'] },
       { icon: '🧘', keys: ['yoga', 'pilates', 'meditasyon', 'esneme', 'nefes', 'fizik tedavi'] },
@@ -2731,21 +2744,7 @@
       { icon: '🍔', keys: ['fast food', 'hamburger', 'pizza', 'döner', 'kızartma', 'gece yemeği', 'aşırı yemek'] },
       { icon: '📱', keys: ['sosyal medya', 'telefon', 'ekran', 'oyun'] },
 
-      // İş, Finans & Ev
-      { icon: '💼', keys: ['toplantı', 'iş', 'sunum', 'proje', 'müşteri', 'görüşme', 'ofis', 'mesai'] },
-      { icon: '💳', keys: ['fatura', 'aidat', 'kira', 'kredi', 'banka', 'ödeme', 'vergi', 'taksit', 'bütçe', 'kart'] },
-      { icon: '💰', keys: ['birikim', 'maaş', 'yatırım', 'altın', 'dolar', 'para', 'tasarruf'] },
-      { icon: '📄', keys: ['ehliyet', 'pasaport', 'sigorta', 'kasko', 'belge', 'evrak', 'noter', 'kimlik'] },
-      { icon: '✈️', keys: ['uçak', 'seyahat', 'tatil', 'gezi', 'otel', 'bavul', 'havalimanı', 'kaçamak'] },
-      { icon: '🚗', keys: ['araba', 'araç', 'lastik', 'bakım', 'yakıt', 'benzin', 'servis', 'sanayi', 'taksi'] },
-      { icon: '🧹', keys: ['temizlik', 'süpür', 'sil', 'toz', 'banyo', 'mutfak', 'cam', 'düzenle'] },
-      { icon: '🧺', keys: ['çamaşır', 'ütü', 'çarşaf', 'yıkama', 'kurutma'] },
-      { icon: '🌱', keys: ['bitki', 'çiçek', 'sula', 'bahçe', 'saksı'] },
-      { icon: '🛠️', keys: ['tamir', 'tadilat', 'boya', 'usta', 'montaj', 'ampul', 'filtre'] },
-      { icon: '🎬', keys: ['sinema', 'film', 'tiyatro', 'konser', 'dizi', 'etkinlik', 'netflix', 'spotify', 'youtube'] },
-      { icon: '🍽️', keys: ['yemek', 'akşam yemeği', 'kahvaltı', 'restoran', 'brunch', 'öğle', 'buluşma'] },
-
-      // Meyveler (Her birine özel simge!)
+      // 4. MEYVELER (Her birine özel simge!)
       { icon: '🍊', keys: ['mandalina', 'portakal', 'greyfurt', 'turunç'] },
       { icon: '🍋', keys: ['limon'] },
       { icon: '🍌', keys: ['muz'] },
@@ -2761,7 +2760,7 @@
       { icon: '🥑', keys: ['avokado'] },
       { icon: '🍍', keys: ['ananas'] },
 
-      // Sebzeler & Yeşillikler (Her birine özel simge!)
+      // 5. SEBZELER & YEŞİLLİKLER (Her birine özel simge!)
       { icon: '🥕', keys: ['havuç', 'turp'] },
       { icon: '🥔', keys: ['patates', 'yer elması'] },
       { icon: '🧅', keys: ['soğan', 'arpacık'] },
@@ -2775,64 +2774,73 @@
       { icon: '🥬', keys: ['ıspanak', 'marul', 'roka', 'maydanoz', 'dereotu', 'nane', 'tere', 'semizotu', 'lahana', 'pırasa', 'kereviz', 'yeşillik'] },
       { icon: '🍅', keys: ['domates', 'çeri', 'sebze', 'meyve'] },
 
-      // Et, Tavuk, Balık & Şarküteri
+      // 6. ET, TAVUK, BALIK & ŞARKÜTERİ
       { icon: '🍗', keys: ['tavuk', 'kanat', 'baget', 'göğüs', 'hindi', 'piliç'] },
       { icon: '🐟', keys: ['balık', 'somon', 'hamsi', 'çipura', 'levrek', 'ton balığı', 'karides'] },
       { icon: '🥩', keys: ['et', 'kıyma', 'kuşbaşı', 'bonfile', 'antrikot', 'köfte', 'sucuk', 'salam', 'sosis', 'pastırma', 'kavurma'] },
 
-      // Süt Ürünleri, Kahvaltılık & Yumurta
+      // 7. SÜT ÜRÜNLERİ, KAHVALTILIK & YUMURTA
       { icon: '🥚', keys: ['yumurta'] },
       { icon: '🥛', keys: ['süt', 'yoğurt', 'ayran', 'kefir', 'krema', 'kaymak'] },
-      { icon: '🧀', keys: ['peynir', 'kaşar', 'beyaz peynir', 'lor', 'labne', 'tereyağı', 'margarin', 'kahvaltılık'] },
-      { icon: '🫒', keys: ['zeytin', 'zeytinyağı'] },
+      { icon: '🧈', keys: ['tereyağı', 'tereyagi', 'margarin'] },
+      { icon: '🧀', keys: ['peynir', 'kaşar', 'beyaz peynir', 'lor', 'labne', 'kahvaltılık'] },
+      { icon: '🫒', keys: ['zeytin', 'zeytinyağı', 'zeytinyagi', 'sıvı yağ', 'ayçiçek yağı'] },
       { icon: '🍯', keys: ['bal', 'reçel', 'pekmez', 'tahin', 'helva'] },
 
-      // Fırın & Unlu Mamuller
+      // 8. FIRIN & UNLU MAMULLER
       { icon: '🥨', keys: ['simit', 'kraker', 'galeta'] },
       { icon: '🥐', keys: ['kruvasan', 'poğaça', 'açma', 'börek', 'yufka'] },
       { icon: '🥖', keys: ['ekmek', 'lavaş', 'bazlama', 'un', 'maya'] },
 
-      // Temel Gıda & Bakliyat
-      { icon: '🍚', keys: ['pirinç', 'bulgur', 'makarna', 'erişte', 'şehriye', 'kuskus'] },
+      // 9. TEMEL GIDA & BAKLİYAT
+      { icon: '🍝', keys: ['makarna', 'erişte', 'şehriye', 'kuskus', 'noodle'] },
+      { icon: '🍚', keys: ['pirinç', 'bulgur'] },
       { icon: '🫘', keys: ['mercimek', 'nohut', 'fasulye', 'barbunya', 'bakliyat'] },
-      { icon: '🥫', keys: ['salça', 'konserve', 'sos', 'ketçap', 'mayonez', 'sirke', 'tuz', 'baharat'] },
+      { icon: '🥫', keys: ['salça', 'konserve', 'sos', 'ketçap', 'mayonez', 'sirke', 'tuz', 'baharat', 'şeker'] },
 
-      // İçecek, Çay & Kahve
+      // 10. İÇECEK, ÇAY & KAHVE
       { icon: '☕', keys: ['kahve', 'türk kahvesi', 'filtre kahve', 'nescafe', 'espresso'] },
       { icon: '🫖', keys: ['çay', 'ıhlamur', 'adaçayı', 'bitki çayı'] },
       { icon: '🧃', keys: ['meyve suyu', 'limonata', 'soğuk çay', 'ice tea', 'şalgam'] },
-      { icon: '🥤', keys: ['su', 'maden suyu', 'soda', 'kola', 'gazoz'] },
+      { icon: '🥤', keys: ['maden suyu', 'soda', 'kola', 'gazoz', 'su'] },
 
-      // Atıştırmalık, Kuruyemiş & Tatlı
+      // 11. ATIŞTIRMALIK, KURUYEMİŞ & TATLI
       { icon: '🥜', keys: ['kuruyemiş', 'fındık', 'fıstık', 'ceviz', 'badem', 'kaju', 'çekirdek', 'leblebi'] },
       { icon: '🍪', keys: ['bisküvi', 'kurabiye', 'kek', 'gofret'] },
       { icon: '🍦', keys: ['dondurma'] },
-      { icon: '🍫', keys: ['çikolata', 'cips', 'abur cubur', 'tatlı', 'şeker', 'lokum'] },
+      { icon: '🍫', keys: ['çikolata', 'cips', 'abur cubur', 'tatlı', 'lokum'] },
 
-      // Temizlik & Kişisel Bakım
-      { icon: '🧻', keys: ['tuvalet kağıdı', 'kağıt havlu', 'peçete', 'ıslak mendil'] },
-      { icon: '🫧', keys: ['deterjan', 'çamaşır suyu', 'yumuşatıcı', 'bulaşık', 'yüzey temizleyici', 'camsil', 'sabun'] },
-      { icon: '🧼', keys: ['çöp poşeti', 'sünger', 'bez', 'streç', 'folyo'] },
-      { icon: '🪥', keys: ['diş macunu', 'diş fırçası', 'ağız bakım'] },
-      { icon: '🧴', keys: ['şampuan', 'saç kremi', 'duş jeli', 'deodorant', 'parfüm', 'krem', 'pamuk', 'tıraş', 'kozmetik'] }
+      // 12. GENEL EV, İŞ & FİNANS
+      { icon: '💼', keys: ['toplantı', 'iş', 'sunum', 'proje', 'müşteri', 'görüşme', 'ofis', 'mesai'] },
+      { icon: '💳', keys: ['fatura', 'aidat', 'kira', 'kredi', 'banka', 'ödeme', 'vergi', 'taksit', 'bütçe', 'kart'] },
+      { icon: '💰', keys: ['birikim', 'maaş', 'yatırım', 'altın', 'dolar', 'para', 'tasarruf'] },
+      { icon: '📄', keys: ['ehliyet', 'pasaport', 'sigorta', 'kasko', 'belge', 'evrak', 'noter', 'kimlik'] },
+      { icon: '✈️', keys: ['uçak', 'seyahat', 'tatil', 'gezi', 'otel', 'bavul', 'havalimanı', 'kaçamak'] },
+      { icon: '🚗', keys: ['araba', 'araç', 'lastik', 'bakım', 'yakıt', 'benzin', 'servis', 'sanayi', 'taksi'] },
+      { icon: '🧹', keys: ['temizlik', 'süpür', 'sil', 'toz', 'banyo', 'mutfak', 'cam', 'düzenle'] },
+      { icon: '🧺', keys: ['çamaşır', 'ütü', 'çarşaf', 'yıkama', 'kurutma'] },
+      { icon: '🌱', keys: ['bitki', 'çiçek', 'sula', 'bahçe', 'saksı'] },
+      { icon: '🛠️', keys: ['tamir', 'tadilat', 'boya', 'usta', 'montaj', 'ampul', 'filtre'] },
+      { icon: '🎬', keys: ['sinema', 'film', 'tiyatro', 'konser', 'dizi', 'etkinlik', 'netflix', 'spotify', 'youtube'] },
+      { icon: '🍽️', keys: ['yemek', 'akşam yemeği', 'kahvaltı', 'restoran', 'brunch', 'öğle', 'buluşma'] }
     ];
 
     const MANUAL_ICON_CHOICES = [
+      // Temizlik, Kağıt & Kişisel Bakım
+      '🧻', '🫧', '🧴', '🧽', '🗑️', '🎞️', '🧼', '🪥', '🪒', '🩹', '🧹', '🧺',
       // Meyve & Sebze & Manav
       '🍊', '🍋', '🍌', '🍎', '🍐', '🍓', '🍉', '🍈', '🍇', '🍒', '🍑', '🥝', '🥑', '🍍',
       '🥕', '🥔', '🧅', '🧄', '🥒', '🌶️', '🍆', '🌽', '🍄', '🥦', '🥬', '🍅',
       // Kahvaltılık, Et, Fırın & Gıda
-      '🥚', '🥛', '🧀', '🫒', '🍯', '🥩', '🍗', '🐟', '🥖', '🥨', '🥐', '🍚', '🫘', '🥫',
+      '🥚', '🥛', '🧈', '🧀', '🫒', '🍯', '🥩', '🍗', '🐟', '🥖', '🥨', '🥐', '🍝', '🍚', '🫘', '🥫',
       // İçecek & Atıştırmalık
-      '☕', '🫖', '🥤', '🧃', '🥜', '🍫', '🍪', '🍦', '🍔', '🍽️',
-      // Temizlik & Kişisel Bakım
-      '🧻', '🫧', '🧼', '🪥', '🧴', '🛒',
+      '☕', '🫖', '🥤', '🧃', '🥜', '🍫', '🍪', '🍦', '🍔', '🍽️', '🛒',
       // Özel Gün, Spor, Sağlık & Yaşam
       '🎂', '💍', '🎁', '🎉', '❤️', '👶', '👨‍👩‍👧',
       '🏋️', '🏃', '🧘', '🚴', '🏊', '💧', '🥗',
       '📚', '💻', '💼', '🎯', '🏆', '⏰', '📅',
       '🩺', '🦷', '💊', '🧠', '😴', '🌿', '🌱',
-      '💳', '💰', '🏠', '🧹', '🧺', '🛠️', '📄',
+      '💳', '💰', '🏠', '🛠️', '📄',
       '✈️', '🚗', '🏖️', '🎬', '📞', '💨', '📱'
     ];
 
@@ -4636,8 +4644,24 @@
       { id: 'def_yogurt', name: 'Yoğurt', aisle: 'Süt, Kahvaltılık & Yumurta', price: 65, icon: '🥛', isDefault: true },
       { id: 'def_domates', name: '1 kg Domates', aisle: 'Meyve & Sebze (Manav)', price: 45, icon: '🍅', isDefault: true },
       { id: 'def_kahve', name: 'Türk Kahvesi', aisle: 'İçecek, Çay & Kahve', price: 55, icon: '☕', isDefault: true },
-      { id: 'def_pecete', name: 'Kağıt Havlu', aisle: 'Temizlik & Ev Gereçleri', price: 120, icon: '🧼', isDefault: true }
+      { id: 'def_pecete', name: 'Kağıt Havlu', aisle: 'Temizlik & Ev Gereçleri', price: 120, icon: '🧻', isDefault: true }
     ];
+
+    let hiddenDefaultFreqIds = JSON.parse(localStorage.getItem('planner_hidden_default_freqs') || '[]');
+
+    async function removeFrequentTemplate(id, isDefault = false) {
+      if (isDefault) {
+        if (!hiddenDefaultFreqIds.includes(id)) {
+          hiddenDefaultFreqIds.push(id);
+          localStorage.setItem('planner_hidden_default_freqs', JSON.stringify(hiddenDefaultFreqIds));
+        }
+        renderAll();
+        triggerAppNotification('task', 'Hazır Şablon Kaldırıldı', 'Sık alınanlar çekmecesinden gizlendi.', false);
+      } else {
+        await deleteRecord(id);
+        triggerAppNotification('task', 'Şablon Silindi', 'Sık alınan ürün şablonu kalıcı olarak silindi.', false);
+      }
+    }
 
     function toggleFrequentAddBox() {
       document.getElementById('freq-add-box').classList.toggle('hidden');
@@ -6538,28 +6562,31 @@
         name: r.data.name,
         aisle: r.data.aisle,
         price: Number(r.data.price || 0),
-        icon: r.data.icon || detectSmartIcon(r.data.name, r.data.aisle, '🛒'),
+        icon: detectSmartIcon(r.data.name, r.data.aisle, r.data.icon || '🛒'),
         isDefault: false
       }));
-      const combinedFreqs = [...customFreqs, ...DEFAULT_FREQUENT_TEMPLATES];
+      const visibleDefaults = DEFAULT_FREQUENT_TEMPLATES.filter(d => !hiddenDefaultFreqIds.includes(d.id));
+      const combinedFreqs = [...customFreqs, ...visibleDefaults];
       const activeNamesSet = new Set(unbought.map(u => (u.data.item || '').toLocaleLowerCase('tr-TR').trim()));
 
       const freqDrawerEl = document.getElementById('frequent-items-drawer');
       if (freqDrawerEl) {
         freqDrawerEl.innerHTML = combinedFreqs.map(fq => {
           const alreadyInList = activeNamesSet.has(fq.name.toLocaleLowerCase('tr-TR').trim());
+          const safeName = fq.name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+          const safeAisle = fq.aisle.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
           return `
             <div class="inline-flex items-center rounded-xl border ${alreadyInList ? 'border-emerald-200 bg-emerald-50/70 text-emerald-800' : 'border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/50 text-slate-700'} text-xs font-bold transition shadow-2xs">
-              <button type="button" onclick="quickRebuyItem('${fq.name.replace(/'/g, "\'")}', '${fq.aisle.replace(/'/g, "\'")}', ${fq.price}, '${fq.icon}')" class="px-3 py-1.5 flex items-center gap-1.5">
+              <button type="button" onclick="quickRebuyItem('${safeName}', '${safeAisle}', ${fq.price}, '${fq.icon}')" class="pl-3 pr-2 py-1.5 flex items-center gap-1.5">
                 <span>${fq.icon}</span>
                 <span>${fq.name}</span>
                 ${fq.price > 0 ? `<span class="text-[10px] opacity-70">(${fq.price}₺)</span>` : ''}
                 <span class="text-[11px] font-extrabold ${alreadyInList ? 'text-emerald-600' : 'text-indigo-600'}">${alreadyInList ? '✓' : '+'}</span>
               </button>
-              ${!fq.isDefault ? `<button type="button" onclick="deleteRecord('${fq.id}')" title="Şablonu Sil" class="pr-2 pl-1 text-slate-300 hover:text-rose-500">✕</button>` : ''}
+              <button type="button" onclick="event.stopPropagation(); removeFrequentTemplate('${fq.id}', ${fq.isDefault})" title="Şablonu Sil" class="pr-2.5 pl-1.5 py-1.5 border-l border-slate-100 text-slate-400 hover:text-rose-600 hover:bg-rose-50/80 rounded-r-xl transition">✕</button>
             </div>
           `;
-        }).join('');
+        }).join('') || '<p class="text-xs text-slate-400">Sık alınanlar çekmecesi boş. Yukarıdaki "+ Sık Alınan Şablon Ekle" butonundan yeni ürün ekleyebilirsiniz.</p>';
       }
 
       const LEGACY_AISLE_MAP = {
@@ -6583,7 +6610,7 @@
             </div>
             <div class="space-y-2">
               ${items.map(i => {
-                const icon = resolveItemIcon(i.data, '🛒');
+                const icon = (i.data.icon && i.data.icon !== 'auto' && i.data.icon !== '🧹' && i.data.icon !== '🧼') ? i.data.icon : detectSmartIcon(i.data.item, i.data.aisle, i.data.icon || '🛒');
                 const itemPrice = Number(i.data.price || 0);
                 return `
                   <div class="flex items-center justify-between gap-2 text-sm py-0.5">
