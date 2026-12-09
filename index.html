@@ -208,8 +208,8 @@
         <button onclick="switchTab('home_care')" data-tab="home_care" title="Ev, Erzak & Belgeler" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
           <i data-lucide="sparkles" class="w-5 h-5 flex-shrink-0"></i> <span class="sidebar-label">Ev, Erzak & Belgeler</span>
         </button>
-        <button onclick="switchTab('health_travel')" data-tab="health_travel" title="Sağlık & Seyahat" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
-          <i data-lucide="heart-pulse" class="w-5 h-5 flex-shrink-0"></i> <span class="sidebar-label">Sağlık & Seyahat</span>
+        <button onclick="switchTab('health_travel')" data-tab="health_travel" title="Sağlık & İlaç Takibi" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <i data-lucide="heart-pulse" class="w-5 h-5 flex-shrink-0"></i> <span class="sidebar-label">Sağlık & İlaç Takibi</span>
         </button>
         <button onclick="switchTab('media_club')" data-tab="media_club" title="Medya & Kültür Kulübü" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
           <i data-lucide="clapperboard" class="w-5 h-5 flex-shrink-0"></i> <span class="sidebar-label">Medya & Kültür Kulübü</span>
@@ -1607,35 +1607,149 @@
         </div>
       </section>
 
-      <!-- 9. SAĞLIK & SEYAHAT PLANLAYICI -->
+      <!-- 9. SAĞLIK & İLAÇ TAKİBİ -->
       <section id="tab-health_travel" class="tab-content hidden space-y-6">
-        <div>
-          <h2 class="text-2xl font-extrabold text-slate-800">Sağlık, İlaç Takibi & Seyahat Planları</h2>
-          <p class="text-sm text-slate-500">Takviye/ilaç saatleri ve ortak tatil/bavul hazırlıkları</p>
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-800">Sağlık & İlaç Takibi</h2>
+            <p class="text-sm text-slate-500">Günlük ilaç/takviye doz onayı, kutu stok sayacı, su/fizik tedavi takibi ve doktor kontrol notları</p>
+          </div>
+          <!-- Kişi Filtresi -->
+          <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl w-fit">
+            <button type="button" onclick="setHealthOwnerFilter('all')" data-howner="all" class="health-owner-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-2xs transition">Tümü</button>
+            <button type="button" onclick="setHealthOwnerFilter('Ben')" data-howner="Ben" class="health-owner-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">👤 Ben</button>
+            <button type="button" onclick="setHealthOwnerFilter('Eşim')" data-howner="Eşim" class="health-owner-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">💜 Eşim</button>
+            <button type="button" onclick="setHealthOwnerFilter('Ortak')" data-howner="Ortak" class="health-owner-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">🏠 Ortak</button>
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="glass-card p-6 space-y-4">
-            <h3 class="font-bold text-slate-800">İlaç & Takviye Çizelgesi</h3>
-            <div class="grid grid-cols-3 gap-2">
-              <input type="text" id="med-name" placeholder="İlaç/Vitamin" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-              <input type="text" id="med-dose" placeholder="Doz (1 Tablet)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-              <input type="text" id="med-time" placeholder="Saat / Not" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+          <!-- SOL KOLON: İLAÇ & TAKVİYE ÇİZELGESİ (DOZ ONAYI & STOK SAYACI) -->
+          <div class="glass-card p-6 space-y-4 border-t-4 border-teal-600">
+            <div class="flex items-center justify-between">
+              <h3 class="font-extrabold text-slate-800 flex items-center gap-2">
+                <i data-lucide="pill" class="w-4 h-4 text-teal-600"></i> İlaç & Takviye Çizelgesi
+              </h3>
+              <span id="meds-today-progress-badge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800">0 / 0 Alındı</span>
             </div>
-            <button onclick="addMed()" class="w-full py-2 bg-teal-600 text-white font-bold rounded-xl text-sm">Takviye Ekle</button>
-            <div id="meds-list" class="divide-y divide-slate-100 text-sm"></div>
+
+            <div class="p-4 rounded-2xl bg-teal-50/50 border border-teal-100 space-y-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input type="text" id="med-name" onkeydown="if(event.key==='Enter') addMed()" placeholder="İlaç / Vitamin Adı (Örn: Magnezyum, D3)" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold" />
+                <input type="text" id="med-dose" placeholder="Doz & Kullanım (Örn: 1 Tablet • Tok)" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <select id="med-slot" class="px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-teal-900">
+                  <option value="Sabah">🌅 Sabah</option>
+                  <option value="Öğle">☀️ Öğle</option>
+                  <option value="Akşam">🌆 Akşam</option>
+                  <option value="Gece">🌙 Gece</option>
+                </select>
+                <input type="text" id="med-time" placeholder="Saat (Örn: 09:00)" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                <input type="number" min="0" id="med-stock" placeholder="Kutu Stok (Örn: 30)" title="Kutuda kalan tablet/kapsül sayısı" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold" />
+                <select id="med-owner" class="px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold">
+                  <option value="Ben">👤 Ben</option>
+                  <option value="Eşim">💜 Eşim</option>
+                  <option value="Ortak">🏠 Ortak</option>
+                </select>
+              </div>
+              <button onclick="addMed()" class="w-full py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl text-xs shadow-2xs transition">İlaç / Takviye Ekle</button>
+            </div>
+
+            <div id="meds-list" class="space-y-3 text-sm"></div>
           </div>
 
-          <div class="glass-card p-6 space-y-4">
-            <h3 class="font-bold text-slate-800">Ortak Seyahat & Kaçamak Planı</h3>
-            <div class="grid grid-cols-2 gap-2">
-              <input type="text" id="trv-dest" placeholder="Rota (Örn: Kapadokya)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-              <input type="text" id="trv-dates" placeholder="Tarih Aralığı" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-              <input type="text" id="trv-budget" placeholder="Tahmini Bütçe (₺)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-              <input type="text" id="trv-pack" placeholder="Bavul / Kontrol Notu" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          <!-- SAĞ KOLON: GÜNLÜK SU & FİZİK TEDAVİ TAKİBİ + DOKTOR KONTROL & ÖLÇÜM GÜNLÜĞÜ -->
+          <div class="space-y-6">
+            <!-- 1) Günlük Su Tüketimi & Fizik Tedavi / Egzersiz Hızlı Kartı -->
+            <div class="glass-card p-6 space-y-4 border-t-4 border-sky-500">
+              <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-slate-800 flex items-center gap-2">
+                  <i data-lucide="droplets" class="w-4 h-4 text-sky-600"></i> Günlük Su & Fizik Tedavi / Egzersiz Takibi
+                </h3>
+                <button type="button" onclick="editDailyWaterTarget()" class="text-[11px] font-bold text-sky-700 hover:underline">Hedef Ayarla</button>
+              </div>
+
+              <!-- Su Sayacı -->
+              <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-100 space-y-3">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-sky-700">💧 BUGÜNKÜ SU TÜKETİMİ</p>
+                    <p id="water-today-lbl" class="text-xl font-extrabold text-sky-950 mt-0.5">0 ml / 2.500 ml</p>
+                  </div>
+                  <span id="water-today-pct" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-white text-sky-800 border border-sky-200">%0</span>
+                </div>
+                <div class="w-full h-2.5 bg-white rounded-full overflow-hidden">
+                  <div id="water-progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-blue-600 rounded-full transition-all" style="width: 0%"></div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" onclick="adjustTodayWater(250)" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs transition">+250 ml (1 Bardak)</button>
+                  <button type="button" onclick="adjustTodayWater(500)" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition">+500 ml (1 Şişe)</button>
+                  <button type="button" onclick="adjustTodayWater(-250)" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 font-bold text-xs transition">-250 ml</button>
+                </div>
+              </div>
+
+              <!-- Günlük Fizik Tedavi / Esneme Rutini Onayı -->
+              <div id="pt-routine-box" class="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-100 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-9 h-9 rounded-xl bg-white shadow-2xs flex items-center justify-center text-lg">🧘</span>
+                  <div>
+                    <p class="font-bold text-xs text-slate-800">Günlük Fizik Tedavi & Esneme Rutini</p>
+                    <p id="pt-routine-sub" class="text-[11px] text-slate-500">Bugün henüz tamamlanmadı</p>
+                  </div>
+                </div>
+                <button type="button" id="pt-routine-btn" onclick="toggleTodayPtRoutine()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">
+                  Tamamlandı İşaretle
+                </button>
+              </div>
             </div>
-            <button onclick="addTravel()" class="w-full py-2 bg-sky-600 text-white font-bold rounded-xl text-sm">Seyahat Planı Oluştur</button>
-            <div id="travel-list" class="space-y-3 text-sm"></div>
+
+            <!-- 2) Doktor Kontrolü, Tahlil & Sağlık Ölçüm Günlüğü -->
+            <div class="glass-card p-6 space-y-4 border-t-4 border-indigo-600">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="font-extrabold text-slate-800 flex items-center gap-2">
+                    <i data-lucide="stethoscope" class="w-4 h-4 text-indigo-600"></i> Doktor Kontrolü, Tahlil & Ölçüm Notları
+                  </h3>
+                  <p class="text-xs text-slate-500">Muayene sonuçları, tansiyon/kilo ölçümleri ve sonraki kontrol tarihleri</p>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-slate-50/90 border border-slate-200/80 space-y-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <select id="hlog-type" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-indigo-950">
+                    <option value="Doktor Kontrolü">🩺 Doktor Kontrolü</option>
+                    <option value="Kan Tahlili / Tetkik">🧪 Kan Tahlili / Tetkik</option>
+                    <option value="Tansiyon / Nabız">❤️ Tansiyon / Nabız</option>
+                    <option value="Kilo / Vücut Ölçümü">⚖️ Kilo / Vücut Ölçümü</option>
+                  </select>
+                  <input type="text" id="hlog-title" placeholder="Başlık / Değer (Örn: Ortopedi, 12/8, 78.5 kg)" class="sm:col-span-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold" />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <div>
+                    <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Kayıt Tarihi</label>
+                    <input type="date" id="hlog-date" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs" />
+                  </div>
+                  <div>
+                    <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Sonraki Kontrol (Ops.)</label>
+                    <input type="date" id="hlog-next-date" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs" />
+                  </div>
+                  <div>
+                    <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Kime Ait</label>
+                    <select id="hlog-owner" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold">
+                      <option value="Ben">👤 Ben</option>
+                      <option value="Eşim">💜 Eşim</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="flex gap-2">
+                  <input type="text" id="hlog-note" placeholder="Doktor notu, reçete özeti veya ölçüm açıklaması..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                  <button type="button" onclick="addHealthLog()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs transition whitespace-nowrap">Kaydet</button>
+                </div>
+              </div>
+
+              <div id="health-logs-list" class="space-y-2.5 text-sm"></div>
+            </div>
           </div>
         </div>
       </section>
@@ -6047,26 +6161,352 @@
       }).join('') || '<div class="lg:col-span-2 p-6 rounded-2xl border border-dashed border-slate-200 text-center text-xs text-slate-400">Henüz garanti veya servis kayıt kartı oluşturulmadı. Yukarıdaki formdan beyaz eşya, elektronik cihaz veya aracınızı PDF faturasıyla birlikte ekleyebilirsiniz.</div>';
     }
 
-    // --- SAĞLIK & SEYAHAT ---
+    // --- SAĞLIK & İLAÇ TAKİBİ ---
+    let activeHealthOwnerFilter = 'all';
+
+    function setHealthOwnerFilter(ownerVal) {
+      activeHealthOwnerFilter = ownerVal;
+      document.querySelectorAll('.health-owner-btn').forEach(btn => {
+        if (btn.dataset.howner === ownerVal) {
+          btn.className = 'health-owner-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-2xs transition';
+        } else {
+          btn.className = 'health-owner-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        }
+      });
+      renderHealthSection();
+    }
+
     async function addMed() {
       const name = document.getElementById('med-name').value.trim();
       const dose = document.getElementById('med-dose').value.trim();
+      const slot = document.getElementById('med-slot')?.value || 'Sabah';
       const time = document.getElementById('med-time').value.trim();
-      if (!name) return;
-      await insertRecord('health', { name, dose, time }, false);
+      const stockRaw = document.getElementById('med-stock')?.value;
+      const stock = (stockRaw !== '' && stockRaw !== null && stockRaw !== undefined) ? Math.max(0, parseInt(stockRaw, 10) || 0) : null;
+      const owner = document.getElementById('med-owner')?.value || 'Ben';
+      if (!name) return alert('Lütfen ilaç veya takviye adını giriniz.');
+
+      await insertRecord('health', {
+        name,
+        dose,
+        slot,
+        time,
+        stock,
+        owner,
+        takenDates: []
+      }, true);
+
       document.getElementById('med-name').value = '';
-      playEventSound('task');
+      document.getElementById('med-dose').value = '';
+      document.getElementById('med-time').value = '';
+      if (document.getElementById('med-stock')) document.getElementById('med-stock').value = '';
+      triggerAppNotification('task', 'İlaç / Takviye Eklendi', `${name} (${slot}) çizelgeye eklendi.`, false);
     }
 
-    async function addTravel() {
-      const dest = document.getElementById('trv-dest').value.trim();
-      const dates = document.getElementById('trv-dates').value.trim();
-      const budget = document.getElementById('trv-budget').value.trim();
-      const pack = document.getElementById('trv-pack').value.trim();
-      if (!dest) return;
-      await insertRecord('travel', { dest, dates, budget, pack }, true);
-      document.getElementById('trv-dest').value = '';
-      playEventSound('calendar');
+    async function toggleMedTakenToday(id) {
+      const rec = allRecords.find(r => r.id === id);
+      if (!rec) return;
+      const todayStr = getLocalTodayStr();
+      let takenDates = Array.isArray(rec.data.takenDates) ? [...rec.data.takenDates] : [];
+      let stock = (rec.data.stock !== null && rec.data.stock !== undefined && rec.data.stock !== '') ? Number(rec.data.stock) : null;
+
+      if (takenDates.includes(todayStr)) {
+        takenDates = takenDates.filter(d => d !== todayStr);
+        if (stock !== null) stock += 1;
+      } else {
+        takenDates.push(todayStr);
+        if (stock !== null && stock > 0) stock = Math.max(0, stock - 1);
+        playEventSound('task');
+        if (stock !== null && stock <= 5) {
+          triggerAppNotification('alert', '💊 İlaç / Takviye Stoğu Azaldı', `${rec.data.name} kutusunda ${stock} adet kaldı. Alışveriş listesine ekleyebilirsiniz.`, false);
+        }
+      }
+      await updateRecord(id, { ...rec.data, takenDates, stock });
+    }
+
+    async function adjustMedStock(id, delta) {
+      const rec = allRecords.find(r => r.id === id);
+      if (!rec) return;
+      const current = (rec.data.stock !== null && rec.data.stock !== undefined && rec.data.stock !== '') ? Number(rec.data.stock) : 0;
+      const nextStock = Math.max(0, current + delta);
+      await updateRecord(id, { ...rec.data, stock: nextStock });
+    }
+
+    async function sendMedToShoppingList(medName) {
+      await insertRecord('shopping', {
+        item: `${medName} (Eczane / Takviye)`,
+        aisle: 'Kişisel Bakım & Kozmetik',
+        price: 0,
+        checked: false,
+        icon: '💊'
+      }, true);
+      triggerAppNotification('shopping', 'Eczane İhtiyacı Sepete Eklendi', `${medName} Ortak Alışveriş Listesine eklendi.`, false);
+    }
+
+    function getTodayWellnessRecord() {
+      const todayStr = getLocalTodayStr();
+      return allRecords.find(r => r.module === 'health_daily' && r.data.date === todayStr);
+    }
+
+    async function adjustTodayWater(deltaMl) {
+      const todayStr = getLocalTodayStr();
+      const targetMl = Number(localStorage.getItem('planner_water_target_ml') || 2500);
+      const existing = getTodayWellnessRecord();
+      const curMl = existing ? Number(existing.data.waterMl || 0) : 0;
+      const nextMl = Math.max(0, curMl + deltaMl);
+      const ptDone = existing ? Boolean(existing.data.ptDone) : false;
+
+      if (existing) {
+        await updateRecord(existing.id, { date: todayStr, waterMl: nextMl, targetMl, ptDone });
+      } else {
+        await insertRecord('health_daily', { date: todayStr, waterMl: nextMl, targetMl, ptDone }, false);
+      }
+      if (deltaMl > 0) playEventSound('task');
+    }
+
+    function editDailyWaterTarget() {
+      const currentTarget = Number(localStorage.getItem('planner_water_target_ml') || 2500);
+      const valStr = prompt('Günlük su tüketim hedefiniz kaç ml olsun? (Örn: 2500 veya 3000):', currentTarget);
+      if (valStr === null) return;
+      const parsed = parseInt(valStr, 10);
+      if (parsed && parsed >= 500) {
+        localStorage.setItem('planner_water_target_ml', String(parsed));
+        renderHealthSection();
+      }
+    }
+
+    async function toggleTodayPtRoutine() {
+      const todayStr = getLocalTodayStr();
+      const targetMl = Number(localStorage.getItem('planner_water_target_ml') || 2500);
+      const existing = getTodayWellnessRecord();
+      const curMl = existing ? Number(existing.data.waterMl || 0) : 0;
+      const nextPt = existing ? !Boolean(existing.data.ptDone) : true;
+
+      if (existing) {
+        await updateRecord(existing.id, { date: todayStr, waterMl: curMl, targetMl, ptDone: nextPt });
+      } else {
+        await insertRecord('health_daily', { date: todayStr, waterMl: curMl, targetMl, ptDone: nextPt }, false);
+      }
+      if (nextPt) {
+        triggerAppNotification('task', '🧘 Günlük Rutin Tamamlandı!', 'Bugünkü fizik tedavi / esneme rutini işaretlendi.', false);
+      }
+    }
+
+    async function addHealthLog() {
+      const type = document.getElementById('hlog-type').value;
+      const title = document.getElementById('hlog-title').value.trim();
+      const date = document.getElementById('hlog-date').value || getLocalTodayStr();
+      const nextDate = document.getElementById('hlog-next-date').value || '';
+      const owner = document.getElementById('hlog-owner').value || 'Ben';
+      const note = document.getElementById('hlog-note').value.trim();
+
+      if (!title) return alert('Lütfen doktor kontrolü veya ölçüm bilgisini giriniz.');
+
+      await insertRecord('health_logs', {
+        type,
+        title,
+        date,
+        nextDate,
+        owner,
+        note
+      }, true);
+
+      document.getElementById('hlog-title').value = '';
+      document.getElementById('hlog-next-date').value = '';
+      document.getElementById('hlog-note').value = '';
+      triggerAppNotification('task', 'Sağlık Kaydı Eklendi', `${type}: ${title}`, false);
+    }
+
+    async function sendHealthFollowupToCalendar(title, nextDateStr, owner) {
+      if (!nextDateStr) return;
+      await insertRecord('events', {
+        title: `🩺 ${title} (${owner})`,
+        date: nextDateStr,
+        time: '',
+        type: 'Etkinlik',
+        repeat: 'none',
+        remindDays: 1,
+        location: '',
+        note: 'Sağlık & İlaç Takibi modülünden aktarılan kontrol randevusu',
+        icon: '🩺'
+      }, true);
+      triggerAppNotification('calendar', 'Kontrol Tarihi Takvime Aktarıldı', `${title} (${nextDateStr.split('-').reverse().join('.')}) takvime eklendi.`, false);
+    }
+
+    function renderHealthSection() {
+      const medsContainer = document.getElementById('meds-list');
+      if (!medsContainer) return;
+
+      const todayStr = getLocalTodayStr();
+      const hDateInput = document.getElementById('hlog-date');
+      if (hDateInput && !hDateInput.value) hDateInput.value = todayStr;
+
+      // 1. İlaç & Takviye Çizelgesi
+      const allMeds = allRecords.filter(r => r.module === 'health');
+      const filteredMeds = allMeds.filter(m => {
+        if (activeHealthOwnerFilter === 'all') return true;
+        return (m.data.owner || 'Ben') === activeHealthOwnerFilter;
+      });
+
+      const takenCount = filteredMeds.filter(m => (m.data.takenDates || []).includes(todayStr)).length;
+      const progBadge = document.getElementById('meds-today-progress-badge');
+      if (progBadge) progBadge.innerText = `${takenCount} / ${filteredMeds.length} Alındı`;
+
+      const slotOrder = ['Sabah', 'Öğle', 'Akşam', 'Gece'];
+      const slotIcons = { 'Sabah': '🌅', 'Öğle': '☀️', 'Akşam': '🌆', 'Gece': '🌙' };
+
+      if (filteredMeds.length === 0) {
+        medsContainer.innerHTML = '<div class="p-6 rounded-2xl border border-dashed border-slate-200 text-center text-xs text-slate-400">Bu filtrede kayıtlı ilaç veya takviye bulunmuyor.</div>';
+      } else {
+        const groupedSlots = {};
+        filteredMeds.forEach(m => {
+          const s = slotOrder.includes(m.data.slot) ? m.data.slot : 'Sabah';
+          if (!groupedSlots[s]) groupedSlots[s] = [];
+          groupedSlots[s].push(m);
+        });
+
+        medsContainer.innerHTML = slotOrder.filter(s => groupedSlots[s]).map(slotName => `
+          <div class="space-y-2">
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-teal-700 flex items-center gap-1.5">
+              <span>${slotIcons[slotName] || '⏰'}</span> ${slotName} Dilimi (${groupedSlots[slotName].length})
+            </p>
+            <div class="space-y-2">
+              ${groupedSlots[slotName].map(m => {
+                const d = m.data;
+                const isTaken = (d.takenDates || []).includes(todayStr);
+                const hasStock = d.stock !== null && d.stock !== undefined && d.stock !== '';
+                const stockNum = hasStock ? Number(d.stock) : null;
+                const isLowStock = stockNum !== null && stockNum <= 5;
+                const safeMedName = d.name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+                return `
+                  <div class="p-3.5 rounded-2xl border ${isTaken ? 'border-teal-200 bg-teal-50/40' : (isLowStock ? 'border-rose-200 bg-rose-50/20' : 'border-slate-200/80 bg-white')} space-y-2 transition">
+                    <div class="flex items-start justify-between gap-2.5">
+                      <div class="flex items-start gap-2.5 min-w-0">
+                        <button type="button" onclick="toggleMedTakenToday('${m.id}')" class="mt-0.5 w-6 h-6 rounded-lg border flex items-center justify-center flex-shrink-0 transition ${isTaken ? 'bg-teal-600 border-teal-600 text-white' : 'bg-white border-slate-300 hover:border-teal-500 text-transparent'}">
+                          ✓
+                        </button>
+                        <div class="min-w-0">
+                          <div class="flex flex-wrap items-center gap-1.5">
+                            <p class="font-extrabold text-sm ${isTaken ? 'line-through text-slate-400' : 'text-slate-800'}">${d.name}</p>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${d.owner || 'Ben'}</span>
+                            ${isTaken ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">✓ Bugün Alındı</span>' : ''}
+                          </div>
+                          <p class="text-xs text-slate-500 mt-0.5">
+                            ${d.dose ? `💊 ${d.dose}` : ''} ${d.time ? `• 🕒 ${d.time}` : ''}
+                          </p>
+                        </div>
+                      </div>
+                      <button type="button" onclick="deleteRecord('${m.id}')" class="text-slate-300 hover:text-rose-500 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </div>
+
+                    ${hasStock ? `
+                      <div class="pt-1.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div class="flex items-center gap-1.5">
+                          <span class="font-bold ${isLowStock ? 'text-rose-700' : 'text-slate-600'}">
+                            ${isLowStock ? '⚠️ Kutu Bitmek Üzere:' : '📦 Kalan Stok:'} <strong>${stockNum} adet</strong>
+                          </span>
+                          <button type="button" onclick="adjustMedStock('${m.id}', -1)" class="w-5 h-5 rounded bg-slate-100 hover:bg-slate-200 font-extrabold text-slate-700 flex items-center justify-center">-</button>
+                          <button type="button" onclick="adjustMedStock('${m.id}', 1)" class="w-5 h-5 rounded bg-slate-100 hover:bg-slate-200 font-extrabold text-slate-700 flex items-center justify-center">+</button>
+                        </div>
+                        ${isLowStock ? `
+                          <button type="button" onclick="sendMedToShoppingList('${safeMedName}')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11px] transition">
+                            🛒 Alışverişe Ekle
+                          </button>
+                        ` : ''}
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // 2. Günlük Su Tüketimi & Fizik Tedavi Durumu
+      const targetMl = Number(localStorage.getItem('planner_water_target_ml') || 2500);
+      const todayRec = getTodayWellnessRecord();
+      const curMl = todayRec ? Number(todayRec.data.waterMl || 0) : 0;
+      const ptDone = todayRec ? Boolean(todayRec.data.ptDone) : false;
+      const waterPct = Math.min(100, Math.round((curMl / targetMl) * 100));
+
+      const waterLbl = document.getElementById('water-today-lbl');
+      const waterPctEl = document.getElementById('water-today-pct');
+      const waterBar = document.getElementById('water-progress-bar');
+      if (waterLbl) waterLbl.innerText = `${curMl.toLocaleString('tr-TR')} ml / ${targetMl.toLocaleString('tr-TR')} ml`;
+      if (waterPctEl) waterPctEl.innerText = `%${waterPct}`;
+      if (waterBar) waterBar.style.width = `${waterPct}%`;
+
+      const ptBox = document.getElementById('pt-routine-box');
+      const ptSub = document.getElementById('pt-routine-sub');
+      const ptBtn = document.getElementById('pt-routine-btn');
+      if (ptBox && ptSub && ptBtn) {
+        if (ptDone) {
+          ptBox.className = 'p-3.5 rounded-2xl bg-emerald-100/70 border border-emerald-300 flex items-center justify-between gap-3';
+          ptSub.innerText = '✅ Bugünkü fizik tedavi / esneme rutini tamamlandı!';
+          ptSub.className = 'text-[11px] font-bold text-emerald-800';
+          ptBtn.innerText = '✓ Tamamlandı';
+          ptBtn.className = 'px-3.5 py-2 rounded-xl bg-emerald-700 text-white font-extrabold text-xs transition';
+        } else {
+          ptBox.className = 'p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-100 flex items-center justify-between gap-3';
+          ptSub.innerText = 'Bugün henüz tamamlanmadı';
+          ptSub.className = 'text-[11px] text-slate-500';
+          ptBtn.innerText = 'Tamamlandı İşaretle';
+          ptBtn.className = 'px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition';
+        }
+      }
+
+      // 3. Doktor Kontrolü, Tahlil & Ölçüm Günlüğü
+      const logsContainer = document.getElementById('health-logs-list');
+      if (logsContainer) {
+        const logs = allRecords
+          .filter(r => r.module === 'health_logs')
+          .filter(r => activeHealthOwnerFilter === 'all' || (r.data.owner || 'Ben') === activeHealthOwnerFilter)
+          .sort((a, b) => (b.data.date || '').localeCompare(a.data.date || ''));
+
+        const logIcons = {
+          'Doktor Kontrolü': '🩺',
+          'Kan Tahlili / Tetkik': '🧪',
+          'Tansiyon / Nabız': '❤️',
+          'Kilo / Vücut Ölçümü': '⚖️'
+        };
+
+        logsContainer.innerHTML = logs.map(l => {
+          const d = l.data;
+          const icon = logIcons[d.type] || '🩺';
+          const safeLogTitle = d.title.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+          return `
+            <div class="p-3.5 rounded-2xl border border-slate-200/80 bg-white space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-start gap-2.5 min-w-0">
+                  <span class="w-9 h-9 rounded-xl bg-indigo-50 flex items-center justify-center text-base flex-shrink-0">${icon}</span>
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">${d.type}</span>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${d.owner || 'Ben'}</span>
+                      <span class="text-[11px] text-slate-400">📅 ${(d.date || '').split('-').reverse().join('.')}</span>
+                    </div>
+                    <p class="font-extrabold text-sm text-slate-800 mt-1">${d.title}</p>
+                    ${d.note ? `<p class="text-xs text-slate-600 mt-0.5">${d.note}</p>` : ''}
+                  </div>
+                </div>
+                <button type="button" onclick="deleteRecord('${l.id}')" class="text-slate-300 hover:text-rose-500 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+              ${d.nextDate ? `
+                <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                  <span class="font-bold text-purple-700">🗓️ Sonraki Kontrol: ${d.nextDate.split('-').reverse().join('.')}</span>
+                  <button type="button" onclick="sendHealthFollowupToCalendar('${safeLogTitle}', '${d.nextDate}', '${d.owner || 'Ben'}')" class="px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-800 font-bold text-[11px] transition">
+                    + Takvime Aktar
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('') || '<p class="text-xs text-slate-400 py-3 text-center">Henüz doktor kontrolü veya sağlık ölçüm kaydı bulunmuyor.</p>';
+      }
+
+      lucide.createIcons();
     }
 
     // --- ORTAK MEDYA, FİLM & KİTAP KULÜBÜ ---
@@ -7440,39 +7880,11 @@
       }).join('');
 
       // -----------------------------------------------------------------------
-      // H. SAĞLIK & SEYAHAT
+      // H. SAĞLIK & İLAÇ TAKİBİ
       // -----------------------------------------------------------------------
-      const meds = allRecords.filter(r => r.module === 'health');
-      document.getElementById('meds-list').innerHTML = meds.map(m => `
-        <div class="py-2.5 flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <span class="text-base">💊</span>
-            <div>
-              <p class="font-bold text-slate-800">${m.data.name} <span class="text-xs font-normal text-teal-600">(${m.data.dose})</span></p>
-              <p class="text-xs text-slate-400">${m.data.time}</p>
-            </div>
-          </div>
-          <button onclick="deleteRecord('${m.id}')" class="text-slate-300 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-        </div>
-      `).join('');
-
-      const travels = allRecords.filter(r => r.module === 'travel');
-      document.getElementById('travel-list').innerHTML = travels.map(t => `
-        <div class="p-4 rounded-xl bg-sky-50/70 border border-sky-100 space-y-1">
-          <div class="flex justify-between">
-            <h4 class="font-extrabold text-sky-900">✈️ ${t.data.dest}</h4>
-            <button onclick="deleteRecord('${t.id}')" class="text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-          </div>
-          <p class="text-xs text-sky-700 font-semibold">${t.data.dates} • Bütçe: ${t.data.budget} ₺</p>
-          <p class="text-xs text-slate-600 mt-1"><strong>Kontrol / Bavul:</strong> ${t.data.pack}</p>
-        </div>
-      `).join('');
+      renderHealthSection();
 
       // -----------------------------------------------------------------------
-      // H2. ORTAK MEDYA, FİLM & KİTAP KULÜBÜ
-      renderMediaClubSection();
-      renderMediaQuotesSection();
-
       // I. NOTLAR
       // -----------------------------------------------------------------------
       const notes = allRecords.filter(r => r.module === 'notes');
