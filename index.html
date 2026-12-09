@@ -4532,7 +4532,7 @@
                 </div>
               </div>
 
-              <button type="button" onclick="quickAddTaskToProject('${projName.replace(/\/g, '\\').replace(/'/g, "\'")}')" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-extrabold text-xs flex items-center gap-1.5 w-fit transition">
+              <button type="button" onclick="quickAddTaskToProject('${projName.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-extrabold text-xs flex items-center gap-1.5 w-fit transition">
                 <i data-lucide="plus" class="w-3.5 h-3.5"></i> Bu Projeye Adım Ekle
               </button>
             </div>
