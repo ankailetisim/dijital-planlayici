@@ -1916,14 +1916,22 @@
 
       <!-- 11. NOTLAR, İSTEK LİSTESİ VE HEDİYE FİKİRLERİ -->
       <section id="tab-notes" class="tab-content hidden space-y-6">
-        <div>
-          <h2 class="text-2xl font-extrabold text-slate-800">Notlar, Fikirler & Hediye Listesi</h2>
-          <p class="text-sm text-slate-500">Aklınızdakileri kaybetmeyin; fikirler, istek listesi ve değerlendirme notları</p>
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-800">Notlar, Fikirler & Hediye Listesi</h2>
+            <p class="text-sm text-slate-500">Sabitlenen notlar, fiyat/link destekli istek & hediye kartları, sürpriz koruması ve kontrol listeleri</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="notes-wishlist-total-badge" class="text-xs font-extrabold px-3.5 py-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+              🎁 Bekleyen İstek/Hediye: 0,00 ₺
+            </span>
+          </div>
         </div>
 
-        <div class="glass-card p-6 space-y-3">
-          <div class="flex flex-col sm:flex-row gap-3">
-            <select id="note-cat" onchange="previewAutoIcon('note')" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold">
+        <!-- Gelişmiş Not & Hediye/İstek Ekleme Kartı -->
+        <div class="glass-card p-6 space-y-3 border-t-4 border-indigo-600">
+          <div class="flex flex-col lg:flex-row gap-3">
+            <select id="note-cat" onchange="onNoteCategoryChange(); previewAutoIcon('note')" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-indigo-50/40 text-indigo-950">
               <option value="Hızlı Not">📝 Hızlı Not</option>
               <option value="İstek Listesi">✨ İstek Listesi</option>
               <option value="Hediye Fikri">🎁 Hediye Fikri</option>
@@ -1932,17 +1940,44 @@
             <div class="flex gap-2 flex-1">
               <button type="button" onclick="openIconPicker('note')" id="note-icon-btn" title="Simge Seç (Otomatik / Manuel)" class="w-11 h-11 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 flex items-center justify-center text-xl flex-shrink-0 transition">✨</button>
               <input type="hidden" id="note-icon" value="auto" />
-              <input type="text" id="note-title" oninput="previewAutoIcon('note')" placeholder="Başlık..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              <input type="text" id="note-title" oninput="previewAutoIcon('note')" placeholder="Başlık (Örn: Doğum Günü Hediyesi, Hafta Sonu Planı)..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium" />
             </div>
-            <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 px-2">
-              <input type="checkbox" id="note-shared" checked /> Ortak
+            <label id="note-shared-wrap" class="flex items-center gap-1.5 text-xs font-bold px-3.5 py-2.5 rounded-xl bg-purple-50 text-purple-800 border border-purple-200/70 cursor-pointer whitespace-nowrap transition">
+              <input type="checkbox" id="note-shared" checked onchange="updateNoteSharedBadge()" class="rounded text-indigo-600" />
+              <span id="note-shared-lbl">💜 Ortak Görünür</span>
             </label>
           </div>
-          <textarea id="note-body" rows="2" placeholder="Detayları buraya yazın..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm"></textarea>
-          <button onclick="addNote()" class="px-6 py-2.5 bg-indigo-600 text-white font-bold rounded-xl text-sm">Notu Kaydet</button>
+
+          <!-- İstek & Hediye Listesi İçin Opsiyonel Fiyat, Link ve Kime/Etiket Satırı -->
+          <div id="note-wishlist-fields" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input type="number" step="0.01" id="note-price" placeholder="Tahmini Fiyat (₺ - Opsiyonel)" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-amber-50/30" />
+            <input type="text" id="note-link" placeholder="Ürün / Mağaza Linki (https://...)" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs" />
+            <input type="text" id="note-tag" placeholder="Kime / Etiket (Örn: Eşime, Ev İçin, Fikir)" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs" />
+          </div>
+
+          <textarea id="note-body" rows="2" placeholder="Not detaylarını yazın (İpucu: Her satırın başına '- ' koyarsanız otomatik işaretlenebilir kontrol listesine dönüşür)..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm"></textarea>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+            <span class="text-[11px] text-slate-400">💡 Sürpriz hediyeler için üstteki kutucuğu kapatıp <strong>🤫 Sürpriz (Sadece Ben)</strong> moduna geçebilirsiniz.</span>
+            <button onclick="addNote()" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-sm shadow-2xs transition">Notu Kaydet</button>
+          </div>
         </div>
 
-        <div id="notes-container" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        <!-- Kategori Filtreleri & Canlı Arama -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="setNoteFilter('all')" data-nfilter="all" class="note-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white transition">Tümü (<span id="ncnt-all">0</span>)</button>
+            <button type="button" onclick="setNoteFilter('pinned')" data-nfilter="pinned" class="note-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 transition">📌 Sabitlenen (<span id="ncnt-pinned">0</span>)</button>
+            <button type="button" onclick="setNoteFilter('Hızlı Not')" data-nfilter="Hızlı Not" class="note-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 transition">📝 Hızlı Not (<span id="ncnt-quick">0</span>)</button>
+            <button type="button" onclick="setNoteFilter('İstek Listesi')" data-nfilter="İstek Listesi" class="note-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 transition">✨ İstek (<span id="ncnt-wish">0</span>)</button>
+            <button type="button" onclick="setNoteFilter('Hediye Fikri')" data-nfilter="Hediye Fikri" class="note-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 transition">🎁 Hediye (<span id="ncnt-gift">0</span>)</button>
+            <button type="button" onclick="setNoteFilter('Değerlendirme')" data-nfilter="Değerlendirme" class="note-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 transition">⭐ Değerlendirme (<span id="ncnt-eval">0</span>)</button>
+            <button type="button" onclick="setNoteFilter('private')" data-nfilter="private" class="note-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 transition">🤫 Sürpriz (<span id="ncnt-priv">0</span>)</button>
+          </div>
+          <input type="text" id="note-search" oninput="renderNotesSection()" placeholder="Not, hediye, etiket veya içerik ara..." class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs bg-white sm:w-56" />
+        </div>
+
+        <div id="notes-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </section>
 
     </main>
@@ -6900,20 +6935,371 @@
       }).join('') || '<p class="text-xs text-slate-400 md:col-span-2 py-5 text-center">Henüz özlü söz, kitap alıntısı veya film repliği eklenmedi. Yukarıdaki alandan ilk alıntınızı kaydedebilirsiniz.</p>';
     }
 
-    // --- NOTLAR ---
+    // --- NOTLAR, İSTEK LİSTESİ VE HEDİYE FİKİRLERİ ---
+    let activeNoteFilter = 'all';
+
+    function setNoteFilter(filterVal) {
+      activeNoteFilter = filterVal;
+      document.querySelectorAll('.note-filter-btn').forEach(btn => {
+        if (btn.dataset.nfilter === filterVal) {
+          btn.className = 'note-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white transition';
+        } else {
+          btn.className = 'note-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 transition';
+        }
+      });
+      renderNotesSection();
+    }
+
+    function updateNoteSharedBadge() {
+      const chk = document.getElementById('note-shared');
+      const wrap = document.getElementById('note-shared-wrap');
+      const lbl = document.getElementById('note-shared-lbl');
+      if (!chk || !wrap || !lbl) return;
+      if (chk.checked) {
+        wrap.className = 'flex items-center gap-1.5 text-xs font-bold px-3.5 py-2.5 rounded-xl bg-purple-50 text-purple-800 border border-purple-200/70 cursor-pointer whitespace-nowrap transition';
+        lbl.innerText = '💜 Ortak Görünür';
+      } else {
+        wrap.className = 'flex items-center gap-1.5 text-xs font-extrabold px-3.5 py-2.5 rounded-xl bg-amber-100/80 text-amber-950 border border-amber-300 cursor-pointer whitespace-nowrap transition';
+        lbl.innerText = '🤫 Sürpriz (Sadece Ben)';
+      }
+    }
+
+    function onNoteCategoryChange() {
+      const cat = document.getElementById('note-cat')?.value || 'Hızlı Not';
+      const chk = document.getElementById('note-shared');
+      // Hediye Fikri seçildiğinde sürpriz koruması için varsayılan olarak sadece kullanıcıya özel işaretlenir (istenirse tekrar Ortak yapılabilir)
+      if (chk) {
+        chk.checked = (cat !== 'Hediye Fikri');
+        updateNoteSharedBadge();
+      }
+    }
+
+    function parseChecklistFromNoteBody(rawBody) {
+      const lines = (rawBody || '').split('\n');
+      const checklist = [];
+      const plainLines = [];
+      lines.forEach((line, idx) => {
+        const trimmed = line.trim();
+        if (/^[-*•]\s+/.test(trimmed) || /^\[[ xX]\]\s+/.test(trimmed)) {
+          const isChecked = /^\[[xX]\]\s+/.test(trimmed);
+          const cleanText = trimmed.replace(/^[-*•]\s+/, '').replace(/^\[[ xX]\]\s+/, '').trim();
+          if (cleanText) {
+            checklist.push({ id: 'nchk_' + idx + '_' + Date.now(), text: cleanText, done: isChecked });
+          }
+        } else {
+          plainLines.push(line);
+        }
+      });
+      return { checklist, cleanBody: plainLines.join('\n').trim() };
+    }
+
     async function addNote() {
       const cat = document.getElementById('note-cat').value;
       const title = document.getElementById('note-title').value.trim();
-      const body = document.getElementById('note-body').value.trim();
+      const rawBody = document.getElementById('note-body').value.trim();
+      const price = parseFloat(document.getElementById('note-price')?.value || '0') || 0;
+      const link = document.getElementById('note-link')?.value.trim() || '';
+      const tag = document.getElementById('note-tag')?.value.trim() || '';
       const iconChoice = document.getElementById('note-icon').value;
       const icon = iconChoice === 'auto' ? detectSmartIcon(title, cat, '📝') : iconChoice;
       const isShared = document.getElementById('note-shared').checked;
-      if (!title) return;
-      await insertRecord('notes', { cat, title, body, icon }, isShared);
+      if (!title) return alert('Lütfen not başlığını giriniz.');
+
+      const parsed = parseChecklistFromNoteBody(rawBody);
+
+      await insertRecord('notes', {
+        cat,
+        title,
+        body: parsed.cleanBody,
+        checklist: parsed.checklist,
+        price,
+        link,
+        tag,
+        pinned: false,
+        purchased: false,
+        icon,
+        updatedDate: getLocalTodayStr()
+      }, isShared);
+
       document.getElementById('note-title').value = '';
       document.getElementById('note-body').value = '';
+      if (document.getElementById('note-price')) document.getElementById('note-price').value = '';
+      if (document.getElementById('note-link')) document.getElementById('note-link').value = '';
+      if (document.getElementById('note-tag')) document.getElementById('note-tag').value = '';
       resetIconInput('note');
+      triggerAppNotification('task', 'Not Kaydedildi', `${title} (${isShared ? 'Ortak' : 'Sadece Ben'})`, false);
+    }
+
+    async function toggleNotePinned(id) {
+      const rec = allRecords.find(r => r.id === id);
+      if (!rec) return;
+      await updateRecord(id, { ...rec.data, pinned: !rec.data.pinned });
       playEventSound('task');
+    }
+
+    async function toggleNotePurchased(id) {
+      const rec = allRecords.find(r => r.id === id);
+      if (!rec) return;
+      const nextPurchased = !rec.data.purchased;
+      await updateRecord(id, { ...rec.data, purchased: nextPurchased });
+      if (nextPurchased) {
+        triggerAppNotification('task', '🎁 Alındı İşaretlendi!', `"${rec.data.title}" alındı olarak işaretlendi.`, false);
+      }
+    }
+
+    async function editNoteContent(id) {
+      const rec = allRecords.find(r => r.id === id);
+      if (!rec) return;
+      const newTitle = prompt('Not başlığını düzenleyin:', rec.data.title || '');
+      if (newTitle === null || !newTitle.trim()) return;
+      const newBody = prompt('Not açıklamasını düzenleyin:', rec.data.body || '');
+      if (newBody === null) return;
+      const newPriceStr = prompt('Tahmini fiyat (₺ - yoksa 0 bırakın):', rec.data.price || 0);
+      const newPrice = newPriceStr !== null ? (parseFloat(newPriceStr.replace(',', '.')) || 0) : (rec.data.price || 0);
+
+      await updateRecord(id, {
+        ...rec.data,
+        title: newTitle.trim(),
+        body: newBody.trim(),
+        price: newPrice,
+        updatedDate: getLocalTodayStr()
+      });
+      triggerAppNotification('task', 'Not Güncellendi', newTitle.trim(), false);
+    }
+
+    async function addNoteChecklistItem(noteId) {
+      const rec = allRecords.find(r => r.id === noteId);
+      if (!rec) return;
+      const itemTxt = prompt(`"${rec.data.title}" notuna eklenecek kontrol maddesi:`);
+      if (!itemTxt || !itemTxt.trim()) return;
+      const checklist = Array.isArray(rec.data.checklist) ? [...rec.data.checklist] : [];
+      checklist.push({ id: 'nchk_' + Date.now(), text: itemTxt.trim(), done: false });
+      await updateRecord(noteId, { ...rec.data, checklist });
+      playEventSound('task');
+    }
+
+    async function toggleNoteChecklistItem(noteId, itemId) {
+      const rec = allRecords.find(r => r.id === noteId);
+      if (!rec) return;
+      const checklist = (rec.data.checklist || []).map(c =>
+        c.id === itemId ? { ...c, done: !c.done } : c
+      );
+      await updateRecord(noteId, { ...rec.data, checklist });
+      playEventSound('task');
+    }
+
+    async function deleteNoteChecklistItem(noteId, itemId) {
+      const rec = allRecords.find(r => r.id === noteId);
+      if (!rec) return;
+      const checklist = (rec.data.checklist || []).filter(c => c.id !== itemId);
+      await updateRecord(noteId, { ...rec.data, checklist });
+    }
+
+    function copyNoteToClipboard(id) {
+      const rec = allRecords.find(r => r.id === id);
+      if (!rec) return;
+      const d = rec.data;
+      const chkLines = (d.checklist || []).map(c => `${c.done ? '[x]' : '[ ]'} ${c.text}`).join('\n');
+      const fullText = [d.title, d.body, chkLines, d.price > 0 ? `Fiyat: ${formatTRY(d.price)}` : '', d.link].filter(Boolean).join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(fullText).then(() => {
+          triggerAppNotification('task', 'Not Panoya Kopyalandı', `"${d.title}" kopyalandı.`, false);
+        });
+      } else {
+        prompt('Notu kopyalayın:', fullText);
+      }
+    }
+
+    async function sendNoteToTasks(id) {
+      const rec = allRecords.find(r => r.id === id);
+      if (!rec) return;
+      const d = rec.data;
+      const subtasks = (d.checklist || []).map((c, idx) => ({
+        id: 'st_' + Date.now() + '_' + idx,
+        text: c.text,
+        done: Boolean(c.done)
+      }));
+      await insertRecord('tasks', {
+        title: d.title,
+        project: d.tag || d.cat || 'Genel',
+        priority: 'medium',
+        due: '',
+        done: false,
+        subtasks,
+        icon: resolveItemIcon(d, '✅')
+      }, Boolean(rec.is_shared));
+      triggerAppNotification('task', 'Görevlere Aktarıldı', `"${d.title}" Görevler & Projeler panosuna eklendi.`, false);
+    }
+
+    async function sendWishlistNoteToCooling(id) {
+      const rec = allRecords.find(r => r.id === id);
+      if (!rec) return;
+      const d = rec.data;
+      let price = Number(d.price || 0);
+      if (price <= 0) {
+        const pStr = prompt(`"${d.title}" için soğuma listesine eklenecek tahmini tutarı (₺) girin:`);
+        if (!pStr) return;
+        price = parseFloat(pStr.replace(',', '.')) || 0;
+      }
+      if (price <= 0) return;
+
+      const unlockAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+      await insertRecord('cooling_wishlist', {
+        name: d.title,
+        price,
+        hours: 24,
+        unlockAt,
+        icon: resolveItemIcon(d, '🛍️')
+      }, true);
+      triggerAppNotification('calendar', '24 Saatlik Soğuma Listesine Eklendi', `"${d.title}" (${formatTRY(price)}) Finans → Bütçe Planı bekleme listesine aktarıldı.`, false);
+    }
+
+    function renderNotesSection() {
+      const container = document.getElementById('notes-container');
+      if (!container) return;
+
+      const allNotes = allRecords.filter(r => r.module === 'notes');
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+
+      setTxt('ncnt-all', allNotes.length);
+      setTxt('ncnt-pinned', allNotes.filter(n => n.data.pinned).length);
+      setTxt('ncnt-quick', allNotes.filter(n => n.data.cat === 'Hızlı Not').length);
+      setTxt('ncnt-wish', allNotes.filter(n => n.data.cat === 'İstek Listesi').length);
+      setTxt('ncnt-gift', allNotes.filter(n => n.data.cat === 'Hediye Fikri').length);
+      setTxt('ncnt-eval', allNotes.filter(n => n.data.cat === 'Değerlendirme').length);
+      setTxt('ncnt-priv', allNotes.filter(n => !n.is_shared).length);
+
+      // Bekleyen İstek & Hediye listesi toplam tutarı
+      const pendingWishTotal = allNotes
+        .filter(n => (n.data.cat === 'İstek Listesi' || n.data.cat === 'Hediye Fikri') && !n.data.purchased)
+        .reduce((s, n) => s + Number(n.data.price || 0), 0);
+      const totalBadge = document.getElementById('notes-wishlist-total-badge');
+      if (totalBadge) totalBadge.innerText = `🎁 Bekleyen İstek/Hediye: ${formatTRY(pendingWishTotal)}`;
+
+      const query = (document.getElementById('note-search')?.value || '').toLocaleLowerCase('tr-TR').trim();
+
+      const filtered = allNotes
+        .filter(n => {
+          const d = n.data;
+          if (activeNoteFilter === 'pinned' && !d.pinned) return false;
+          if (activeNoteFilter === 'private' && n.is_shared) return false;
+          if (['Hızlı Not', 'İstek Listesi', 'Hediye Fikri', 'Değerlendirme'].includes(activeNoteFilter) && d.cat !== activeNoteFilter) return false;
+
+          if (query) {
+            const chkTexts = (d.checklist || []).map(x => x.text).join(' ');
+            const hay = `${d.title} ${d.body} ${d.cat} ${d.tag || ''} ${chkTexts}`.toLocaleLowerCase('tr-TR');
+            if (!hay.includes(query)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => {
+          if (Boolean(a.data.pinned) !== Boolean(b.data.pinned)) return a.data.pinned ? -1 : 1;
+          if (Boolean(a.data.purchased) !== Boolean(b.data.purchased)) return a.data.purchased ? 1 : -1;
+          return 0;
+        });
+
+      const catStyles = {
+        'Hızlı Not': 'bg-slate-100 text-slate-700',
+        'İstek Listesi': 'bg-amber-100 text-amber-800',
+        'Hediye Fikri': 'bg-pink-100 text-pink-800',
+        'Değerlendirme': 'bg-indigo-100 text-indigo-800'
+      };
+
+      container.innerHTML = filtered.map(n => {
+        const d = n.data;
+        const icon = resolveItemIcon(d, '📝');
+        const isWishlistOrGift = d.cat === 'İstek Listesi' || d.cat === 'Hediye Fikri';
+        const isPurchased = Boolean(d.purchased);
+        const isPinned = Boolean(d.pinned);
+        const checklist = Array.isArray(d.checklist) ? d.checklist : [];
+        const hasValidUrl = d.link && (d.link.startsWith('http://') || d.link.startsWith('https://'));
+
+        return `
+          <div class="glass-card p-5 flex flex-col justify-between space-y-3.5 transition ${isPinned ? 'border-t-4 border-amber-500 bg-amber-50/15' : ''} ${isPurchased ? 'opacity-65 bg-slate-50/70' : ''}">
+            <div class="space-y-2.5">
+              <!-- Üst Satır: Kategori, Sabitleme & Aksiyon İkonları -->
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-lg leading-none">${icon}</span>
+                  <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${catStyles[d.cat] || 'bg-indigo-50 text-indigo-700'}">${d.cat}</span>
+                  ${!n.is_shared ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">🤫 Sürpriz</span>' : ''}
+                  ${d.tag ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">#${d.tag}</span>` : ''}
+                </div>
+                <div class="flex items-center gap-1 flex-shrink-0">
+                  <button type="button" onclick="toggleNotePinned('${n.id}')" title="${isPinned ? 'Sabitlemeyi Kaldır' : 'En Üste Sabitle'}" class="p-1 rounded-lg hover:bg-amber-100/70 text-xs transition ${isPinned ? 'text-amber-600' : 'text-slate-300 hover:text-amber-600'}">
+                    📌
+                  </button>
+                  <button type="button" onclick="editNoteContent('${n.id}')" title="Düzenle" class="p-1 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" onclick="copyNoteToClipboard('${n.id}')" title="Panoya Kopyala" class="p-1 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" onclick="deleteRecord('${n.id}')" title="Sil" class="p-1 rounded-lg text-slate-300 hover:text-rose-500 transition">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Başlık & Fiyat/Link Rozetleri -->
+              <div>
+                <h4 class="font-extrabold text-sm text-slate-900 ${isPurchased ? 'line-through text-slate-400' : ''}">${d.title}</h4>
+                ${(Number(d.price || 0) > 0 || d.link) ? `
+                  <div class="flex flex-wrap items-center gap-2 mt-1.5">
+                    ${Number(d.price || 0) > 0 ? `<span class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/70">${formatTRY(d.price)}</span>` : ''}
+                    ${d.link ? (hasValidUrl
+                      ? `<a href="${d.link}" target="_blank" rel="noopener" class="text-[11px] font-bold text-indigo-600 hover:underline flex items-center gap-1">🔗 Ürün Linkini Aç</a>`
+                      : `<span class="text-[11px] text-slate-500 truncate max-w-[180px]">🏪 ${d.link}</span>`) : ''}
+                  </div>
+                ` : ''}
+              </div>
+
+              <!-- Serbest Metin Gövdesi -->
+              ${d.body ? `<p class="text-xs text-slate-600 whitespace-pre-line leading-relaxed">${d.body}</p>` : ''}
+
+              <!-- Not İçi Kontrol Listesi -->
+              ${checklist.length > 0 ? `
+                <div class="space-y-1.5 bg-slate-50/80 p-2.5 rounded-xl border border-slate-100">
+                  ${checklist.map(item => `
+                    <div class="flex items-center justify-between gap-2 text-xs">
+                      <label class="flex items-center gap-2 cursor-pointer flex-1 min-w-0">
+                        <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleNoteChecklistItem('${n.id}', '${item.id}')" class="rounded text-indigo-600" />
+                        <span class="truncate ${item.done ? 'line-through text-slate-400' : 'text-slate-700 font-medium'}">${item.text}</span>
+                      </label>
+                      <button type="button" onclick="deleteNoteChecklistItem('${n.id}', '${item.id}')" class="text-slate-300 hover:text-rose-500">✕</button>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Alt Etkileşim Çubuğu -->
+            <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="addNoteChecklistItem('${n.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition">
+                  + Madde
+                </button>
+                <button type="button" onclick="sendNoteToTasks('${n.id}')" title="Görevler & Projeler sekmesine aktar" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold transition">
+                  ✅ Göreve Dönüştür
+                </button>
+              </div>
+
+              ${isWishlistOrGift ? `
+                <div class="flex items-center gap-1.5">
+                  ${!isPurchased ? `
+                    <button type="button" onclick="sendWishlistNoteToCooling('${n.id}')" title="24 Saatlik Soğuma Bekleme Listesine At" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold transition">
+                      ⏳ Soğut
+                    </button>
+                  ` : ''}
+                  <button type="button" onclick="toggleNotePurchased('${n.id}')" class="px-2.5 py-1 rounded-lg font-extrabold transition ${isPurchased ? 'bg-emerald-600 text-white' : 'bg-amber-100 hover:bg-amber-200 text-amber-900'}">
+                    ${isPurchased ? '✓ Alındı' : '🎁 Alındı İşaretle'}
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('') || '<div class="md:col-span-3 glass-card p-8 text-center text-xs text-slate-400">Bu filtreye uygun not, istek veya hediye fikri bulunamadı.</div>';
     }
 
     // =========================================================================
@@ -7885,25 +8271,9 @@
       renderHealthSection();
 
       // -----------------------------------------------------------------------
-      // I. NOTLAR
+      // I. NOTLAR, İSTEK LİSTESİ VE HEDİYE FİKİRLERİ
       // -----------------------------------------------------------------------
-      const notes = allRecords.filter(r => r.module === 'notes');
-      document.getElementById('notes-container').innerHTML = notes.map(n => {
-        const icon = resolveItemIcon(n.data, '📝');
-        return `
-          <div class="glass-card p-5 space-y-2">
-            <div class="flex justify-between items-center">
-              <div class="flex items-center gap-2">
-                <span class="text-lg">${icon}</span>
-                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${n.data.cat}</span>
-              </div>
-              <button onclick="deleteRecord('${n.id}')" class="text-slate-300 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-            </div>
-            <h4 class="font-bold text-slate-800">${n.data.title}</h4>
-            <p class="text-xs text-slate-600 whitespace-pre-line">${n.data.body}</p>
-          </div>
-        `;
-      }).join('');
+      renderNotesSection();
 
       lucide.createIcons();
     }
