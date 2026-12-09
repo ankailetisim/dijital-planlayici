@@ -972,52 +972,126 @@
         </div>
       </section>
 
-      <!-- 3. TAKVİM & HAFTALIK PROGRAM -->
+      <!-- 3. TAKVİM, ETKİNLİK & ÖZEL GÜNLER (ETKİLEŞİMLİ TAKVİM + GERİ SAYIM & HEDİYE/HAZIRLIK ASİSTANI) -->
       <section id="tab-calendar" class="tab-content hidden space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h2 class="text-2xl font-extrabold text-slate-800">Takvim, Etkinlik & Özel Günler</h2>
-            <p class="text-sm text-slate-500">Tek seferlik randevular veya her ay / her yıl otomatik tekrarlayan özel günler</p>
+            <p class="text-sm text-slate-500">Etkileşimli aylık takvim, geri sayım sayaçları, erken hatırlatmalar ve hediye/hazırlık kısayolları</p>
+          </div>
+          <!-- Kategori Filtreleri -->
+          <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl w-fit">
+            <button type="button" onclick="setCalendarTypeFilter('all')" data-caltype="all" class="cal-type-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-2xs transition">Tümü (<span id="cal-cnt-all">0</span>)</button>
+            <button type="button" onclick="setCalendarTypeFilter('Etkinlik')" data-caltype="Etkinlik" class="cal-type-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">📅 Etkinlik (<span id="cal-cnt-event">0</span>)</button>
+            <button type="button" onclick="setCalendarTypeFilter('Özel Gün')" data-caltype="Özel Gün" class="cal-type-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">🎂 Özel Gün (<span id="cal-cnt-special">0</span>)</button>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div class="glass-card p-6 space-y-4 h-fit">
-            <h3 class="font-bold text-slate-800">Yeni Kayıt Ekle</h3>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+          <!-- Sol Kolon: Detaylı Yeni Kayıt Formu -->
+          <div class="glass-card p-6 space-y-3.5 h-fit border-t-4 border-purple-600">
+            <h3 class="font-extrabold text-slate-800 flex items-center gap-2">
+              <i data-lucide="calendar-plus" class="w-4 h-4 text-purple-600"></i> Yeni Etkinlik / Özel Gün Ekle
+            </h3>
+
             <div class="flex gap-2">
               <button type="button" onclick="openIconPicker('ev')" id="ev-icon-btn" title="Simge Seç (Otomatik / Manuel)" class="w-11 h-11 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 flex items-center justify-center text-xl flex-shrink-0 transition">✨</button>
               <input type="hidden" id="ev-icon" value="auto" />
-              <input type="text" id="ev-title" oninput="previewAutoIcon('ev')" placeholder="Başlık (Örn: Diş Hekimi, Doğum Günü)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              <input type="text" id="ev-title" oninput="previewAutoIcon('ev')" onkeydown="if(event.key==='Enter') addEvent()" placeholder="Başlık (Örn: Diş Hekimi, Doğum Günü)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium" />
             </div>
+
             <div class="grid grid-cols-2 gap-2">
-              <input type="date" id="ev-date" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
-              <input type="time" id="ev-time" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              <div>
+                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Tarih</label>
+                <input type="date" id="ev-date" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Saat (Opsiyonel)</label>
+                <input type="time" id="ev-time" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" />
+              </div>
             </div>
-            <select id="ev-type" onchange="onEventTypeChange(); previewAutoIcon('ev')" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
-              <option value="Etkinlik">📅 Etkinlik / Randevu</option>
-              <option value="Özel Gün">🎂 Doğum Günü / Yıl Dönümü</option>
-              <option value="Aidat/Ödeme">💳 Aidat / Kayıt / Fatura</option>
-            </select>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Kayıt Türü</label>
+                <select id="ev-type" onchange="onEventTypeChange(); previewAutoIcon('ev')" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold bg-purple-50/50 text-purple-950">
+                  <option value="Etkinlik">📅 Etkinlik / Randevu</option>
+                  <option value="Özel Gün">🎂 Doğum Günü / Yıl Dönümü</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Tekrar Sıklığı</label>
+                <select id="ev-repeat" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 font-semibold">
+                  <option value="none">Tek Seferlik</option>
+                  <option value="yearly">🔁 Her Yıl Tekrarla</option>
+                  <option value="monthly">🔄 Her Ay Tekrarla</option>
+                </select>
+              </div>
+            </div>
+
             <div>
-              <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Tekrar Sıklığı</label>
-              <select id="ev-repeat" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50 font-medium">
-                <option value="none">Tek Seferlik (Sadece seçilen tarih)</option>
-                <option value="yearly">🔁 Her Yıl Tekrarla (Otomatik)</option>
-                <option value="monthly">🔄 Her Ay Tekrarla (Otomatik)</option>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Erken Hatırlatma Zamanı</label>
+              <select id="ev-remind-days" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-amber-50/50 text-amber-950 font-semibold">
+                <option value="0">🔔 Sadece Etkinlik Günü Hatırlat</option>
+                <option value="1" selected>⏰ 1 Gün Önce + Etkinlik Günü</option>
+                <option value="3">📣 3 Gün Önce + Etkinlik Günü</option>
+                <option value="7">🗓️ 1 Hafta (7 Gün) Önce Hatırlat</option>
               </select>
             </div>
-            <label class="flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer">
+
+            <input type="text" id="ev-location" placeholder="Konum / Mekan veya Toplantı Linki (Opsiyonel)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs" />
+            <textarea id="ev-note" rows="2" placeholder="Hazırlık / hediye / randevu notu (Opsiyonel)..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs"></textarea>
+
+            <label class="flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer pt-0.5">
               <input type="checkbox" id="ev-shared" checked class="rounded text-indigo-600" /> Eşimle Ortak Görünsün
             </label>
-            <button onclick="addEvent()" class="w-full py-2.5 bg-indigo-600 text-white font-bold rounded-xl text-sm hover:bg-indigo-700 transition">Takvime Ekle</button>
+            <button onclick="addEvent()" class="w-full py-2.5 bg-indigo-600 text-white font-bold rounded-xl text-sm hover:bg-indigo-700 shadow-sm transition">Takvime Ekle</button>
           </div>
 
-          <div class="lg:col-span-2 glass-card p-6 space-y-4">
-            <div class="flex items-center justify-between">
-              <h3 class="font-bold text-slate-800">Planlanan Etkinlikler ve Özel Günler</h3>
-              <span class="text-xs text-slate-400">Yaklaşan tarihe göre sıralı</span>
+          <!-- Sağ 2 Kolon: Üstte Etkileşimli Aylık Takvim + Altta Geri Sayımlı & Kısayollu Liste -->
+          <div class="lg:col-span-2 space-y-6">
+            <!-- Etkileşimli Aylık Takvim Izgarası -->
+            <div class="glass-card p-6 space-y-4 border-t-4 border-indigo-600">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h3 class="font-extrabold text-base text-slate-800 flex items-center gap-2">
+                    <i data-lucide="calendar-days" class="w-4 h-4 text-indigo-600"></i> Etkileşimli Aylık Takvim
+                  </h3>
+                  <p class="text-[11px] text-slate-500">Güne tıklayarak o günün planını inceleyin veya tarihi forma aktarın</p>
+                </div>
+                <div class="flex items-center gap-1.5 bg-indigo-50/80 px-3 py-1.5 rounded-xl border border-indigo-100 w-fit">
+                  <button type="button" onclick="changeSubCalendarMonth(-1)" class="p-1 rounded-lg hover:bg-white text-indigo-700"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                  <span id="subcal-month-lbl" class="font-extrabold text-xs text-indigo-950 min-w-[115px] text-center uppercase">ARALIK 2026</span>
+                  <button type="button" onclick="changeSubCalendarMonth(1)" class="p-1 rounded-lg hover:bg-white text-indigo-700"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-extrabold text-slate-500 bg-slate-50 py-1.5 rounded-xl border border-slate-100">
+                <div>Pzt</div><div>Sal</div><div>Çar</div><div>Per</div><div>Cum</div><div class="text-indigo-600">Cmt</div><div class="text-rose-500">Paz</div>
+              </div>
+              <div id="sub-calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
+
+              <!-- Seçili Gün Önizleme Kutusu -->
+              <div id="subcal-selected-day-box" class="hidden p-3.5 rounded-2xl bg-purple-50/70 border border-purple-200 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <p id="subcal-selected-day-title" class="text-xs font-extrabold text-purple-950">Seçilen Gün</p>
+                  <button type="button" onclick="document.getElementById('subcal-selected-day-box').classList.add('hidden')" class="text-xs font-bold text-slate-400 hover:text-slate-700">✕</button>
+                </div>
+                <div id="subcal-selected-day-list" class="space-y-1.5 text-xs"></div>
+              </div>
             </div>
-            <div id="events-container" class="divide-y divide-slate-100"></div>
+
+            <!-- Yaklaşan & Planlanan Etkinlikler Akışı -->
+            <div class="glass-card p-6 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h3 class="font-extrabold text-slate-800">Planlanan Etkinlikler ve Özel Günler</h3>
+                  <p class="text-xs text-slate-400">Canlı geri sayım, hazırlık kısayolları ve telefon takvimine aktarım (.ics)</p>
+                </div>
+                <input type="text" id="ev-search" oninput="renderCalendarSection()" placeholder="Etkinlik, özel gün veya not ara..." class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs bg-white sm:w-52" />
+              </div>
+              <div id="events-container" class="space-y-3"></div>
+            </div>
           </div>
         </div>
       </section>
@@ -2907,7 +2981,7 @@
       if (prefix === 'ev') {
         text = document.getElementById('ev-title').value;
         cat = document.getElementById('ev-type').value;
-        fallback = cat === 'Özel Gün' ? '🎂' : (cat === 'Aidat/Ödeme' ? '💳' : '📅');
+        fallback = cat === 'Özel Gün' ? '🎂' : '📅';
       } else if (prefix === 'habit') {
         text = document.getElementById('habit-name').value;
         fallback = '🔥';
@@ -3427,11 +3501,24 @@
 
       checkEndOfMonthStoryReminder();
 
-      // 3. Bugünkü özel günleri / etkinlikleri kontrol et
-      const todayEvents = allRecords.filter(r => r.module === 'events' && r.data.type !== 'Aidat/Ödeme' && getEffectiveEventInfo(r.data).effectiveDate === todayStr);
+      // 3. Bugünkü ve Erken Hatırlatma Süresine Giren Etkinlik / Özel Günleri Kontrol Et
+      const todayEvents = allRecords.filter(r => r.module === 'events' && getEffectiveEventInfo(r.data).effectiveDate === todayStr);
       if (todayEvents.length > 0) {
         triggerAppNotification('calendar', 'Bugün Özel Gün / Etkinlik Var!', todayEvents.map(e => e.data.title).join(', '));
       }
+      allRecords.filter(r => r.module === 'events').forEach(r => {
+        const remindOffset = Number(r.data.remindDays || 0);
+        if (remindOffset <= 0) return;
+        const meta = getEffectiveEventInfo(r.data);
+        if (meta.daysUntil === remindOffset) {
+          const rKey = `${todayStr}-evrem-${r.id}`;
+          if (!notifiedRegistry[rKey]) {
+            triggerAppNotification('calendar', `🔔 Yaklaşan ${r.data.type} (${remindOffset} Gün Kaldı)`, `${r.data.title} — ${meta.displayDate}`);
+            notifiedRegistry[rKey] = true;
+            localStorage.setItem('planner_debt_notified_keys', JSON.stringify(notifiedRegistry));
+          }
+        }
+      });
     }
 
     function subscribeRealtime() {
@@ -4178,13 +4265,41 @@
       triggerAppNotification('finance', 'Varlık Portföye Eklendi', `${name}: ${formatUnitAmount(amount, currency)} (≈ ${formatTRY(tlValue)})`, false);
     }
 
-    // --- TAKVİM & OTOMATİK YILLIK/AYLIK TEKRAR ---
+    // --- TAKVİM, ETKİNLİK & ÖZEL GÜNLER (ETKİLEŞİMLİ TAKVİM, GERİ SAYIM, KISAYOLLAR & .ICS) ---
+    let activeCalTypeFilter = 'all';
+    let subCalMonth = getLocalTodayStr().slice(0, 7); // YYYY-MM
+
+    function setCalendarTypeFilter(val) {
+      activeCalTypeFilter = val;
+      document.querySelectorAll('.cal-type-btn').forEach(btn => {
+        if (btn.dataset.caltype === val) {
+          btn.className = 'cal-type-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-2xs transition';
+        } else {
+          btn.className = 'cal-type-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        }
+      });
+      renderCalendarSection();
+    }
+
+    function changeSubCalendarMonth(delta) {
+      const [y, m] = subCalMonth.split('-').map(Number);
+      const dt = new Date(y, m - 1 + delta, 1);
+      subCalMonth = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+      document.getElementById('subcal-selected-day-box')?.classList.add('hidden');
+      renderCalendarSection();
+    }
+
     function onEventTypeChange() {
       const type = document.getElementById('ev-type').value;
       const repeatEl = document.getElementById('ev-repeat');
-      if (type === 'Özel Gün') repeatEl.value = 'yearly';
-      else if (type === 'Aidat/Ödeme') repeatEl.value = 'monthly';
-      else repeatEl.value = 'none';
+      const remindEl = document.getElementById('ev-remind-days');
+      if (type === 'Özel Gün') {
+        repeatEl.value = 'yearly';
+        if (remindEl) remindEl.value = '3';
+      } else {
+        repeatEl.value = 'none';
+        if (remindEl) remindEl.value = '1';
+      }
     }
 
     function getEffectiveEventInfo(evData) {
@@ -4192,6 +4307,11 @@
       const [origY, origM, origD] = evData.date.split('-').map(Number);
       const now = new Date();
       const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+      let effectiveDate = evData.date;
+      let displayDate = '';
+      let badgeText = '';
+      let isRecurring = false;
 
       if (repeatMode === 'yearly') {
         let targetYear = now.getFullYear();
@@ -4204,15 +4324,11 @@
         const m = String(candidate.getMonth() + 1).padStart(2, '0');
         const d = String(candidate.getDate()).padStart(2, '0');
         const yearDiff = targetYear - origY;
-        return {
-          effectiveDate: `${y}-${m}-${d}`,
-          displayDate: `${d}.${m}.${y} (Sabit: ${d}.${m})`,
-          badgeText: yearDiff > 0 ? `🔁 Her Yıl (${yearDiff}. Yıl)` : '🔁 Her Yıl',
-          isRecurring: true
-        };
-      }
-
-      if (repeatMode === 'monthly') {
+        effectiveDate = `${y}-${m}-${d}`;
+        displayDate = `${d}.${m}.${y} (Sabit: ${d}.${m})`;
+        badgeText = yearDiff > 0 ? `🔁 Her Yıl (${yearDiff}. Yıl)` : '🔁 Her Yıl';
+        isRecurring = true;
+      } else if (repeatMode === 'monthly') {
         let targetYear = now.getFullYear();
         let targetMonth = now.getMonth();
         const maxDayInCurrentMonth = new Date(targetYear, targetMonth + 1, 0).getDate();
@@ -4226,17 +4342,21 @@
         const y = candidate.getFullYear();
         const m = String(candidate.getMonth() + 1).padStart(2, '0');
         const d = String(candidate.getDate()).padStart(2, '0');
-        return {
-          effectiveDate: `${y}-${m}-${d}`,
-          displayDate: `${d}.${m}.${y} (Her ayın ${origD}. günü)`,
-          badgeText: '🔄 Her Ay',
-          isRecurring: true
-        };
+        effectiveDate = `${y}-${m}-${d}`;
+        displayDate = `${d}.${m}.${y} (Her ayın ${origD}. günü)`;
+        badgeText = '🔄 Her Ay';
+        isRecurring = true;
+      } else {
+        const d = String(origD).padStart(2, '0');
+        const m = String(origM).padStart(2, '0');
+        displayDate = `${d}.${m}.${origY}`;
       }
 
-      const d = String(origD).padStart(2, '0');
-      const m = String(origM).padStart(2, '0');
-      return { effectiveDate: evData.date, displayDate: `${d}.${m}.${origY}`, badgeText: '', isRecurring: false };
+      const [ey, em, ed] = effectiveDate.split('-').map(Number);
+      const targetDt = new Date(ey, em - 1, ed);
+      const daysUntil = Math.round((targetDt - todayStart) / (1000 * 60 * 60 * 24));
+
+      return { effectiveDate, displayDate, badgeText, isRecurring, daysUntil };
     }
 
     async function addEvent() {
@@ -4245,15 +4365,314 @@
       const time = document.getElementById('ev-time').value;
       const type = document.getElementById('ev-type').value;
       const repeat = document.getElementById('ev-repeat').value;
+      const remindDays = parseInt(document.getElementById('ev-remind-days')?.value || '1', 10);
+      const location = document.getElementById('ev-location')?.value.trim() || '';
+      const note = document.getElementById('ev-note')?.value.trim() || '';
       const iconChoice = document.getElementById('ev-icon').value;
-      const fallback = type === 'Özel Gün' ? '🎂' : (type === 'Aidat/Ödeme' ? '💳' : '📅');
+      const fallback = type === 'Özel Gün' ? '🎂' : '📅';
       const icon = iconChoice === 'auto' ? detectSmartIcon(title, type, fallback) : iconChoice;
       const isShared = document.getElementById('ev-shared').checked;
       if (!title || !date) return alert("Başlık ve tarih giriniz.");
-      await insertRecord('events', { title, date, time, type, repeat, icon }, isShared);
+      await insertRecord('events', {
+        title,
+        date,
+        time,
+        type,
+        repeat,
+        remindDays,
+        location,
+        note,
+        icon
+      }, isShared);
       document.getElementById('ev-title').value = '';
+      if (document.getElementById('ev-location')) document.getElementById('ev-location').value = '';
+      if (document.getElementById('ev-note')) document.getElementById('ev-note').value = '';
       resetIconInput('ev');
-      triggerAppNotification('calendar', 'Takvime Kaydedildi', `${title} (${date})`, false);
+      triggerAppNotification('calendar', 'Takvime Kaydedildi', `${title} (${date.split('-').reverse().join('.')})`, false);
+    }
+
+    async function addEventGiftIdeaToNotes(eventTitle, effectiveDateStr) {
+      const ideaText = prompt(`"${eventTitle}" (${effectiveDateStr.split('-').reverse().join('.')}) için hediye fikrinizi yazın:`);
+      if (!ideaText || !ideaText.trim()) return;
+      await insertRecord('notes', {
+        cat: 'Hediye Fikri',
+        title: `${eventTitle} Hediyesi`,
+        body: `${ideaText.trim()} (Tarih: ${effectiveDateStr.split('-').reverse().join('.')})`,
+        icon: '🎁'
+      }, true);
+      triggerAppNotification('task', 'Hediye Fikri Kaydedildi', `"${eventTitle}" için hediye notu Notlar & Hediye Listesine eklendi.`, false);
+    }
+
+    async function addEventPrepToShopping(eventTitle) {
+      const itemText = prompt(`"${eventTitle}" hazırlığı için Ortak Alışveriş Listesine ne eklensin? (Örn: Pasta, Çiçek, Mum):`, 'Pasta & Çiçek');
+      if (!itemText || !itemText.trim()) return;
+      const cleanItem = itemText.trim();
+      const aisle = detectAisleFromText(cleanItem);
+      const icon = detectSmartIcon(cleanItem, aisle, '🎁');
+      await insertRecord('shopping', {
+        item: `${cleanItem} (${eventTitle})`,
+        aisle,
+        price: 0,
+        checked: false,
+        icon
+      }, true);
+      triggerAppNotification('shopping', 'Alışveriş Listesine Eklendi', `${cleanItem} ortak sepete eklendi.`, false);
+    }
+
+    function downloadEventIcs(eventId) {
+      const rec = allRecords.find(r => r.id === eventId);
+      if (!rec) return;
+      const d = rec.data;
+      const meta = getEffectiveEventInfo(d);
+      const cleanDate = meta.effectiveDate.replace(/-/g, '');
+      const uid = `bizim-planlayici-${eventId}@local`;
+      const nowStamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+
+      let dtStartLine = `DTSTART;VALUE=DATE:${cleanDate}`;
+      let dtEndLine = `DTEND;VALUE=DATE:${cleanDate}`;
+      if (d.time && d.time.includes(':')) {
+        const [hh, mm] = d.time.split(':');
+        const endHh = String((parseInt(hh, 10) + 1) % 24).padStart(2, '0');
+        dtStartLine = `DTSTART:${cleanDate}T${hh}${mm}00`;
+        dtEndLine = `DTEND:${cleanDate}T${endHh}${mm}00`;
+      }
+
+      const rruleLine = (d.repeat === 'yearly')
+        ? 'RRULE:FREQ=YEARLY'
+        : (d.repeat === 'monthly' ? 'RRULE:FREQ=MONTHLY' : '');
+
+      const descParts = [d.type, d.note].filter(Boolean).join(' - ');
+      const icsLines = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Bizim Planlayici//TR',
+        'BEGIN:VEVENT',
+        `UID:${uid}`,
+        `DTSTAMP:${nowStamp}`,
+        dtStartLine,
+        dtEndLine,
+        `SUMMARY:${d.title}`,
+        descParts ? `DESCRIPTION:${descParts}` : '',
+        d.location ? `LOCATION:${d.location}` : '',
+        rruleLine,
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].filter(Boolean).join('\r\n');
+
+      const blob = new Blob([icsLines], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${d.title.toLowerCase().replace(/[^a-z0-9ğüşıöç]+/gi, '_')}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      triggerAppNotification('calendar', 'Takvim Dosyası (.ics) İndirildi', 'Dosyayı açarak telefon veya bilgisayar takviminize doğrudan ekleyebilirsiniz.', false);
+    }
+
+    function selectSubCalendarDay(isoDateStr) {
+      const dateInput = document.getElementById('ev-date');
+      if (dateInput) dateInput.value = isoDateStr;
+
+      const box = document.getElementById('subcal-selected-day-box');
+      const titleEl = document.getElementById('subcal-selected-day-title');
+      const listEl = document.getElementById('subcal-selected-day-list');
+      if (!box || !titleEl || !listEl) return;
+
+      const [yy, mm, dd] = isoDateStr.split('-').map(Number);
+      titleEl.innerText = `📅 ${dd} ${MONTHS_TR[mm - 1]} ${yy} Kayıtları (Tarih sol forma aktarıldı)`;
+
+      const dayMatches = allRecords
+        .filter(r => r.module === 'events')
+        .filter(ev => {
+          const d = ev.data;
+          if (!d.date) return false;
+          const repeatMode = d.repeat || (d.type === 'Özel Gün' ? 'yearly' : 'none');
+          const [, origM, origD] = d.date.split('-').map(Number);
+          if (repeatMode === 'yearly') return origM === mm && origD === dd;
+          if (repeatMode === 'monthly') return origD === dd;
+          return d.date === isoDateStr;
+        });
+
+      if (dayMatches.length === 0) {
+        listEl.innerHTML = '<p class="text-slate-500">Bu gün için kayıtlı etkinlik yok. Sol taraftaki formdan hemen yeni kayıt ekleyebilirsiniz.</p>';
+      } else {
+        listEl.innerHTML = dayMatches.map(ev => {
+          const fallback = ev.data.type === 'Özel Gün' ? '🎂' : '📅';
+          const icon = resolveItemIcon(ev.data, fallback);
+          return `
+            <div class="p-2 rounded-xl bg-white border border-purple-100 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span>${icon}</span>
+                <span class="font-bold text-slate-800 truncate">${ev.data.title}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-100 text-purple-800">${ev.data.type}</span>
+              </div>
+              <span class="text-[11px] font-bold text-slate-500">${ev.data.time || 'Tüm Gün'}</span>
+            </div>
+          `;
+        }).join('');
+      }
+      box.classList.remove('hidden');
+    }
+
+    function renderCalendarSection() {
+      const container = document.getElementById('events-container');
+      const gridEl = document.getElementById('sub-calendar-grid');
+      const lblEl = document.getElementById('subcal-month-lbl');
+      if (!container) return;
+
+      const todayStr = getLocalTodayStr();
+      const allEvents = allRecords
+        .filter(r => r.module === 'events')
+        .map(r => ({ ...r, meta: getEffectiveEventInfo(r.data) }))
+        .sort((a, b) => a.meta.effectiveDate.localeCompare(b.meta.effectiveDate));
+
+      const eventTypeCount = allEvents.filter(e => e.data.type !== 'Özel Gün').length;
+      const specialTypeCount = allEvents.filter(e => e.data.type === 'Özel Gün').length;
+
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+      setTxt('cal-cnt-all', allEvents.length);
+      setTxt('cal-cnt-event', eventTypeCount);
+      setTxt('cal-cnt-special', specialTypeCount);
+
+      // 1. Etkileşimli Aylık Takvim Izgarası Çizimi
+      if (gridEl) {
+        const [selY, selM] = subCalMonth.split('-').map(Number);
+        if (lblEl) lblEl.innerText = `${MONTHS_TR[selM - 1]} ${selY}`;
+        const daysInMonth = new Date(selY, selM, 0).getDate();
+        const firstDayWeek = (new Date(selY, selM - 1, 1).getDay() + 6) % 7;
+
+        let cells = Array(firstDayWeek).fill('<div class="h-20 rounded-xl bg-slate-50/40 border border-slate-100/50"></div>');
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const iso = `${selY}-${String(selM).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const isToday = iso === todayStr;
+
+          const dayEvents = allEvents.filter(ev => {
+            const ed = ev.data;
+            if (!ed.date) return false;
+            if (activeCalTypeFilter !== 'all') {
+              const normType = ed.type === 'Özel Gün' ? 'Özel Gün' : 'Etkinlik';
+              if (normType !== activeCalTypeFilter) return false;
+            }
+            const repeatMode = ed.repeat || (ed.type === 'Özel Gün' ? 'yearly' : 'none');
+            const [, origM, origD] = ed.date.split('-').map(Number);
+            if (repeatMode === 'yearly') return origM === selM && origD === d;
+            if (repeatMode === 'monthly') return origD === d;
+            return ed.date === iso;
+          });
+
+          const chips = dayEvents.slice(0, 2).map(ev => {
+            const isSpecial = ev.data.type === 'Özel Gün';
+            const icon = resolveItemIcon(ev.data, isSpecial ? '🎂' : '📅');
+            return `<div class="px-1.5 py-0.5 rounded text-[10px] font-bold truncate ${isSpecial ? 'bg-pink-100 text-pink-800' : 'bg-indigo-100 text-indigo-800'}">${icon} ${ev.data.title}</div>`;
+          }).join('');
+
+          const moreLbl = dayEvents.length > 2 ? `<div class="text-[9px] font-extrabold text-purple-700">+${dayEvents.length - 2} daha</div>` : '';
+
+          cells.push(`
+            <div onclick="selectSubCalendarDay('${iso}')" class="h-20 p-1.5 rounded-xl border ${isToday ? 'border-indigo-600 bg-indigo-50/60 ring-1 ring-indigo-500' : (dayEvents.length > 0 ? 'border-purple-200 bg-white hover:border-purple-400' : 'border-slate-100 bg-slate-50/60 hover:bg-white')} flex flex-col justify-between cursor-pointer transition">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-extrabold ${isToday ? 'w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center' : 'text-slate-600'}">${d}</span>
+                ${dayEvents.length > 0 ? `<span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span>` : ''}
+              </div>
+              <div class="space-y-0.5 overflow-hidden">
+                ${chips}
+                ${moreLbl}
+              </div>
+            </div>
+          `);
+        }
+        gridEl.innerHTML = cells.join('');
+      }
+
+      // 2. Filtrelenmiş & Geri Sayımlı Etkinlik Kartları Listesi
+      const query = (document.getElementById('ev-search')?.value || '').toLocaleLowerCase('tr-TR').trim();
+      const filteredEvents = allEvents.filter(e => {
+        if (activeCalTypeFilter !== 'all') {
+          const normType = e.data.type === 'Özel Gün' ? 'Özel Gün' : 'Etkinlik';
+          if (normType !== activeCalTypeFilter) return false;
+        }
+        if (query) {
+          const hay = `${e.data.title} ${e.data.type} ${e.data.location || ''} ${e.data.note || ''}`.toLocaleLowerCase('tr-TR');
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      container.innerHTML = filteredEvents.map(e => {
+        const d = e.data;
+        const isSpecial = d.type === 'Özel Gün';
+        const fallback = isSpecial ? '🎂' : '📅';
+        const icon = resolveItemIcon(d, fallback);
+        const daysLeft = e.meta.daysUntil;
+
+        let countdownBadge = '';
+        if (daysLeft === 0) {
+          countdownBadge = '<span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500 text-white shadow-2xs">🎉 Bugün!</span>';
+        } else if (daysLeft === 1) {
+          countdownBadge = '<span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">⏰ Yarın</span>';
+        } else if (daysLeft > 1 && daysLeft <= 30) {
+          countdownBadge = `<span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800">⏳ ${daysLeft} gün kaldı</span>`;
+        } else if (daysLeft > 30) {
+          countdownBadge = `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">📅 ${daysLeft} gün kaldı</span>`;
+        } else {
+          countdownBadge = `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-400">Geçti</span>`;
+        }
+
+        const safeTitle = d.title.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const isUrl = d.location && (d.location.startsWith('http://') || d.location.startsWith('https://'));
+
+        return `
+          <div class="p-4 rounded-2xl border ${daysLeft === 0 ? 'border-emerald-300 bg-emerald-50/30' : (isSpecial ? 'border-pink-200/80 bg-pink-50/20' : 'border-slate-200/80 bg-white')} shadow-2xs space-y-2.5 transition">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-2xl ${isSpecial ? 'bg-pink-100/80' : 'bg-indigo-50'} flex items-center justify-center text-xl flex-shrink-0">${icon}</div>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded ${isSpecial ? 'bg-pink-100 text-pink-800' : 'bg-indigo-50 text-indigo-700'}">${d.type}</span>
+                    ${countdownBadge}
+                    ${e.meta.badgeText ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">${e.meta.badgeText}</span>` : ''}
+                    ${e.is_shared ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-100 text-purple-700">Ortak</span>' : ''}
+                  </div>
+                  <h4 class="font-extrabold text-sm text-slate-900 mt-1">${d.title}</h4>
+                  <p class="text-xs text-slate-500 mt-0.5">
+                    📆 <strong>${e.meta.displayDate}</strong> ${d.time ? `• 🕒 <strong>${d.time}</strong>` : ''}
+                    ${Number(d.remindDays || 0) > 0 ? ` • 🔔 ${d.remindDays} gün önce hatırlatmalı` : ''}
+                  </p>
+                  ${d.location ? `
+                    <p class="text-xs text-indigo-700 font-medium mt-1 truncate">
+                      📍 ${isUrl ? `<a href="${d.location}" target="_blank" rel="noopener" class="underline hover:text-indigo-900">${d.location}</a>` : d.location}
+                    </p>
+                  ` : ''}
+                  ${d.note ? `<p class="text-xs text-slate-600 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-100 mt-1.5">${d.note}</p>` : ''}
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1 flex-shrink-0">
+                <button type="button" onclick="downloadEventIcs('${e.id}')" title="Telefon / Bilgisayar Takvimine Aktar (.ics)" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition">
+                  <i data-lucide="calendar-arrow-down" class="w-4 h-4"></i>
+                </button>
+                <button type="button" onclick="deleteRecord('${e.id}')" title="Sil" class="p-1.5 rounded-lg text-slate-300 hover:text-rose-500 transition">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            ${isSpecial ? `
+              <div class="pt-2 border-t border-pink-100/80 flex flex-wrap items-center gap-2">
+                <button type="button" onclick="addEventGiftIdeaToNotes('${safeTitle}', '${e.meta.effectiveDate}')" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200/80 font-bold text-[11px] flex items-center gap-1.5 transition">
+                  🎁 Hediye Fikri Not Et
+                </button>
+                <button type="button" onclick="addEventPrepToShopping('${safeTitle}')" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/80 font-bold text-[11px] flex items-center gap-1.5 transition">
+                  🛒 Alışverişe Ekle (Pasta/Çiçek)
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('') || '<div class="p-6 rounded-2xl border border-dashed border-slate-200 text-center text-xs text-slate-400">Bu filtreye uygun etkinlik veya özel gün bulunamadı.</div>';
     }
 
     // --- GÖREVLER & PROJELER ---
@@ -6630,42 +7049,28 @@
 
       const upcomingEvents = events.filter(e => e.meta.effectiveDate >= todayStr);
       document.getElementById('dash-events-list').innerHTML = upcomingEvents.slice(0, 4).map(e => {
-        const fallback = e.data.type === 'Özel Gün' ? '🎂' : (e.data.type === 'Aidat/Ödeme' ? '💳' : '📅');
+        const fallback = e.data.type === 'Özel Gün' ? '🎂' : '📅';
         const icon = resolveItemIcon(e.data, fallback);
+        const daysLeft = e.meta.daysUntil;
+        const badgeLbl = daysLeft === 0 ? 'Bugün!' : (daysLeft === 1 ? 'Yarın' : `${daysLeft}g`);
         return `
-          <div class="flex items-center justify-between p-2.5 rounded-xl bg-purple-50/50">
-            <div class="flex items-center gap-2.5">
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-purple-50/50 gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
               <span class="w-8 h-8 rounded-lg bg-white shadow-2xs flex items-center justify-center text-base flex-shrink-0">${icon}</span>
-              <div>
-                <p class="font-semibold text-slate-800">${e.data.title}</p>
-                <p class="text-[11px] text-slate-500">${e.data.type} ${e.meta.badgeText ? '• ' + e.meta.badgeText : ''}</p>
+              <div class="min-w-0">
+                <p class="font-semibold text-slate-800 truncate">${e.data.title}</p>
+                <p class="text-[11px] text-slate-500 truncate">${e.data.type} ${e.meta.badgeText ? '• ' + e.meta.badgeText : ''}</p>
               </div>
             </div>
-            <span class="text-xs font-bold text-purple-700">${e.meta.effectiveDate.split('-').reverse().join('.')} ${e.data.time || ''}</span>
+            <div class="text-right flex-shrink-0">
+              <span class="text-xs font-bold text-purple-700 block">${e.meta.effectiveDate.split('-').reverse().join('.')}</span>
+              <span class="text-[10px] font-extrabold text-purple-500">${badgeLbl}</span>
+            </div>
           </div>
         `;
       }).join('') || '<p class="text-slate-400 text-xs">Yaklaşan etkinlik yok.</p>';
 
-      document.getElementById('events-container').innerHTML = events.map(e => {
-        const fallback = e.data.type === 'Özel Gün' ? '🎂' : (e.data.type === 'Aidat/Ödeme' ? '💳' : '📅');
-        const icon = resolveItemIcon(e.data, fallback);
-        return `
-          <div class="py-3 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-indigo-50/80 flex items-center justify-center text-xl flex-shrink-0">${icon}</div>
-              <div>
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="text-xs font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">${e.data.type}</span>
-                  ${e.meta.badgeText ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">${e.meta.badgeText}</span>` : ''}
-                  <span class="font-bold text-slate-800 text-sm">${e.data.title}</span>
-                </div>
-                <p class="text-xs text-slate-500 mt-1">Tarih: ${e.meta.displayDate} ${e.data.time ? '• Saat: ' + e.data.time : ''} ${e.is_shared ? '• (Ortak)' : ''}</p>
-              </div>
-            </div>
-            <button onclick="deleteRecord('${e.id}')" class="text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-          </div>
-        `;
-      }).join('') || '<p class="text-slate-400 text-sm py-4">Henüz kayıt eklenmedi.</p>';
+      renderCalendarSection();
 
       // -----------------------------------------------------------------------
       // D. ALIŞKANLIKLAR (YARARLI & ZARARLI) & HEDEFLER
