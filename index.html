@@ -1022,30 +1022,59 @@
         </div>
       </section>
 
-      <!-- 4. GÖREVLER VE PROJELER -->
+      <!-- 4. GÖREVLER VE PROJELER (PROJE GRUPLAMA, ÖNCELİK & ALT ADIM PANOSU) -->
       <section id="tab-tasks" class="tab-content hidden space-y-6">
-        <div>
-          <h2 class="text-2xl font-extrabold text-slate-800">Görevler ve Projeler</h2>
-          <p class="text-sm text-slate-500">Kişisel işleriniz veya eşinizle ortak yürüttüğünüz proje adımları</p>
-        </div>
-
-        <div class="glass-card p-6">
-          <div class="flex flex-col sm:flex-row gap-3">
-            <div class="flex gap-2 flex-1">
-              <button type="button" onclick="openIconPicker('task')" id="task-icon-btn" title="Simge Seç (Otomatik / Manuel)" class="w-11 h-11 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 flex items-center justify-center text-xl flex-shrink-0 transition">✨</button>
-              <input type="hidden" id="task-icon" value="auto" />
-              <input type="text" id="task-title" oninput="previewAutoIcon('task')" placeholder="Yeni görev veya proje adımı..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm" />
-            </div>
-            <input type="text" id="task-project" oninput="previewAutoIcon('task')" placeholder="Proje/Kategori (Örn: Ev Tadilatı)" class="sm:w-48 px-4 py-2.5 rounded-xl border border-slate-200 text-sm" />
-            <input type="date" id="task-due" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
-            <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 px-2">
-              <input type="checkbox" id="task-shared" /> Ortak
-            </label>
-            <button onclick="addTask()" class="px-6 py-2.5 bg-indigo-600 text-white font-bold rounded-xl text-sm hover:bg-indigo-700">Ekle</button>
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-800">Görevler ve Projeler</h2>
+            <p class="text-sm text-slate-500">Projelerinizi ilerleme oranıyla gruplayın, öncelik belirleyin ve alt adımlarla takip edin</p>
+          </div>
+          <!-- Görünüm Modu Seçici: Proje Gruplu / Tüm Liste -->
+          <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl w-fit">
+            <button type="button" onclick="setTaskViewMode('grouped')" data-tview="grouped" class="task-view-btn px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-2xs transition">📂 Proje Bazlı (<span id="task-proj-count-badge">0</span>)</button>
+            <button type="button" onclick="setTaskViewMode('flat')" data-tview="flat" class="task-view-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">📋 Tüm Liste (<span id="task-all-count-badge">0</span>)</button>
           </div>
         </div>
 
-        <div id="tasks-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        <!-- Yeni Görev / Proje Adımı Ekleme Kartı -->
+        <div class="glass-card p-6 space-y-3 border-t-4 border-indigo-600">
+          <div class="flex flex-col lg:flex-row gap-3">
+            <div class="flex gap-2 flex-1">
+              <button type="button" onclick="openIconPicker('task')" id="task-icon-btn" title="Simge Seç (Otomatik / Manuel)" class="w-11 h-11 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 flex items-center justify-center text-xl flex-shrink-0 transition">✨</button>
+              <input type="hidden" id="task-icon" value="auto" />
+              <input type="text" id="task-title" oninput="previewAutoIcon('task')" onkeydown="if(event.key==='Enter') addTask()" placeholder="Yeni görev veya proje adımı..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium" />
+            </div>
+            <div class="flex flex-wrap sm:flex-nowrap gap-2.5 items-center">
+              <input type="text" id="task-project" list="task-projects-datalist" oninput="previewAutoIcon('task')" placeholder="Proje Adı (Örn: Ev Tadilatı)" class="sm:w-44 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50/70 font-semibold" />
+              <datalist id="task-projects-datalist"></datalist>
+              <select id="task-priority" title="Öncelik Seviyesi" class="px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-extrabold bg-white">
+                <option value="medium">🟡 Orta Öncelik</option>
+                <option value="high">🔴 Yüksek / Acil</option>
+                <option value="low">🟢 Düşük Öncelik</option>
+              </select>
+              <input type="date" id="task-due" title="Son Tarih (Vade)" class="px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold" />
+              <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer whitespace-nowrap">
+                <input type="checkbox" id="task-shared" class="rounded text-indigo-600" /> Ortak
+              </label>
+              <button onclick="addTask()" class="px-6 py-2.5 bg-indigo-600 text-white font-bold rounded-xl text-sm hover:bg-indigo-700 transition whitespace-nowrap">Ekle</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filtre & Arama Çubuğu -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="setTaskStatusFilter('all')" data-tfilter="all" class="task-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white transition">Tümü (<span id="tcnt-all">0</span>)</button>
+            <button type="button" onclick="setTaskStatusFilter('active')" data-tfilter="active" class="task-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 transition">⏳ Aktif (<span id="tcnt-active">0</span>)</button>
+            <button type="button" onclick="setTaskStatusFilter('high')" data-tfilter="high" class="task-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 transition">🔴 Acil (<span id="tcnt-high">0</span>)</button>
+            <button type="button" onclick="setTaskStatusFilter('shared')" data-tfilter="shared" class="task-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 transition">💜 Ortak (<span id="tcnt-shared">0</span>)</button>
+            <button type="button" onclick="setTaskStatusFilter('done')" data-tfilter="done" class="task-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 transition">✅ Tamamlanan (<span id="tcnt-done">0</span>)</button>
+          </div>
+          <input type="text" id="task-search" oninput="renderTasksSection()" placeholder="Görev, proje veya alt adım ara..." class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs bg-white sm:w-56" />
+        </div>
+
+        <!-- Görev & Proje Kartları Alanı -->
+        <div id="tasks-container" class="space-y-5"></div>
       </section>
 
       <!-- 5. HEDEFLER VE ALIŞKANLIK TAKİBİ (YARARLI & ZARARLI ALIŞKANLIKLAR + AYLIK TAKVİM) -->
@@ -4227,19 +4256,295 @@
       triggerAppNotification('calendar', 'Takvime Kaydedildi', `${title} (${date})`, false);
     }
 
-    // --- GÖREVLER ---
+    // --- GÖREVLER & PROJELER ---
+    let activeTaskViewMode = 'grouped'; // 'grouped' | 'flat'
+    let activeTaskStatusFilter = 'all'; // 'all' | 'active' | 'high' | 'shared' | 'done'
+
+    function setTaskViewMode(mode) {
+      activeTaskViewMode = mode;
+      document.querySelectorAll('.task-view-btn').forEach(btn => {
+        if (btn.dataset.tview === mode) {
+          btn.className = 'task-view-btn px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-2xs transition';
+        } else {
+          btn.className = 'task-view-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        }
+      });
+      renderTasksSection();
+    }
+
+    function setTaskStatusFilter(filterVal) {
+      activeTaskStatusFilter = filterVal;
+      document.querySelectorAll('.task-filter-btn').forEach(btn => {
+        if (btn.dataset.tfilter === filterVal) {
+          btn.className = 'task-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white transition';
+        } else {
+          btn.className = 'task-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 transition';
+        }
+      });
+      renderTasksSection();
+    }
+
     async function addTask() {
       const title = document.getElementById('task-title').value.trim();
       const project = document.getElementById('task-project').value.trim() || 'Genel';
+      const priority = document.getElementById('task-priority')?.value || 'medium';
       const due = document.getElementById('task-due').value;
       const iconChoice = document.getElementById('task-icon').value;
       const icon = iconChoice === 'auto' ? detectSmartIcon(title, project, '✅') : iconChoice;
       const isShared = document.getElementById('task-shared').checked;
       if (!title) return;
-      await insertRecord('tasks', { title, project, due, done: false, icon }, isShared);
+      await insertRecord('tasks', {
+        title,
+        project,
+        priority,
+        due,
+        done: false,
+        subtasks: [],
+        icon
+      }, isShared);
       document.getElementById('task-title').value = '';
       resetIconInput('task');
       playEventSound('task');
+    }
+
+    async function quickAddTaskToProject(projectName) {
+      const stepTitle = prompt(`"${projectName}" projesine eklenecek yeni görev / adım nedir?`);
+      if (!stepTitle || !stepTitle.trim()) return;
+      const cleanTitle = stepTitle.trim();
+      const icon = detectSmartIcon(cleanTitle, projectName, '✅');
+      const existingProjSample = allRecords.find(r => r.module === 'tasks' && (r.data.project || 'Genel') === projectName);
+      const isShared = existingProjSample ? Boolean(existingProjSample.is_shared) : false;
+
+      await insertRecord('tasks', {
+        title: cleanTitle,
+        project: projectName,
+        priority: 'medium',
+        due: '',
+        done: false,
+        subtasks: [],
+        icon
+      }, isShared);
+      playEventSound('task');
+    }
+
+    async function cycleTaskPriority(taskId) {
+      const rec = allRecords.find(r => r.id === taskId);
+      if (!rec) return;
+      const order = ['low', 'medium', 'high'];
+      const cur = rec.data.priority || 'medium';
+      const next = order[(order.indexOf(cur) + 1) % order.length];
+      await updateRecord(taskId, { ...rec.data, priority: next });
+      playEventSound('task');
+    }
+
+    async function addTaskSubtask(taskId) {
+      const rec = allRecords.find(r => r.id === taskId);
+      if (!rec) return;
+      const subText = prompt(`"${rec.data.title}" görevi için yeni alt adım yazın:`);
+      if (!subText || !subText.trim()) return;
+      const subtasks = Array.isArray(rec.data.subtasks) ? [...rec.data.subtasks] : [];
+      subtasks.push({ id: 'st_' + Date.now(), text: subText.trim(), done: false });
+      await updateRecord(taskId, { ...rec.data, subtasks });
+      playEventSound('task');
+    }
+
+    async function toggleTaskSubtask(taskId, subId) {
+      const rec = allRecords.find(r => r.id === taskId);
+      if (!rec) return;
+      const subtasks = (rec.data.subtasks || []).map(s =>
+        s.id === subId ? { ...s, done: !s.done } : s
+      );
+      await updateRecord(taskId, { ...rec.data, subtasks });
+      playEventSound('task');
+    }
+
+    async function deleteTaskSubtask(taskId, subId) {
+      const rec = allRecords.find(r => r.id === taskId);
+      if (!rec) return;
+      const subtasks = (rec.data.subtasks || []).filter(s => s.id !== subId);
+      await updateRecord(taskId, { ...rec.data, subtasks });
+    }
+
+    function buildTaskCardHtml(t, todayStr) {
+      const d = t.data;
+      const icon = resolveItemIcon(d, '✅');
+      const prio = d.priority || 'medium';
+      const prioMeta = {
+        high: { label: '🔴 Acil', cls: 'bg-rose-100 text-rose-700 border-rose-200' },
+        medium: { label: '🟡 Orta', cls: 'bg-amber-50 text-amber-800 border-amber-200' },
+        low: { label: '🟢 Düşük', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' }
+      }[prio] || { label: '🟡 Orta', cls: 'bg-amber-50 text-amber-800 border-amber-200' };
+
+      let dueBadge = '';
+      if (d.due) {
+        const formattedDue = d.due.split('-').reverse().join('.');
+        if (!d.done && d.due < todayStr) {
+          dueBadge = `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-rose-100 text-rose-700">⚠️ Gecikti (${formattedDue})</span>`;
+        } else if (!d.done && d.due === todayStr) {
+          dueBadge = `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-amber-100 text-amber-800">⏰ Bugün (${formattedDue})</span>`;
+        } else {
+          dueBadge = `<span class="text-[11px] text-slate-400">📅 ${formattedDue}</span>`;
+        }
+      }
+
+      const subtasks = Array.isArray(d.subtasks) ? d.subtasks : [];
+      const subDoneCount = subtasks.filter(s => s.done).length;
+
+      return `
+        <div class="p-4 rounded-2xl border ${d.done ? 'border-slate-100 bg-slate-50/70 opacity-65' : (prio === 'high' ? 'border-rose-200 bg-white' : 'border-slate-200/80 bg-white')} shadow-2xs space-y-2.5 transition">
+          <div class="flex items-start justify-between gap-2.5">
+            <div class="flex items-start gap-3 flex-1 min-w-0">
+              <input type="checkbox" ${d.done ? 'checked' : ''} onchange="updateRecord('${t.id}', {...${JSON.stringify(d).replace(/"/g, '&quot;')}, done: !${d.done}}); playEventSound('task');" class="w-4 h-4 mt-1 rounded text-indigo-600 flex-shrink-0 cursor-pointer" />
+              <div class="w-9 h-9 rounded-xl bg-indigo-50/80 flex items-center justify-center text-lg flex-shrink-0">${icon}</div>
+              <div class="min-w-0 flex-1">
+                <p class="font-bold text-sm ${d.done ? 'line-through text-slate-400' : 'text-slate-800'} leading-snug">${d.title}</p>
+                <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                  ${activeTaskViewMode === 'flat' ? `<span class="text-[11px] bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded font-bold">📁 ${d.project || 'Genel'}</span>` : ''}
+                  <button type="button" onclick="cycleTaskPriority('${t.id}')" title="Önceliği değiştirmek için tıklayın" class="text-[10px] font-extrabold px-2 py-0.5 rounded border ${prioMeta.cls} hover:opacity-80 transition">
+                    ${prioMeta.label}
+                  </button>
+                  ${t.is_shared ? '<span class="text-[10px] bg-purple-100 text-purple-700 px-2 py-0.5 rounded font-bold">Ortak</span>' : ''}
+                  ${dueBadge}
+                  <button type="button" onclick="addTaskSubtask('${t.id}')" class="text-[11px] font-bold text-indigo-600 hover:underline ml-1">+ Alt Adım</button>
+                </div>
+              </div>
+            </div>
+            <button onclick="deleteRecord('${t.id}')" title="Görevi Sil" class="text-slate-300 hover:text-rose-500 p-1 flex-shrink-0"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          </div>
+
+          ${subtasks.length > 0 ? `
+            <div class="ml-7 pl-3 border-l-2 border-indigo-100 space-y-1.5 pt-1">
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Alt Adımlar (${subDoneCount}/${subtasks.length})</p>
+              ${subtasks.map(st => `
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <label class="flex items-center gap-2 cursor-pointer flex-1 min-w-0">
+                    <input type="checkbox" ${st.done ? 'checked' : ''} onchange="toggleTaskSubtask('${t.id}', '${st.id}')" class="rounded text-indigo-600" />
+                    <span class="truncate ${st.done ? 'line-through text-slate-400' : 'text-slate-700 font-medium'}">${st.text}</span>
+                  </label>
+                  <button type="button" onclick="deleteTaskSubtask('${t.id}', '${st.id}')" class="text-slate-300 hover:text-rose-500">✕</button>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderTasksSection() {
+      const container = document.getElementById('tasks-container');
+      if (!container) return;
+
+      const todayStr = getLocalTodayStr();
+      const tasks = allRecords.filter(r => r.module === 'tasks');
+      const activeTasks = tasks.filter(t => !t.data.done);
+      const doneTasks = tasks.filter(t => t.data.done);
+      const highTasks = activeTasks.filter(t => (t.data.priority || 'medium') === 'high');
+      const sharedTasks = tasks.filter(t => t.is_shared);
+
+      // Sayaç rozetlerini güncelle
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+      setTxt('tcnt-all', tasks.length);
+      setTxt('tcnt-active', activeTasks.length);
+      setTxt('tcnt-high', highTasks.length);
+      setTxt('tcnt-shared', sharedTasks.length);
+      setTxt('tcnt-done', doneTasks.length);
+      setTxt('task-all-count-badge', tasks.length);
+
+      // Mevcut proje adlarını datalist içine otomatik doldur
+      const uniqueProjects = [...new Set(tasks.map(t => (t.data.project || 'Genel').trim()).filter(Boolean))];
+      setTxt('task-proj-count-badge', uniqueProjects.length);
+      const dlEl = document.getElementById('task-projects-datalist');
+      if (dlEl) {
+        dlEl.innerHTML = uniqueProjects.map(p => `<option value="${p}">`).join('');
+      }
+
+      // Arama ve durum filtresini uygula
+      const query = (document.getElementById('task-search')?.value || '').toLocaleLowerCase('tr-TR').trim();
+      const prioRank = { high: 1, medium: 2, low: 3 };
+
+      const filteredTasks = tasks
+        .filter(t => {
+          const d = t.data;
+          if (activeTaskStatusFilter === 'active' && d.done) return false;
+          if (activeTaskStatusFilter === 'done' && !d.done) return false;
+          if (activeTaskStatusFilter === 'high' && (d.done || (d.priority || 'medium') !== 'high')) return false;
+          if (activeTaskStatusFilter === 'shared' && !t.is_shared) return false;
+
+          if (query) {
+            const subTexts = (d.subtasks || []).map(x => x.text).join(' ');
+            const hay = `${d.title} ${d.project} ${subTexts}`.toLocaleLowerCase('tr-TR');
+            if (!hay.includes(query)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => {
+          if (Boolean(a.data.done) !== Boolean(b.data.done)) return a.data.done ? 1 : -1;
+          const pa = prioRank[a.data.priority || 'medium'] || 2;
+          const pb = prioRank[b.data.priority || 'medium'] || 2;
+          if (pa !== pb) return pa - pb;
+          return (a.data.due || '9999-12-31').localeCompare(b.data.due || '9999-12-31');
+        });
+
+      if (filteredTasks.length === 0) {
+        container.innerHTML = '<div class="glass-card p-8 text-center text-xs text-slate-400">Bu filtreye uygun görev veya proje bulunamadı.</div>';
+        lucide.createIcons();
+        return;
+      }
+
+      if (activeTaskViewMode === 'flat') {
+        container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${filteredTasks.map(t => buildTaskCardHtml(t, todayStr)).join('')}</div>`;
+        lucide.createIcons();
+        return;
+      }
+
+      // PROJE BAZLI GRUPLANMIŞ GÖRÜNÜM
+      const projectGroups = {};
+      filteredTasks.forEach(t => {
+        const projName = (t.data.project || 'Genel').trim() || 'Genel';
+        if (!projectGroups[projName]) projectGroups[projName] = [];
+        projectGroups[projName].push(t);
+      });
+
+      container.innerHTML = Object.entries(projectGroups).map(([projName, projTasks]) => {
+        // Proje ilerlemesini projenin tüm kayıtlı görevlerinden hesapla
+        const allInProj = tasks.filter(x => ((x.data.project || 'Genel').trim() || 'Genel') === projName);
+        const doneInProj = allInProj.filter(x => x.data.done).length;
+        const totalInProj = allInProj.length;
+        const pct = totalInProj > 0 ? Math.round((doneInProj / totalInProj) * 100) : 0;
+        const isProjComplete = totalInProj > 0 && doneInProj === totalInProj;
+        const projIcon = detectSmartIcon(projName, projName, '📁');
+
+        return `
+          <div class="glass-card p-5 space-y-4 border-t-4 ${isProjComplete ? 'border-emerald-500' : 'border-indigo-500'}">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl ${isProjComplete ? 'bg-emerald-50' : 'bg-indigo-50'} flex items-center justify-center text-xl flex-shrink-0">${projIcon}</div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="font-extrabold text-base text-slate-900">${projName}</h3>
+                    <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${isProjComplete ? 'bg-emerald-100 text-emerald-800' : 'bg-indigo-100 text-indigo-800'}">
+                      ${doneInProj}/${totalInProj} Tamamlandı (%${pct})
+                    </span>
+                  </div>
+                  <div class="w-48 sm:w-64 h-2 bg-slate-100 rounded-full overflow-hidden mt-2">
+                    <div class="h-full ${isProjComplete ? 'bg-emerald-500' : 'bg-indigo-600'} rounded-full transition-all" style="width:${pct}%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <button type="button" onclick="quickAddTaskToProject('${projName.replace(/\/g, '\\').replace(/'/g, "\'")}')" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-extrabold text-xs flex items-center gap-1.5 w-fit transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Bu Projeye Adım Ekle
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${projTasks.map(t => buildTaskCardHtml(t, todayStr)).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
     }
 
     // --- ALIŞKANLIK (YARARLI & ZARARLI) & HEDEFLER ---
@@ -6289,46 +6594,31 @@
       }
 
       // -----------------------------------------------------------------------
-      // B. GÖREVLER
+      // B. GÖREVLER & PROJELER
       // -----------------------------------------------------------------------
       const tasks = allRecords.filter(r => r.module === 'tasks');
-      const activeTasks = tasks.filter(t => !t.data.done);
+      const prioOrderDash = { high: 1, medium: 2, low: 3 };
+      const activeTasks = tasks
+        .filter(t => !t.data.done)
+        .sort((a, b) => (prioOrderDash[a.data.priority || 'medium'] || 2) - (prioOrderDash[b.data.priority || 'medium'] || 2));
       document.getElementById('dash-task-count').innerText = `${activeTasks.length} Görev`;
       
       document.getElementById('dash-tasks-list').innerHTML = activeTasks.slice(0, 5).map(t => {
         const icon = resolveItemIcon(t.data, '✅');
+        const isHigh = (t.data.priority || 'medium') === 'high';
         return `
-          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50">
-            <label class="flex items-center gap-2.5 cursor-pointer">
-              <input type="checkbox" onchange="updateRecord('${t.id}', {...${JSON.stringify(t.data).replace(/"/g, '&quot;')}, done: true}); playEventSound('task');" class="rounded text-indigo-600" />
-              <span class="text-base leading-none">${icon}</span>
-              <span class="font-medium text-slate-700">${t.data.title}</span>
+          <div class="flex items-center justify-between p-2.5 rounded-xl ${isHigh ? 'bg-rose-50/70 border border-rose-100' : 'bg-slate-50'}">
+            <label class="flex items-center gap-2.5 cursor-pointer min-w-0">
+              <input type="checkbox" onchange="updateRecord('${t.id}', {...${JSON.stringify(t.data).replace(/"/g, '&quot;')}, done: true}); playEventSound('task');" class="rounded text-indigo-600 flex-shrink-0" />
+              <span class="text-base leading-none flex-shrink-0">${icon}</span>
+              <span class="font-medium text-slate-700 truncate">${isHigh ? '🔴 ' : ''}${t.data.title}</span>
             </label>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-700">${t.data.project}</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-700 flex-shrink-0 ml-2">${t.data.project || 'Genel'}</span>
           </div>
         `;
       }).join('') || '<p class="text-slate-400 text-xs">Bekleyen görev yok.</p>';
 
-      document.getElementById('tasks-container').innerHTML = tasks.map(t => {
-        const icon = resolveItemIcon(t.data, '✅');
-        return `
-          <div class="glass-card p-4 flex items-center justify-between ${t.data.done ? 'opacity-60' : ''}">
-            <div class="flex items-center gap-3">
-              <input type="checkbox" ${t.data.done ? 'checked' : ''} onchange="updateRecord('${t.id}', {...${JSON.stringify(t.data).replace(/"/g, '&quot;')}, done: !${t.data.done}}); playEventSound('task');" class="w-4 h-4 rounded text-indigo-600" />
-              <div class="w-9 h-9 rounded-xl bg-indigo-50/80 flex items-center justify-center text-lg flex-shrink-0">${icon}</div>
-              <div>
-                <p class="font-bold text-sm ${t.data.done ? 'line-through text-slate-400' : 'text-slate-800'}">${t.data.title}</p>
-                <div class="flex items-center gap-2 mt-1">
-                  <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-medium">${t.data.project}</span>
-                  ${t.is_shared ? '<span class="text-[10px] bg-purple-100 text-purple-700 px-2 py-0.5 rounded font-bold">Ortak</span>' : ''}
-                  ${t.data.due ? `<span class="text-[11px] text-slate-400">${t.data.due}</span>` : ''}
-                </div>
-              </div>
-            </div>
-            <button onclick="deleteRecord('${t.id}')" class="text-slate-400 hover:text-rose-500 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-          </div>
-        `;
-      }).join('');
+      renderTasksSection();
 
       // -----------------------------------------------------------------------
       // C. ETKİNLİKLER & ÖZEL GÜNLER
