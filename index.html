@@ -202,11 +202,14 @@
         <button onclick="switchTab('shopping')" data-tab="shopping" title="Ortak Alışveriş" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
           <i data-lucide="shopping-cart" class="w-5 h-5 flex-shrink-0"></i> <span class="sidebar-label">Ortak Alışveriş</span>
         </button>
-        <button onclick="switchTab('kitchen')" data-tab="kitchen" title="Menü & Tarifler" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
-          <i data-lucide="utensils" class="w-5 h-5 flex-shrink-0"></i> <span class="sidebar-label">Menü & Tarifler</span>
+        <button onclick="switchTab('kitchen')" data-tab="kitchen" title="Erzak, Menü & Tarifler" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <i data-lucide="utensils" class="w-5 h-5 flex-shrink-0"></i> <span class="sidebar-label">Erzak, Menü & Tarifler</span>
         </button>
-        <button onclick="switchTab('home_care')" data-tab="home_care" title="Ev, Erzak & Belgeler" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
-          <i data-lucide="sparkles" class="w-5 h-5 flex-shrink-0"></i> <span class="sidebar-label">Ev, Erzak & Belgeler</span>
+        <button onclick="switchTab('home_care')" data-tab="home_care" title="Garanti, Bakım & Servis" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <i data-lucide="shield-check" class="w-5 h-5 flex-shrink-0"></i> <span class="sidebar-label">Garanti, Bakım & Servis</span>
+        </button>
+        <button onclick="switchTab('cleaning')" data-tab="cleaning" title="Ev & Temizlik" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+          <i data-lucide="sparkles" class="w-5 h-5 flex-shrink-0"></i> <span class="sidebar-label">Ev & Temizlik</span>
         </button>
         <button onclick="switchTab('health_travel')" data-tab="health_travel" title="Sağlık & İlaç Takibi" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
           <i data-lucide="heart-pulse" class="w-5 h-5 flex-shrink-0"></i> <span class="sidebar-label">Sağlık & İlaç Takibi</span>
@@ -300,8 +303,8 @@
               <i data-lucide="alert-circle" class="w-6 h-6"></i>
               <span class="text-xs font-bold bg-rose-50 px-2.5 py-1 rounded-full" id="dash-alert-count">0 Uyarı</span>
             </div>
-            <h3 class="font-bold text-slate-800">SKT & Belgeler</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Süresi yaklaşanlar</p>
+            <h3 class="font-bold text-slate-800">SKT & Garanti</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Erzak & garanti uyarıları</p>
           </div>
         </div>
 
@@ -1462,98 +1465,107 @@
         </div>
       </section>
 
-      <!-- 7. HAFTALIK YEMEK MENÜSÜ & TARİF DEFTERİ -->
+            <!-- 7. ERZAK, MENÜ & TARİFLER -->
       <section id="tab-kitchen" class="tab-content hidden space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h2 class="text-2xl font-extrabold text-slate-800">Haftalık Menü & Tarif Defteri</h2>
-            <p class="text-sm text-slate-500">Akşam ne pişirsek derdine son; ortak menü ve pratik tarifler</p>
+            <h2 class="text-2xl font-extrabold text-slate-800">Erzak, Menü & Tarifler</h2>
+            <p class="text-sm text-slate-500">Mutfak & dondurucu stoğu, 7 günlük ortak yemek planı ve kilerdeki malzemelerle akıllı tarif önerileri</p>
           </div>
-          <button onclick="printSection('menu-print')" class="px-4 py-2 bg-slate-800 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 w-fit">
-            <i data-lucide="printer" class="w-4 h-4"></i> Menüyü Yazdır (Buzdolabı)
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="kitchen-skt-badge" class="text-xs font-extrabold px-3.5 py-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200">
+              🥫 Kilerde 0 Ürün
+            </span>
+            <button onclick="printSection('menu-print')" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 transition">
+              <i data-lucide="printer" class="w-4 h-4"></i> Menüyü Yazdır (Buzdolabı)
+            </button>
+          </div>
         </div>
 
-        <div id="menu-print" class="glass-card p-6 space-y-4">
-          <h3 class="font-bold text-slate-800">7 Günlük Ortak Yemek Planı</h3>
+        <!-- 1) MUTFAK & DONDURUCU ENVANTERİ (ERZAK & SKT TAKİBİ) -->
+        <div class="glass-card p-6 space-y-4 border-t-4 border-amber-500">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-extrabold text-base text-slate-800 flex items-center gap-2">
+                <i data-lucide="package" class="w-5 h-5 text-amber-600"></i> Mutfak & Dondurucu Envanteri (Erzak & SKT)
+              </h3>
+              <p class="text-xs text-slate-500">Kiler, buzdolabı ve dondurucudaki ürünleri saklama alanıyla kaydedin; SKT yaklaşanları veya bitenleri tek tıkla sepete atın</p>
+            </div>
+            <!-- Saklama Alanı Filtresi -->
+            <div class="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-xl w-fit">
+              <button type="button" onclick="setInventoryZoneFilter('all')" data-invzone="all" class="inv-zone-btn px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-2xs transition">Tümü</button>
+              <button type="button" onclick="setInventoryZoneFilter('Dondurucu')" data-invzone="Dondurucu" class="inv-zone-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">❄️ Dondurucu</button>
+              <button type="button" onclick="setInventoryZoneFilter('Buzdolabı')" data-invzone="Buzdolabı" class="inv-zone-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">🧊 Buzdolabı</button>
+              <button type="button" onclick="setInventoryZoneFilter('Kiler & Bakliyat')" data-invzone="Kiler & Bakliyat" class="inv-zone-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">🏺 Kiler</button>
+              <button type="button" onclick="setInventoryZoneFilter('expiring')" data-invzone="expiring" class="inv-zone-btn px-2.5 py-1 rounded-lg text-xs font-bold text-rose-600 hover:text-rose-800 transition">⚠️ SKT Yakın</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+            <input type="text" id="inv-name" onkeydown="if(event.key==='Enter') addInventory()" placeholder="Ürün Adı (Örn: Zeytinyağı, Kıyma)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium" />
+            <input type="text" id="inv-qty" placeholder="Miktar (Örn: 2 Lt, 500 gr)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            <select id="inv-zone" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-amber-50/40 text-amber-950">
+              <option value="Kiler & Bakliyat">🏺 Kiler & Bakliyat</option>
+              <option value="Dondurucu">❄️ Dondurucu (Buzluk)</option>
+              <option value="Buzdolabı">🧊 Buzdolabı</option>
+              <option value="Baharat & Sos">🧂 Baharat & Sos</option>
+            </select>
+            <input type="date" id="inv-exp" title="Son Kullanma Tarihi (Opsiyonel)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            <button onclick="addInventory()" class="py-2.5 px-5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl text-sm transition">Envantere Ekle</button>
+          </div>
+
+          <div id="inventory-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-sm"></div>
+        </div>
+
+        <!-- 2) 7 GÜNLÜK ORTAK YEMEK PLANI -->
+        <div id="menu-print" class="glass-card p-6 space-y-4 border-t-4 border-indigo-600">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="font-extrabold text-base text-slate-800">7 Günlük Ortak Yemek Planı</h3>
+              <p class="text-xs text-slate-500">Kutulara doğrudan yazabilir veya aşağıdaki tarif kartlarından tek tıkla istediğiniz güne atayabilirsiniz</p>
+            </div>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3" id="weekly-menu-grid"></div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div class="glass-card p-6 space-y-3 h-fit">
-            <h3 class="font-bold text-slate-800">Yeni Tarif Kaydet</h3>
-            <input type="text" id="rec-title" placeholder="Tarif Adı (Örn: Fırında Somon)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+        <!-- 3) TARİF DEFTERİ & "ELİMDEKİLERLE NE PİŞİRSEM?" AKILLI EŞLEŞTİRİCİ -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+          <div class="glass-card p-6 space-y-3 h-fit border-t-4 border-emerald-600">
+            <h3 class="font-extrabold text-slate-800">Yeni Tarif Kaydet</h3>
+            <input type="text" id="rec-title" placeholder="Tarif Adı (Örn: Fırında Somon)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-medium" />
             <input type="text" id="rec-time" placeholder="Süre & Porsiyon (Örn: 30 dk / 2 Kişilik)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
             <textarea id="rec-ingredients" rows="3" placeholder="Malzemeler (Virgülle ayırın: Somon, Zeytinyağı, Limon...)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
             <textarea id="rec-steps" rows="3" placeholder="Yapılış adımları..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
-            <button onclick="addRecipe()" class="w-full py-2.5 bg-indigo-600 text-white font-bold rounded-xl text-sm">Tarifi Kaydet</button>
+            <button onclick="addRecipe()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-sm transition">Tarifi Kaydet</button>
           </div>
 
-          <div class="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4" id="recipes-container"></div>
+          <div class="lg:col-span-2 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl w-fit">
+                <button type="button" onclick="setRecipeFilterMode('all')" data-recfilter="all" class="rec-filter-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-2xs transition">Tüm Tarifler</button>
+                <button type="button" onclick="setRecipeFilterMode('ready')" data-recfilter="ready" class="rec-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-emerald-700 hover:text-emerald-900 transition">🍳 Elimdekilerle Hazır</button>
+              </div>
+              <input type="text" id="rec-search" oninput="renderKitchenSection()" placeholder="Tarif veya malzeme ara..." class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs bg-white sm:w-56" />
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="recipes-container"></div>
+          </div>
         </div>
       </section>
 
-      <!-- 8. EV, ERZAK ENVANTERİ, TEMİZLİK & SÜRESİ DOLAN BELGELER -->
+      <!-- 8. GARANTİ, BAKIM & SERVİS GEÇMİŞİ DEFTERİ -->
       <section id="tab-home_care" class="tab-content hidden space-y-6">
-        <div>
-          <h2 class="text-2xl font-extrabold text-slate-800">Ev Düzeni, Erzak SKT & Önemli Belgeler</h2>
-          <p class="text-sm text-slate-500">Kiler/dondurucu stoğu, temizlik rutini ve ehliyet/sigorta/muayene bitiş tarihleri</p>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="glass-card p-6 space-y-4">
-            <h3 class="font-bold text-slate-800 flex items-center gap-2"><i data-lucide="package" class="w-4 h-4 text-amber-600"></i> Mutfak & Dondurucu Envanteri</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <input type="text" id="inv-name" placeholder="Ürün (Örn: Zeytinyağı)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-              <input type="text" id="inv-qty" placeholder="Miktar (2 Lt)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-              <input type="date" id="inv-exp" title="Son Kullanma Tarihi" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-            </div>
-            <button onclick="addInventory()" class="w-full py-2 bg-amber-600 text-white font-bold rounded-xl text-sm">Envantere Ekle</button>
-            <div id="inventory-list" class="divide-y divide-slate-100 text-sm"></div>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-800">Garanti, Bakım & Servis</h2>
+            <p class="text-sm text-slate-500">Beyaz eşya, elektronik cihaz ve araçların garanti bitiş tarihleri, servis/km geçmişi ve PDF fatura arşivi</p>
           </div>
-
-          <div class="glass-card p-6 space-y-4">
-            <h3 class="font-bold text-slate-800 flex items-center gap-2"><i data-lucide="file-warning" class="w-4 h-4 text-rose-600"></i> Süresi Dolan Belgeler & Evrak Takibi</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <input type="text" id="doc-name" placeholder="Belge (Örn: Araç Muayene)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-              <input type="text" id="doc-owner" placeholder="Kime Ait" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-              <input type="date" id="doc-exp" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-            </div>
-            <button onclick="addDoc()" class="w-full py-2 bg-rose-600 text-white font-bold rounded-xl text-sm">Belge Tarihi Ekle</button>
-            <div id="docs-list" class="divide-y divide-slate-100 text-sm"></div>
+          <div class="flex items-center gap-2">
+            <input type="text" id="warr-search" oninput="renderWarrantySection()" placeholder="Cihaz, marka veya araç ara..." class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs bg-white sm:w-56" />
           </div>
-        </div>
-
-        <div class="glass-card p-6 space-y-4">
-          <h3 class="font-bold text-slate-800">Ortak Ev & Temizlik Rutinleri</h3>
-          <div class="flex gap-2">
-            <button type="button" onclick="openIconPicker('clean')" id="clean-icon-btn" title="Simge Seç (Otomatik / Manuel)" class="w-10 h-10 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 flex items-center justify-center text-lg flex-shrink-0 transition">✨</button>
-            <input type="hidden" id="clean-icon" value="auto" />
-            <input type="text" id="clean-task" oninput="previewAutoIcon('clean')" placeholder="Örn: Çarşafları değiştir, Filtreleri temizle..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
-            <select id="clean-freq" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
-              <option value="Günlük">Günlük</option>
-              <option value="Haftalık">Haftalık</option>
-              <option value="Aylık">Aylık</option>
-            </select>
-            <button onclick="addCleaning()" class="px-5 py-2 bg-indigo-600 text-white font-bold rounded-xl text-sm">Ekle</button>
-          </div>
-          <div id="cleaning-list" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
         </div>
 
         <!-- GARANTİ, BAKIM VE SERVİS GEÇMİŞİ DEFTERİ (+ PDF FATURA EKLEME) -->
         <div class="glass-card p-6 space-y-5 border-t-4 border-indigo-600">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h3 class="font-extrabold text-lg text-slate-800 flex items-center gap-2">
-                <i data-lucide="shield-check" class="w-5 h-5 text-indigo-600"></i> Garanti, Bakım & Servis Geçmişi Defteri
-              </h3>
-              <p class="text-xs text-slate-500">Beyaz eşya, elektronik cihaz ve araçların garanti bitiş tarihleri, servis/km notları ve PDF fatura arşivi</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <input type="text" id="warr-search" oninput="renderWarrantySection()" placeholder="Cihaz / araç ara..." class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:w-48" />
-            </div>
-          </div>
-
           <!-- Yeni Cihaz / Araç & PDF Fatura Ekleme Formu -->
           <div class="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-100 space-y-3">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -1605,6 +1617,69 @@
           <!-- Kayıtlı Garanti, Bakım & Servis Kartları -->
           <div id="warranty-cards-container" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
         </div>
+      </section>
+
+      <!-- 8B. EV & TEMİZLİK RUTİNLERİ -->
+      <section id="tab-cleaning" class="tab-content hidden space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-800">Ev & Temizlik</h2>
+            <p class="text-sm text-slate-500">Oda bazlı temizlik rutinleri, son yapılma tarihi sayacı ve eksik malzeme kısayolları</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="clean-due-summary-badge" class="text-xs font-extrabold px-3.5 py-1.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">
+              ✨ 0 Rutin Aktif
+            </span>
+          </div>
+        </div>
+
+        <!-- Yeni Ev & Temizlik Rutini Ekleme Kartı -->
+        <div class="glass-card p-6 space-y-3 border-t-4 border-indigo-600">
+          <div class="flex flex-col lg:flex-row gap-2.5">
+            <div class="flex gap-2 flex-1">
+              <button type="button" onclick="openIconPicker('clean')" id="clean-icon-btn" title="Simge Seç (Otomatik / Manuel)" class="w-11 h-11 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 flex items-center justify-center text-xl flex-shrink-0 transition">✨</button>
+              <input type="hidden" id="clean-icon" value="auto" />
+              <input type="text" id="clean-task" oninput="previewAutoIcon('clean')" onkeydown="if(event.key==='Enter') addCleaning()" placeholder="Rutin adı (Örn: Çarşafları değiştir, Klima filtrelerini temizle)..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium" />
+            </div>
+            <div class="flex flex-wrap sm:flex-nowrap gap-2 items-center">
+              <select id="clean-room" class="px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold bg-indigo-50/50 text-indigo-950">
+                <option value="Genel Ev">🏠 Genel Ev</option>
+                <option value="Mutfak">🍳 Mutfak</option>
+                <option value="Banyo & Tuvalet">🚿 Banyo & Tuvalet</option>
+                <option value="Salon & Oturma">🛋️ Salon & Oturma</option>
+                <option value="Yatak Odası">🛏️ Yatak Odası</option>
+                <option value="Balkon & Antre">🌿 Balkon & Antre</option>
+              </select>
+              <select id="clean-freq" class="px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold bg-white">
+                <option value="Günlük">Günlük (Her gün)</option>
+                <option value="Haftalık" selected>Haftalık (7 günde bir)</option>
+                <option value="15 Günde Bir">15 Günde Bir</option>
+                <option value="Aylık">Aylık (30 günde bir)</option>
+              </select>
+              <select id="clean-assignee" class="px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold bg-white">
+                <option value="Birlikte">💜 Birlikte</option>
+                <option value="Ben">👤 Ben</option>
+                <option value="Eşim">💛 Eşim</option>
+              </select>
+              <button onclick="addCleaning()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs transition whitespace-nowrap">Rutin Ekle</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Oda & Durum Filtre Çubuğu -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="setCleaningFilter('all')" data-clfilter="all" class="clean-filter-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white transition">Tümü (<span id="clcnt-all">0</span>)</button>
+            <button type="button" onclick="setCleaningFilter('due')" data-clfilter="due" class="clean-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-rose-700 transition">⏰ Zamanı Gelenler (<span id="clcnt-due">0</span>)</button>
+            <button type="button" onclick="setCleaningFilter('Mutfak')" data-clfilter="Mutfak" class="clean-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 transition">🍳 Mutfak</button>
+            <button type="button" onclick="setCleaningFilter('Banyo & Tuvalet')" data-clfilter="Banyo & Tuvalet" class="clean-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 transition">🚿 Banyo</button>
+            <button type="button" onclick="setCleaningFilter('Salon & Oturma')" data-clfilter="Salon & Oturma" class="clean-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 transition">🛋️ Salon</button>
+            <button type="button" onclick="setCleaningFilter('Yatak Odası')" data-clfilter="Yatak Odası" class="clean-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 transition">🛏️ Yatak Odası</button>
+          </div>
+          <input type="text" id="clean-search" oninput="renderCleaningSection()" placeholder="Temizlik rutini ara..." class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs bg-white sm:w-52" />
+        </div>
+
+        <div id="cleaning-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </section>
 
       <!-- 9. SAĞLIK & İLAÇ TAKİBİ -->
@@ -5818,11 +5893,77 @@
       await fetchAllData();
     }
 
-    // --- MENÜ & TARİFLER ---
+    // --- ERZAK, MENÜ & TARİFLER ---
+    let activeInventoryZoneFilter = 'all';
+    let activeRecipeFilterMode = 'all';
+
+    function setInventoryZoneFilter(zoneVal) {
+      activeInventoryZoneFilter = zoneVal;
+      document.querySelectorAll('.inv-zone-btn').forEach(btn => {
+        if (btn.dataset.invzone === zoneVal) {
+          btn.className = 'inv-zone-btn px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-2xs transition';
+        } else {
+          btn.className = 'inv-zone-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        }
+      });
+      renderKitchenSection();
+    }
+
+    function setRecipeFilterMode(modeVal) {
+      activeRecipeFilterMode = modeVal;
+      document.querySelectorAll('.rec-filter-btn').forEach(btn => {
+        if (btn.dataset.recfilter === modeVal) {
+          btn.className = 'rec-filter-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-2xs transition';
+        } else {
+          btn.className = 'rec-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-emerald-700 hover:text-emerald-900 transition';
+        }
+      });
+      renderKitchenSection();
+    }
+
+    async function addInventory() {
+      const name = document.getElementById('inv-name').value.trim();
+      const qty = document.getElementById('inv-qty').value.trim();
+      const zone = document.getElementById('inv-zone')?.value || 'Kiler & Bakliyat';
+      const exp = document.getElementById('inv-exp').value;
+      if (!name) return alert('Lütfen ürün adını giriniz.');
+      await insertRecord('inventory', { name, qty, zone, exp }, true);
+      document.getElementById('inv-name').value = '';
+      document.getElementById('inv-qty').value = '';
+      document.getElementById('inv-exp').value = '';
+      triggerAppNotification('task', 'Erzak Envantere Eklendi', `${name} (${zone}) kaydedildi.`, false);
+    }
+
+    async function sendInventoryItemToShopping(itemName) {
+      const aisle = detectAisleFromText(itemName);
+      const icon = detectSmartIcon(itemName, aisle, '🛒');
+      await insertRecord('shopping', {
+        item: itemName,
+        aisle,
+        price: 0,
+        checked: false,
+        icon
+      }, true);
+      triggerAppNotification('shopping', 'Erzak Sepete Aktarıldı', `${itemName} Ortak Alışveriş Listesine eklendi.`, false);
+    }
+
     async function saveDayMenu(day, mealText) {
       const existing = allRecords.find(r => r.module === 'menu' && r.data.day === day);
       if (existing) await updateRecord(existing.id, { day, meal: mealText });
       else await insertRecord('menu', { day, meal: mealText }, true);
+    }
+
+    async function assignRecipeToDayMenu(recipeTitle) {
+      const dayChoice = prompt(`"${recipeTitle}" tarifini hangi güne eklemek istersiniz?\n(Pazartesi, Salı, Çarşamba, Perşembe, Cuma, Cumartesi, Pazar)`, 'Pazartesi');
+      if (!dayChoice) return;
+      const matchedDay = DAYS_TR.find(d => d.toLocaleLowerCase('tr-TR').startsWith(dayChoice.trim().toLocaleLowerCase('tr-TR').slice(0, 3)));
+      if (!matchedDay) return alert('Geçerli bir gün adı giriniz (Örn: Pazartesi, Salı...).');
+
+      const existing = allRecords.find(r => r.module === 'menu' && r.data.day === matchedDay);
+      const prevMeal = existing && existing.data.meal ? existing.data.meal.trim() : '';
+      const nextMeal = prevMeal && !prevMeal.includes(recipeTitle) ? `${prevMeal} + ${recipeTitle}` : recipeTitle;
+      await saveDayMenu(matchedDay, nextMeal);
+      triggerAppNotification('task', 'Menüye Eklendi', `"${recipeTitle}" → ${matchedDay} yemek planına eklendi.`, false);
     }
 
     async function addRecipe() {
@@ -5830,9 +5971,10 @@
       const time = document.getElementById('rec-time').value.trim();
       const ingredients = document.getElementById('rec-ingredients').value.trim();
       const steps = document.getElementById('rec-steps').value.trim();
-      if (!title) return;
+      if (!title) return alert('Lütfen tarif adını giriniz.');
       await insertRecord('recipes', { title, time, ingredients, steps }, true);
       document.getElementById('rec-title').value = '';
+      document.getElementById('rec-time').value = '';
       document.getElementById('rec-ingredients').value = '';
       document.getElementById('rec-steps').value = '';
       playEventSound('task');
@@ -5855,38 +5997,347 @@
       await fetchAllData();
     }
 
-    // --- EV, ENVANTER & BELGELER ---
-    async function addInventory() {
-      const name = document.getElementById('inv-name').value.trim();
-      const qty = document.getElementById('inv-qty').value.trim();
-      const exp = document.getElementById('inv-exp').value;
-      if (!name) return;
-      await insertRecord('inventory', { name, qty, exp }, true);
-      document.getElementById('inv-name').value = '';
-      document.getElementById('inv-qty').value = '';
-      playEventSound('task');
+    function renderKitchenSection() {
+      const invContainer = document.getElementById('inventory-list');
+      const menuGrid = document.getElementById('weekly-menu-grid');
+      const recContainer = document.getElementById('recipes-container');
+      if (!invContainer || !menuGrid || !recContainer) return;
+
+      const todayStr = getLocalTodayStr();
+      const now = new Date();
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+      // 1. Mutfak & Dondurucu Envanteri
+      const allInvs = allRecords.filter(r => r.module === 'inventory');
+      const sktBadge = document.getElementById('kitchen-skt-badge');
+      if (sktBadge) sktBadge.innerText = `🥫 Kilerde ${allInvs.length} Ürün`;
+
+      const filteredInvs = allInvs.filter(i => {
+        const z = i.data.zone || 'Kiler & Bakliyat';
+        if (activeInventoryZoneFilter === 'expiring') {
+          if (!i.data.exp) return false;
+          const [ey, em, ed] = i.data.exp.split('-').map(Number);
+          const diff = Math.round((new Date(ey, em - 1, ed) - todayStart) / (1000 * 60 * 60 * 24));
+          return diff <= 14;
+        }
+        if (activeInventoryZoneFilter !== 'all' && z !== activeInventoryZoneFilter) return false;
+        return true;
+      });
+
+      const zoneIcons = {
+        'Dondurucu': '❄️',
+        'Buzdolabı': '🧊',
+        'Kiler & Bakliyat': '🏺',
+        'Baharat & Sos': '🧂'
+      };
+
+      invContainer.innerHTML = filteredInvs.map(i => {
+        const d = i.data;
+        const icon = detectSmartIcon(d.name, '', '🥫');
+        const zone = d.zone || 'Kiler & Bakliyat';
+        let expBadge = '';
+        let cardBorder = 'border-slate-200/80 bg-white';
+
+        if (d.exp) {
+          const [ey, em, ed] = d.exp.split('-').map(Number);
+          const diffDays = Math.round((new Date(ey, em - 1, ed) - todayStart) / (1000 * 60 * 60 * 24));
+          const fmtExp = d.exp.split('-').reverse().join('.');
+          if (diffDays < 0) {
+            expBadge = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-rose-100 text-rose-700">⚠️ Tarihi Geçti (${fmtExp})</span>`;
+            cardBorder = 'border-rose-200 bg-rose-50/20';
+          } else if (diffDays <= 7) {
+            expBadge = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-amber-100 text-amber-900">⏳ ${diffDays === 0 ? 'Bugün Son!' : diffDays + ' gün kaldı'} (${fmtExp})</span>`;
+            cardBorder = 'border-amber-200 bg-amber-50/20';
+          } else {
+            expBadge = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">SKT: ${fmtExp}</span>`;
+          }
+        }
+
+        const safeName = d.name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+        return `
+          <div class="p-3.5 rounded-2xl border ${cardBorder} flex flex-col justify-between gap-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-9 h-9 rounded-xl bg-amber-50 flex items-center justify-center text-lg flex-shrink-0">${icon}</span>
+                <div class="min-w-0">
+                  <p class="font-extrabold text-slate-800 truncate">${d.name} ${d.qty ? `<span class="text-xs font-semibold text-amber-700">(${d.qty})</span>` : ''}</p>
+                  <div class="flex flex-wrap items-center gap-1 mt-1">
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${zoneIcons[zone] || '🏺'} ${zone}</span>
+                    ${expBadge}
+                  </div>
+                </div>
+              </div>
+              <button onclick="deleteRecord('${i.id}')" class="text-slate-300 hover:text-rose-500 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </div>
+            <div class="pt-1.5 border-t border-slate-100 flex justify-end">
+              <button type="button" onclick="sendInventoryItemToShopping('${safeName}')" class="text-[11px] font-bold text-emerald-700 hover:text-emerald-900 hover:underline flex items-center gap-1">
+                🛒 Bitti / Sepete Ekle
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('') || '<div class="md:col-span-3 p-5 rounded-2xl border border-dashed border-slate-200 text-center text-xs text-slate-400">Bu saklama alanında henüz kayıtlı erzak bulunmuyor.</div>';
+
+      // 2. 7 Günlük Yemek Planı
+      const menus = allRecords.filter(r => r.module === 'menu');
+      menuGrid.innerHTML = DAYS_TR.map(day => {
+        const rec = menus.find(m => m.data.day === day);
+        const val = rec ? rec.data.meal : '';
+        return `
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100 space-y-2">
+            <p class="text-xs font-extrabold text-indigo-600 uppercase">${day}</p>
+            <textarea rows="3" onblur="saveDayMenu('${day}', this.value)" placeholder="Menü yazın..." class="w-full bg-white p-2 rounded-xl border border-slate-200 text-xs focus:ring-1 focus:ring-indigo-500 outline-none">${val}</textarea>
+          </div>
+        `;
+      }).join('');
+
+      // 3. Tarifler & "Elimdekilerle Ne Pişirsem?" Kiler Eşleştirici
+      const invNamesLower = allInvs.map(x => (x.data.name || '').toLocaleLowerCase('tr-TR').trim()).filter(Boolean);
+      const recQuery = (document.getElementById('rec-search')?.value || '').toLocaleLowerCase('tr-TR').trim();
+      const recipes = allRecords.filter(r => r.module === 'recipes');
+
+      const enrichedRecipes = recipes.map(r => {
+        const ingList = (r.data.ingredients || '').split(',').map(s => s.trim()).filter(Boolean);
+        let matchedCount = 0;
+        const missingList = [];
+        ingList.forEach(ing => {
+          const lowIng = ing.toLocaleLowerCase('tr-TR');
+          const found = invNamesLower.some(invN => invN.includes(lowIng) || lowIng.includes(invN));
+          if (found) matchedCount++;
+          else missingList.push(ing);
+        });
+        const matchPct = ingList.length > 0 ? Math.round((matchedCount / ingList.length) * 100) : 0;
+        return { ...r, ingList, matchedCount, missingList, matchPct };
+      }).filter(r => {
+        if (activeRecipeFilterMode === 'ready' && (r.ingList.length === 0 || r.matchPct < 70)) return false;
+        if (recQuery) {
+          const hay = `${r.data.title} ${r.data.ingredients} ${r.data.steps}`.toLocaleLowerCase('tr-TR');
+          if (!hay.includes(recQuery)) return false;
+        }
+        return true;
+      });
+
+      recContainer.innerHTML = enrichedRecipes.map(r => {
+        const safeIng = (r.data.ingredients || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const safeMissing = r.missingList.join(', ').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const safeRecTitle = (r.data.title || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+        let pantryBadge = '';
+        if (r.ingList.length > 0 && invNamesLower.length > 0) {
+          if (r.matchPct === 100) {
+            pantryBadge = '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">✅ Kilerdeki Malzemelerle Hazır (%100)</span>';
+          } else if (r.missingList.length <= 2) {
+            pantryBadge = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">⚡ ${r.missingList.length} Malzeme Eksik</span>`;
+          }
+        }
+
+        return `
+          <div class="glass-card p-5 space-y-3 flex flex-col justify-between">
+            <div class="space-y-2">
+              <div class="flex justify-between items-start gap-2">
+                <div>
+                  <h4 class="font-extrabold text-slate-900">${r.data.title}</h4>
+                  <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                    ${r.data.time ? `<span class="text-[11px] text-indigo-600 font-bold">⏱️ ${r.data.time}</span>` : ''}
+                    ${pantryBadge}
+                  </div>
+                </div>
+                <button onclick="deleteRecord('${r.id}')" class="text-slate-300 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+              <p class="text-xs text-slate-600"><strong>Malzemeler:</strong> ${r.data.ingredients}</p>
+              ${r.missingList.length > 0 && invNamesLower.length > 0 && r.missingList.length < r.ingList.length ? `<p class="text-[11px] text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg">Eksikler: ${r.missingList.join(', ')}</p>` : ''}
+              ${r.data.steps ? `<p class="text-xs text-slate-500 whitespace-pre-line">${r.data.steps}</p>` : ''}
+            </div>
+            <div class="pt-2 border-t border-slate-100 flex flex-wrap gap-1.5">
+              <button type="button" onclick="assignRecipeToDayMenu('${safeRecTitle}')" class="flex-1 py-2 px-2.5 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-bold rounded-xl text-[11px] transition">
+                📅 Menüye Ekle
+              </button>
+              ${r.missingList.length > 0 && r.missingList.length < r.ingList.length ? `
+                <button type="button" onclick="sendIngredientsToShop('${safeMissing}')" class="flex-1 py-2 px-2.5 bg-amber-50 text-amber-800 hover:bg-amber-100 font-bold rounded-xl text-[11px] transition">
+                  🛒 Eksikleri Sepete At
+                </button>
+              ` : `
+                <button type="button" onclick="sendIngredientsToShop('${safeIng}')" class="flex-1 py-2 px-2.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-bold rounded-xl text-[11px] transition">
+                  + Malzemeleri Sepete At
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('') || '<div class="md:col-span-2 glass-card p-6 text-center text-xs text-slate-400">Bu filtreye uygun kayıtlı tarif bulunamadı.</div>';
     }
 
-    async function addDoc() {
-      const name = document.getElementById('doc-name').value.trim();
-      const owner = document.getElementById('doc-owner').value.trim();
-      const exp = document.getElementById('doc-exp').value;
-      if (!name || !exp) return;
-      await insertRecord('docs', { name, owner, exp }, true);
-      document.getElementById('doc-name').value = '';
-      playEventSound('alert');
+    // --- EV & TEMİZLİK RUTİNLERİ ---
+    let activeCleaningFilter = 'all';
+
+    function setCleaningFilter(val) {
+      activeCleaningFilter = val;
+      document.querySelectorAll('.clean-filter-btn').forEach(btn => {
+        if (btn.dataset.clfilter === val) {
+          btn.className = 'clean-filter-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white transition';
+        } else {
+          btn.className = 'clean-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 transition';
+        }
+      });
+      renderCleaningSection();
+    }
+
+    function getCleaningCycleDays(freq) {
+      if (freq === 'Günlük') return 1;
+      if (freq === '15 Günde Bir') return 15;
+      if (freq === 'Aylık') return 30;
+      return 7; // Haftalık
+    }
+
+    function getCleaningDueInfo(cData) {
+      const cycleDays = getCleaningCycleDays(cData.freq);
+      if (!cData.lastDoneDate) {
+        return { isDue: true, daysRemaining: 0, statusLabel: '⏳ Henüz Yapılmadı' };
+      }
+      const [ly, lm, ld] = cData.lastDoneDate.split('-').map(Number);
+      const lastDt = new Date(ly, lm - 1, ld);
+      const nextDt = new Date(lastDt);
+      nextDt.setDate(nextDt.getDate() + cycleDays);
+
+      const now = new Date();
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diffDays = Math.round((nextDt - todayStart) / (1000 * 60 * 60 * 24));
+
+      if (diffDays < 0) {
+        return { isDue: true, daysRemaining: diffDays, statusLabel: `⚠️ ${Math.abs(diffDays)} gün gecikti` };
+      }
+      if (diffDays === 0) {
+        return { isDue: true, daysRemaining: 0, statusLabel: '🔔 Bugün Yapılacak' };
+      }
+      return { isDue: false, daysRemaining: diffDays, statusLabel: `✅ ${diffDays} gün sonra` };
     }
 
     async function addCleaning() {
       const task = document.getElementById('clean-task').value.trim();
+      const room = document.getElementById('clean-room')?.value || 'Genel Ev';
       const freq = document.getElementById('clean-freq').value;
-      if (!task) return;
+      const assignee = document.getElementById('clean-assignee')?.value || 'Birlikte';
+      if (!task) return alert('Lütfen temizlik rutini adını giriniz.');
       const iconChoice = document.getElementById('clean-icon').value;
-      const icon = iconChoice === 'auto' ? detectSmartIcon(task, freq, '🧹') : iconChoice;
-      await insertRecord('cleaning', { task, freq, done: false, icon }, true);
+      const icon = iconChoice === 'auto' ? detectSmartIcon(task, room, '🧹') : iconChoice;
+      await insertRecord('cleaning', {
+        task,
+        room,
+        freq,
+        assignee,
+        done: false,
+        lastDoneDate: '',
+        icon
+      }, true);
       document.getElementById('clean-task').value = '';
       resetIconInput('clean');
       playEventSound('task');
+    }
+
+    async function markCleaningDoneToday(id) {
+      const rec = allRecords.find(r => r.id === id);
+      if (!rec) return;
+      const todayStr = getLocalTodayStr();
+      await updateRecord(id, {
+        ...rec.data,
+        done: true,
+        lastDoneDate: todayStr
+      });
+      triggerAppNotification('task', 'Temizlik Tamamlandı ✨', `"${rec.data.task}" bugün yapıldı olarak işaretlendi.`, false);
+    }
+
+    async function sendCleaningSupplyToShopping(taskTitle) {
+      const supply = prompt(`"${taskTitle}" için hangi temizlik malzemesi eksik? (Örn: Yüzey Temizleyici, Çöp Poşeti, Sünger):`, 'Temizlik Malzemesi');
+      if (!supply || !supply.trim()) return;
+      const cleanItem = supply.trim();
+      const icon = detectSmartIcon(cleanItem, 'Temizlik & Ev Gereçleri', '🧴');
+      await insertRecord('shopping', {
+        item: cleanItem,
+        aisle: 'Temizlik & Ev Gereçleri',
+        price: 0,
+        checked: false,
+        icon
+      }, true);
+      triggerAppNotification('shopping', 'Temizlik Malzemesi Sepete Eklendi', `${cleanItem} Ortak Alışveriş Listesine eklendi.`, false);
+    }
+
+    function renderCleaningSection() {
+      const container = document.getElementById('cleaning-list');
+      if (!container) return;
+
+      const cleans = allRecords.filter(r => r.module === 'cleaning').map(c => ({
+        ...c,
+        dueInfo: getCleaningDueInfo(c.data)
+      }));
+
+      const dueCount = cleans.filter(c => c.dueInfo.isDue).length;
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+      setTxt('clcnt-all', cleans.length);
+      setTxt('clcnt-due', dueCount);
+
+      const topBadge = document.getElementById('clean-due-summary-badge');
+      if (topBadge) {
+        topBadge.innerText = dueCount > 0 ? `⏰ ${dueCount} Rutinin Zamanı Geldi` : `✨ Tüm Rutinler Güncel (${cleans.length})`;
+      }
+
+      const query = (document.getElementById('clean-search')?.value || '').toLocaleLowerCase('tr-TR').trim();
+      const filtered = cleans
+        .filter(c => {
+          const d = c.data;
+          if (activeCleaningFilter === 'due' && !c.dueInfo.isDue) return false;
+          if (!['all', 'due'].includes(activeCleaningFilter) && (d.room || 'Genel Ev') !== activeCleaningFilter) return false;
+          if (query) {
+            const hay = `${d.task} ${d.room || ''} ${d.freq} ${d.assignee || ''}`.toLocaleLowerCase('tr-TR');
+            if (!hay.includes(query)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => (a.dueInfo.isDue === b.dueInfo.isDue ? 0 : (a.dueInfo.isDue ? -1 : 1)));
+
+      container.innerHTML = filtered.map(c => {
+        const d = c.data;
+        const icon = resolveItemIcon(d, '🧹');
+        const safeTask = (d.task || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const isDue = c.dueInfo.isDue;
+
+        return `
+          <div class="glass-card p-4 flex flex-col justify-between space-y-3 border-t-4 ${isDue ? 'border-amber-500' : 'border-emerald-500'}">
+            <div class="space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-10 h-10 rounded-xl ${isDue ? 'bg-amber-50' : 'bg-emerald-50'} flex items-center justify-center text-xl flex-shrink-0">${icon}</div>
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-1">
+                      <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">${d.room || 'Genel Ev'}</span>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${d.freq}</span>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-50 text-purple-700">${d.assignee || 'Birlikte'}</span>
+                    </div>
+                    <h4 class="font-extrabold text-sm text-slate-900 mt-1">${d.task}</h4>
+                  </div>
+                </div>
+                <button onclick="deleteRecord('${c.id}')" class="text-slate-300 hover:text-rose-500 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+
+              <div class="flex items-center justify-between text-xs pt-1">
+                <span class="font-extrabold ${isDue ? 'text-amber-700' : 'text-emerald-700'}">${c.dueInfo.statusLabel}</span>
+                <span class="text-[11px] text-slate-400">
+                  ${d.lastDoneDate ? `Son: ${d.lastDoneDate.split('-').reverse().join('.')}` : 'Kayıt yok'}
+                </span>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+              <button type="button" onclick="sendCleaningSupplyToShopping('${safeTask}')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] transition">
+                🛒 Malzeme Eksik
+              </button>
+              <button type="button" onclick="markCleaningDoneToday('${c.id}')" class="px-3.5 py-1.5 rounded-xl ${isDue ? 'bg-indigo-600 hover:bg-indigo-700 text-white' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800'} font-extrabold text-[11px] transition">
+                ${isDue ? '✓ Bugün Yapıldı' : '↻ Yeniden Yapıldı'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('') || '<div class="md:col-span-3 glass-card p-8 text-center text-xs text-slate-400">Bu filtrede ev veya temizlik rutini bulunmuyor. Yukarıdan yeni bir rutin ekleyebilirsiniz.</div>';
     }
 
     // --- GARANTİ, BAKIM & SERVİS GEÇMİŞİ DEFTERİ (+ PDF FATURA YÖNETİMİ) ---
@@ -8159,86 +8610,18 @@
       renderPriceHistorySection();
 
       // -----------------------------------------------------------------------
-      // F. HAFTALIK MENÜ & TARİFLER
+      // F. ERZAK, MENÜ & TARİFLER + GARANTİ & TEMİZLİK
       // -----------------------------------------------------------------------
-      const menus = allRecords.filter(r => r.module === 'menu');
-      document.getElementById('weekly-menu-grid').innerHTML = DAYS_TR.map(day => {
-        const rec = menus.find(m => m.data.day === day);
-        const val = rec ? rec.data.meal : '';
-        return `
-          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100 space-y-2">
-            <p class="text-xs font-extrabold text-indigo-600 uppercase">${day}</p>
-            <textarea rows="3" onblur="saveDayMenu('${day}', this.value)" placeholder="Menü yazın..." class="w-full bg-white p-2 rounded-xl border border-slate-200 text-xs focus:ring-1 focus:ring-indigo-500 outline-none">${val}</textarea>
-          </div>
-        `;
-      }).join('');
+      renderKitchenSection();
 
-      const recipes = allRecords.filter(r => r.module === 'recipes');
-      document.getElementById('recipes-container').innerHTML = recipes.map(r => `
-        <div class="glass-card p-5 space-y-3 flex flex-col justify-between">
-          <div>
-            <div class="flex justify-between items-start">
-              <h4 class="font-extrabold text-slate-800">${r.data.title}</h4>
-              <button onclick="deleteRecord('${r.id}')" class="text-slate-300 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-            </div>
-            <p class="text-xs text-indigo-600 font-semibold mt-0.5">${r.data.time || ''}</p>
-            <p class="text-xs text-slate-600 mt-2"><strong>Malzemeler:</strong> ${r.data.ingredients}</p>
-            <p class="text-xs text-slate-500 mt-1">${r.data.steps}</p>
-          </div>
-          <button onclick="sendIngredientsToShop('${r.data.ingredients.replace(/'/g, "'")}')" class="w-full py-2 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-bold rounded-xl text-xs transition">
-            + Malzemeleri Alışveriş Listesine At
-          </button>
-        </div>
-      `).join('');
-
-      // -----------------------------------------------------------------------
-      // G. ERZAK ENVANTERİ & BELGELER & TEMİZLİK
-      // -----------------------------------------------------------------------
       const invs = allRecords.filter(r => r.module === 'inventory');
-      const docs = allRecords.filter(r => r.module === 'docs');
       let alertCount = 0;
-
       const isExpiringSoon = (dateStr) => {
         if (!dateStr) return false;
         const diff = (new Date(dateStr) - new Date()) / (1000 * 60 * 60 * 24);
         return diff <= 30;
       };
-
-      document.getElementById('inventory-list').innerHTML = invs.map(i => {
-        const warn = isExpiringSoon(i.data.exp);
-        if (warn) alertCount++;
-        const icon = detectSmartIcon(i.data.name, '', '🥫');
-        return `
-          <div class="py-2.5 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span class="text-base">${icon}</span>
-              <div>
-                <span class="font-bold text-slate-800">${i.data.name}</span> <span class="text-xs text-slate-500">(${i.data.qty})</span>
-                ${i.data.exp ? `<span class="ml-2 text-[11px] px-2 py-0.5 rounded font-bold ${warn ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-600'}">SKT: ${i.data.exp}</span>` : ''}
-              </div>
-            </div>
-            <button onclick="deleteRecord('${i.id}')" class="text-slate-300 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-          </div>
-        `;
-      }).join('');
-
-      document.getElementById('docs-list').innerHTML = docs.map(d => {
-        const warn = isExpiringSoon(d.data.exp);
-        if (warn) alertCount++;
-        const icon = detectSmartIcon(d.data.name, '', '📄');
-        return `
-          <div class="py-2.5 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span class="text-base">${icon}</span>
-              <div>
-                <span class="font-bold text-slate-800">${d.data.name}</span> <span class="text-xs text-slate-500">(${d.data.owner})</span>
-                <span class="ml-2 text-[11px] px-2 py-0.5 rounded font-bold ${warn ? 'bg-rose-100 text-rose-700' : 'bg-amber-50 text-amber-700'}">Bitiş: ${d.data.exp}</span>
-              </div>
-            </div>
-            <button onclick="deleteRecord('${d.id}')" class="text-slate-300 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-          </div>
-        `;
-      }).join('');
+      invs.forEach(i => { if (isExpiringSoon(i.data.exp)) alertCount++; });
 
       const warrantiesAll = allRecords.filter(r => r.module === 'warranties');
       warrantiesAll.forEach(w => {
@@ -8246,24 +8629,7 @@
       });
       document.getElementById('dash-alert-count').innerText = `${alertCount} Uyarı`;
       renderWarrantySection();
-
-      const cleans = allRecords.filter(r => r.module === 'cleaning');
-      document.getElementById('cleaning-list').innerHTML = cleans.map(c => {
-        const icon = resolveItemIcon(c.data, '🧹');
-        return `
-          <div class="p-3 rounded-xl bg-slate-50 flex items-center justify-between">
-            <label class="flex items-center gap-2 text-sm cursor-pointer">
-              <input type="checkbox" ${c.data.done ? 'checked' : ''} onchange="updateRecord('${c.id}', {...${JSON.stringify(c.data).replace(/"/g, '&quot;')}, done: !${c.data.done}}); playEventSound('task');" class="rounded text-indigo-600" />
-              <span class="text-base leading-none">${icon}</span>
-              <span class="${c.data.done ? 'line-through text-slate-400' : 'font-medium text-slate-700'}">${c.data.task}</span>
-            </label>
-            <div class="flex items-center gap-2">
-              <span class="text-[10px] font-bold bg-white px-2 py-0.5 rounded border border-slate-200">${c.data.freq}</span>
-              <button onclick="deleteRecord('${c.id}')" class="text-slate-300 hover:text-rose-500"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
-            </div>
-          </div>
-        `;
-      }).join('');
+      renderCleaningSection();
 
       // -----------------------------------------------------------------------
       // H. SAĞLIK & İLAÇ TAKİBİ
