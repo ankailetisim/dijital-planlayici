@@ -2678,17 +2678,52 @@
     let lastKnownRecordIds = new Set();
     let initialLoadCompleted = false;
 
-    // Gerçek Service Worker Kaydı (Chrome PWA Yükleme ve Arka Plan Bildirimleri İçin)
+    // Gerçek Service Worker Kaydı (Arka Plan Bildirimleri, Bildirime Tıklayınca Uygulamayı Açma & Periyodik Kontrol)
+    let swRegistrationRef = null;
     async function registerBackgroundServiceWorker() {
-      if ('serviceWorker' in navigator) {
-        try {
-          await navigator.serviceWorker.register('./sw.js', { scope: './' });
-        } catch (err) {
-          console.log('SW kayıt bilgisi:', err);
+      if (!('serviceWorker' in navigator)) return;
+      try {
+        const reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+        swRegistrationRef = reg;
+        await navigator.serviceWorker.ready;
+        syncAlertsStateToServiceWorker();
+        // Destekleyen tarayıcılarda (Android Chrome / Masaüstü Edge-Chrome PWA) periyodik arka plan kontrolü
+        if ('periodicSync' in reg) {
+          try {
+            const status = await navigator.permissions.query({ name: 'periodic-background-sync' });
+            if (status.state === 'granted') {
+              await reg.periodicSync.register('planner-daily-check', { minInterval: 60 * 60 * 1000 });
+            }
+          } catch (e) {}
         }
+      } catch (err) {
+        console.log('SW kayıt bilgisi:', err);
       }
     }
     registerBackgroundServiceWorker();
+
+    function syncAlertsStateToServiceWorker() {
+      if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller) return;
+      try {
+        navigator.serviceWorker.controller.postMessage({
+          type: 'SYNC_PLANNER_STATE',
+          supabaseUrl: SUPABASE_URL,
+          supabaseKey: SUPABASE_ANON_KEY,
+          userEmail: currentUser ? currentUser.email : '',
+          userId: currentUser ? currentUser.id : '',
+          todayStr: getLocalTodayStr()
+        });
+      } catch (e) {}
+    }
+
+    // Mobil veya masaüstünde uygulama arka plandan ön plana getirildiğinde bağlantıyı ve kaçırılan bildirimleri anında yenile
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && currentUser) {
+        fetchAllData();
+        runStartupSmartAlerts();
+        syncAlertsStateToServiceWorker();
+      }
+    });
 
     // Web Audio API ile Olaya Özel Polifonik Zil Sesleri (Harici ses dosyası gerektirmez, her cihazda çalışır)
     function playEventSound(eventType = 'default') {
@@ -2829,19 +2864,25 @@
       container.appendChild(toast);
       setTimeout(() => { if (toast.parentElement) toast.remove(); }, 5500);
 
-      // 4. Telefon / Sistem Arka Plan Bildirimi Gönder
+      // 4. Telefon / Sistem Arka Plan Bildirimi Gönder (Service Worker Ready + Renotify + Aksiyon Butonları)
       if (sendSystemPush && 'Notification' in window && Notification.permission === 'granted') {
+        const notifOptions = {
+          body,
+          icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%236366f1'/%3E%3Crect x='128' y='128' width='108' height='108' rx='24' fill='white'/%3E%3Crect x='276' y='128' width='108' height='108' rx='24' fill='white' fill-opacity='0.85'/%3E%3Crect x='128' y='276' width='108' height='108' rx='24' fill='white' fill-opacity='0.85'/%3E%3Crect x='276' y='276' width='108' height='108' rx='24' fill='white'/%3E%3C/svg%3E",
+          badge: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Ccircle cx='48' cy='48' r='44' fill='%236366f1'/%3E%3C/svg%3E",
+          vibrate: [250, 120, 250],
+          tag: `planner-${category}-${Date.now()}`,
+          renotify: true,
+          requireInteraction: (category === 'alert'),
+          data: { category, url: './' }
+        };
         try {
-          if (navigator.serviceWorker && navigator.serviceWorker.controller) {
-            navigator.serviceWorker.ready.then(reg => {
-              reg.showNotification(title, {
-                body,
-                vibrate: [200, 100, 200],
-                tag: `planner-${category}-${Date.now()}`
-              });
-            });
+          if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.ready
+              .then(reg => reg.showNotification(title, notifOptions))
+              .catch(() => { try { new Notification(title, notifOptions); } catch (e) {} });
           } else {
-            new Notification(title, { body });
+            new Notification(title, notifOptions);
           }
         } catch (e) {}
       }
@@ -3335,6 +3376,7 @@
       await syncOfflineQueue(false);
       await fetchAllData();
       runStartupSmartAlerts();
+      syncAlertsStateToServiceWorker();
       subscribeRealtime();
     }
 
@@ -3745,12 +3787,20 @@
       });
     }
 
+    let realtimeChannel = null;
     function subscribeRealtime() {
-      sb.channel('planner-changes')
+      if (realtimeChannel) {
+        try { sb.removeChannel(realtimeChannel); } catch (e) {}
+      }
+      realtimeChannel = sb.channel('planner-changes-' + Date.now())
         .on('postgres_changes', { event: '*', schema: 'public', table: 'planner_data' }, () => {
           fetchAllData();
         })
-        .subscribe();
+        .subscribe((status) => {
+          if (status === 'CLOSED' || status === 'CHANNEL_ERROR') {
+            setTimeout(() => { if (navigator.onLine && currentUser) subscribeRealtime(); }, 5000);
+          }
+        });
     }
 
     async function insertRecord(module, data, isShared = false) {
