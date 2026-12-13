@@ -1032,14 +1032,26 @@
               </div>
             </div>
 
-            <div>
-              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Erken Hatırlatma Zamanı</label>
-              <select id="ev-remind-days" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-amber-50/50 text-amber-950 font-semibold">
-                <option value="0">🔔 Sadece Etkinlik Günü Hatırlat</option>
-                <option value="1" selected>⏰ 1 Gün Önce + Etkinlik Günü</option>
-                <option value="3">📣 3 Gün Önce + Etkinlik Günü</option>
-                <option value="7">🗓️ 1 Hafta (7 Gün) Önce Hatırlat</option>
-              </select>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Saatlik Hatırlatma</label>
+                <select id="ev-remind-mins" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-purple-50/60 text-purple-950 font-bold">
+                  <option value="all_match" selected>⏰ 1 Sa + 30 Dk Önce & Saatinde</option>
+                  <option value="0">🔔 Tam Etkinlik Saatinde</option>
+                  <option value="30">⏰ 30 Dakika Önce & Saatinde</option>
+                  <option value="60">⏳ 1 Saat Önce & Saatinde</option>
+                  <option value="none">Saat Uyarısı Yok</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Gün Öncesi Hatırlatma</label>
+                <select id="ev-remind-days" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-amber-50/50 text-amber-950 font-semibold">
+                  <option value="0">Sadece Etkinlik Günü</option>
+                  <option value="1" selected>1 Gün Önce + Günü</option>
+                  <option value="3">3 Gün Önce + Günü</option>
+                  <option value="7">1 Hafta (7 Gün) Önce</option>
+                </select>
+              </div>
             </div>
 
             <input type="text" id="ev-location" placeholder="Konum / Mekan veya Toplantı Linki (Opsiyonel)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs" />
@@ -2567,8 +2579,48 @@
           </div>
         </div>
 
+        <!-- Takvim & Özel Gün Seçildiğinde Açılan Saat ve Hatırlatma Satırı -->
+        <div id="qa-event-options-row" class="hidden p-3 rounded-2xl bg-purple-50/70 border border-purple-200/80 space-y-2.5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">🕒 Etkinlik / Maç Saati</label>
+              <input type="time" id="qa-time" class="w-full px-3 py-2 rounded-xl border border-purple-200 bg-white text-xs font-extrabold text-slate-800" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">🔔 Saatlik Hatırlatma</label>
+              <select id="qa-remind-mins" class="w-full px-2.5 py-2 rounded-xl border border-purple-200 bg-white text-xs font-bold text-purple-950">
+                <option value="all_match" selected>⚽ 1 Sa + 30 Dk Önce & Maç Saati</option>
+                <option value="0">🔔 Tam Etkinlik Saatinde (0 dk)</option>
+                <option value="30">⏰ 30 Dakika Önce & Saatinde</option>
+                <option value="60">⏳ 1 Saat Önce & Saatinde</option>
+                <option value="120">🗓️ 2 Saat Önce & Saatinde</option>
+                <option value="none">Sessiz (Saat Uyarısı Yok)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Kayıt Türü</label>
+              <select id="qa-ev-type" onchange="updateQuickIconPreview()" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold">
+                <option value="Etkinlik">📅 Etkinlik / Maç / Randevu</option>
+                <option value="Özel Gün">🎂 Doğum Günü / Yıl Dönümü</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Gün Öncesi Hatırlatma</label>
+              <select id="qa-remind-days" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold">
+                <option value="0" selected>Sadece Etkinlik Günü</option>
+                <option value="1">1 Gün Önce de Hatırlat</option>
+                <option value="3">3 Gün Önce de Hatırlat</option>
+                <option value="7">1 Hafta Önce de Hatırlat</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
         <div class="flex gap-2">
-          <div id="qa-icon-preview" class="w-11 h-11 rounded-xl bg-slate-100 flex items-center justify-center text-xl flex-shrink-0">🛒</div>
+          <button type="button" onclick="openIconPicker('qa')" id="qa-icon-btn" title="Simge Seç (Otomatik / Manuel)" class="w-11 h-11 rounded-xl border border-slate-200 bg-slate-100 hover:bg-indigo-50 hover:border-indigo-300 flex items-center justify-center text-xl flex-shrink-0 transition">🛒</button>
+          <input type="hidden" id="qa-icon" value="auto" />
           <input type="text" id="qa-title" oninput="updateQuickIconPreview()" placeholder="Kayıt başlığı / ürün adı..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold" />
         </div>
 
@@ -3098,7 +3150,11 @@
       { icon: '🎁', keys: ['hediye', 'sürpriz', 'paket'] },
       { icon: '👶', keys: ['bebek', 'çocuk', 'okul', 'veli', 'karne'] },
 
-      // 3. SPOR, SAĞLIK & ALIŞKANLIKLAR
+      // 3. SPOR, FUTBOL MAÇI, SAĞLIK & ALIŞKANLIKLAR
+      { icon: '⚽', keys: ['maç', 'mac', 'maçı', 'maci', 'futbol', 'derbi', 'stadyum', 'şampiyonlar ligi', 'süper lig', 'la liga', 'premier lig', 'galatasaray', 'fenerbahçe', 'beşiktaş', 'trabzonspor', 'real madrid', 'barcelona', 'müsabaka', 'halı saha'] },
+      { icon: '🏀', keys: ['basketbol', 'euroleague', 'nba'] },
+      { icon: '🎾', keys: ['tenis', 'kort'] },
+      { icon: '🏎️', keys: ['formula 1', 'f1', 'yarış', 'grand prix'] },
       { icon: '🏋️', keys: ['egzersiz', 'spor', 'fitness', 'antrenman', 'kas', 'ağırlık', 'salon'] },
       { icon: '🏃', keys: ['koşu', 'yürüyüş', 'adım', 'maraton', 'tempolu'] },
       { icon: '🧘', keys: ['yoga', 'pilates', 'meditasyon', 'esneme', 'nefes', 'fizik tedavi'] },
@@ -3203,7 +3259,8 @@
       '🥚', '🥛', '🧈', '🧀', '🫒', '🍯', '🥩', '🍗', '🐟', '🥖', '🥨', '🥐', '🍝', '🍚', '🫘', '🥫',
       // İçecek & Atıştırmalık
       '☕', '🫖', '🥤', '🧃', '🥜', '🍫', '🍪', '🍦', '🍔', '🍽️', '🛒',
-      // Özel Gün, Spor, Sağlık & Yaşam
+      // Özel Gün, Futbol, Spor, Sağlık & Yaşam
+      '⚽', '🏟️', '🏀', '🎾', '🏐', '🏎️',
       '🎂', '💍', '🎁', '🎉', '❤️', '👶', '👨‍👩‍👧',
       '🏋️', '🏃', '🧘', '🚴', '🏊', '💧', '🥗',
       '📚', '💻', '💼', '🎯', '🏆', '⏰', '📅',
@@ -3268,6 +3325,9 @@
         text = document.getElementById('note-title').value;
         cat = document.getElementById('note-cat').value;
         fallback = '📝';
+      } else if (prefix === 'qa') {
+        updateQuickIconPreview();
+        return;
       }
       btnEl.innerText = text.trim() || cat ? detectSmartIcon(text, cat, fallback) : '✨';
     }
@@ -3316,8 +3376,67 @@
       return `${y}-${m}-${d}`;
     }
 
-    // Gece Yarısı (00:00) Geçişinde Arayüzü Otomatik Yenileme Zamanlayıcısı
+    // Gece Yarısı (00:00) Geçişi & Dakika Bazlı Etkinlik / Maç Saati Hatırlatma Zamanlayıcısı
     let lastRenderedLocalDate = getLocalTodayStr();
+
+    function checkMinuteLevelEventReminders() {
+      if (!currentUser || !Array.isArray(allRecords) || allRecords.length === 0) return;
+      const now = new Date();
+      const todayStr = getLocalTodayStr(now);
+      const nowTotalMins = now.getHours() * 60 + now.getMinutes();
+      const notifiedRegistry = JSON.parse(localStorage.getItem('planner_debt_notified_keys') || '{}');
+      let changed = false;
+
+      allRecords.filter(r => r.module === 'events' && r.data && r.data.time && r.data.time.includes(':')).forEach(r => {
+        const d = r.data;
+        const remindMode = d.remindMins || 'all_match';
+        if (remindMode === 'none') return;
+
+        const meta = getEffectiveEventInfo(d);
+        if (meta.effectiveDate !== todayStr) return;
+
+        const [evH, evM] = d.time.split(':').map(Number);
+        if (isNaN(evH) || isNaN(evM)) return;
+        const eventTotalMins = evH * 60 + evM;
+        const diffMins = eventTotalMins - nowTotalMins;
+        const icon = resolveItemIcon(d, '📅');
+
+        // 1) 1 Saat (60 dk) Önce Hatırlatma
+        if ((remindMode === '60' || remindMode === 'all_match') && diffMins <= 60 && diffMins >= 58) {
+          const k60 = `${todayStr}-evmin60-${r.id}`;
+          if (!notifiedRegistry[k60]) {
+            triggerAppNotification('calendar', `${icon} 1 Saat Kaldı!`, `${d.title} saat ${d.time}'de başlayacak.`);
+            notifiedRegistry[k60] = true;
+            changed = true;
+          }
+        }
+
+        // 2) Yarım Saat (30 dk) Önce Hatırlatma
+        if ((remindMode === '30' || remindMode === 'all_match') && diffMins <= 30 && diffMins >= 28) {
+          const k30 = `${todayStr}-evmin30-${r.id}`;
+          if (!notifiedRegistry[k30]) {
+            triggerAppNotification('calendar', `${icon} Yarım Saat (30 Dk) Kaldı!`, `${d.title} saat ${d.time}'de başlıyor, hazırlanın!`);
+            notifiedRegistry[k30] = true;
+            changed = true;
+          }
+        }
+
+        // 3) Tam Etkinlik / Maç Saatinde Hatırlatma
+        if (diffMins <= 0 && diffMins >= -2) {
+          const k0 = `${todayStr}-evmin0-${r.id}`;
+          if (!notifiedRegistry[k0]) {
+            triggerAppNotification('calendar', `${icon} Başlama Zamanı Geldi! (${d.time})`, `${d.title} şimdi başlıyor!`);
+            notifiedRegistry[k0] = true;
+            changed = true;
+          }
+        }
+      });
+
+      if (changed) {
+        localStorage.setItem('planner_debt_notified_keys', JSON.stringify(notifiedRegistry));
+      }
+    }
+
     setInterval(() => {
       const nowLocal = getLocalTodayStr();
       if (nowLocal !== lastRenderedLocalDate) {
@@ -3331,7 +3450,8 @@
         renderAll();
         runStartupSmartAlerts();
       }
-    }, 30000);
+      checkMinuteLevelEventReminders();
+    }, 20000);
 
     // Tarih Başlığı
     document.getElementById('current-date-str').innerText = new Date().toLocaleDateString('tr-TR', {
@@ -3772,6 +3892,7 @@
       if (todayEvents.length > 0) {
         triggerAppNotification('calendar', 'Bugün Özel Gün / Etkinlik Var!', todayEvents.map(e => e.data.title).join(', '));
       }
+      checkMinuteLevelEventReminders();
       allRecords.filter(r => r.module === 'events').forEach(r => {
         const remindOffset = Number(r.data.remindDays || 0);
         if (remindOffset <= 0) return;
@@ -4640,6 +4761,7 @@
       const type = document.getElementById('ev-type').value;
       const repeat = document.getElementById('ev-repeat').value;
       const remindDays = parseInt(document.getElementById('ev-remind-days')?.value || '1', 10);
+      const remindMins = document.getElementById('ev-remind-mins')?.value || 'all_match';
       const location = document.getElementById('ev-location')?.value.trim() || '';
       const note = document.getElementById('ev-note')?.value.trim() || '';
       const iconChoice = document.getElementById('ev-icon').value;
@@ -4654,6 +4776,7 @@
         type,
         repeat,
         remindDays,
+        remindMins,
         location,
         note,
         icon
@@ -8708,6 +8831,11 @@
       document.getElementById('qa-amount').value = '';
       document.getElementById('qa-date').value = todayIso;
       document.getElementById('qa-fin-date').value = todayIso;
+      if (document.getElementById('qa-time')) document.getElementById('qa-time').value = '';
+      if (document.getElementById('qa-remind-mins')) document.getElementById('qa-remind-mins').value = 'all_match';
+      if (document.getElementById('qa-ev-type')) document.getElementById('qa-ev-type').value = 'Etkinlik';
+      if (document.getElementById('qa-remind-days')) document.getElementById('qa-remind-days').value = '0';
+      if (document.getElementById('qa-icon')) document.getElementById('qa-icon').value = 'auto';
       document.getElementById('qa-module').value = 'shopping';
       document.getElementById('qa-shared').checked = true;
       const qaCardSel = document.getElementById('qa-card-id');
@@ -8739,11 +8867,13 @@
       const amountEl = document.getElementById('qa-amount');
       const dateEl = document.getElementById('qa-date');
       const finCatRow = document.getElementById('qa-fin-cat-row');
+      const evOptRow = document.getElementById('qa-event-options-row');
 
       aisleEl.classList.add('hidden');
       amountEl.classList.add('hidden');
       dateEl.classList.add('hidden');
       finCatRow.classList.add('hidden');
+      if (evOptRow) evOptRow.classList.add('hidden');
 
       if (mod === 'shopping') {
         lbl.innerText = 'Market Reyonu';
@@ -8752,7 +8882,11 @@
         lbl.innerText = 'Tutar (₺)';
         amountEl.classList.remove('hidden');
         finCatRow.classList.remove('hidden');
-      } else if (mod === 'event' || mod === 'task') {
+      } else if (mod === 'event') {
+        lbl.innerText = 'Tarih';
+        dateEl.classList.remove('hidden');
+        if (evOptRow) evOptRow.classList.remove('hidden');
+      } else if (mod === 'task') {
         lbl.innerText = 'Tarih';
         dateEl.classList.remove('hidden');
       } else {
@@ -8765,8 +8899,23 @@
     function updateQuickIconPreview() {
       const mod = document.getElementById('qa-module').value;
       const title = document.getElementById('qa-title').value;
-      const fallbacks = { shopping: '🛒', expense: '💸', income: '💰', task: '✅', event: '📅', note: '📝' };
-      document.getElementById('qa-icon-preview').innerText = detectSmartIcon(title, mod, fallbacks[mod] || '✨');
+      const iconChoice = document.getElementById('qa-icon')?.value || 'auto';
+      const btnEl = document.getElementById('qa-icon-btn');
+      if (!btnEl) return;
+      if (iconChoice !== 'auto') {
+        btnEl.innerText = iconChoice;
+        return;
+      }
+      const evType = document.getElementById('qa-ev-type')?.value || 'Etkinlik';
+      const fallbacks = {
+        shopping: '🛒',
+        expense: '💸',
+        income: '💰',
+        task: '✅',
+        event: evType === 'Özel Gün' ? '🎂' : '📅',
+        note: '📝'
+      };
+      btnEl.innerText = detectSmartIcon(title, mod === 'event' ? evType : mod, fallbacks[mod] || '✨');
     }
 
     const MARKET_AISLES_TR = [
@@ -8889,17 +9038,29 @@
         return;
       }
 
-      // 2. Takvim / Özel Gün / Randevu Algılama
-      if (['randevu', 'doğum günü', 'yıl dönümü', 'toplantı', 'doktor', 'diş', 'yarın saat', 'takvim'].some(w => lower.includes(w))) {
+      // 2. Takvim / Özel Gün / Maç / Randevu Algılama (Saat Çıkarımı Dahil)
+      const timeMatch = lower.match(/(?:saat\s*)?(\b[01]?\d|2[0-3])[:.](\d{2})\b/);
+      if (timeMatch || ['randevu', 'doğum günü', 'yıl dönümü', 'toplantı', 'doktor', 'diş', 'yarın saat', 'takvim', 'maç', 'maçı', 'futbol', 'derbi', 'müsabaka'].some(w => lower.includes(w))) {
         document.getElementById('qa-module').value = 'event';
         onQuickModuleChange();
         document.getElementById('qa-date').value = targetIsoDate;
+        if (timeMatch && document.getElementById('qa-time')) {
+          const hh = String(parseInt(timeMatch[1], 10)).padStart(2, '0');
+          const mm = timeMatch[2];
+          document.getElementById('qa-time').value = `${hh}:${mm}`;
+        }
+        const isSpec = ['doğum günü', 'yıl dönümü', 'evlilik'].some(k => lower.includes(k));
+        if (document.getElementById('qa-ev-type')) {
+          document.getElementById('qa-ev-type').value = isSpec ? 'Özel Gün' : 'Etkinlik';
+        }
         let cleanEv = rawText
-          .replace(/takvime|etkinlik|olarak|ekle|kaydet|hatırlat/gi, '')
+          .replace(/(?:saat\s*)?(?:\b[01]?\d|2[0-3])[:.]\d{2}\b/gi, '')
+          .replace(/bugün|yarın|takvime|etkinlik|olarak|ekle|kaydet|hatırlat/gi, '')
           .replace(/\s+/g, ' ')
           .trim();
+        if (!cleanEv) cleanEv = rawText.trim();
         document.getElementById('qa-title').value = cleanEv.charAt(0).toLocaleUpperCase('tr-TR') + cleanEv.slice(1);
-        document.getElementById('qa-detected-badge').innerText = '📅 Takvim Kaydı Algılandı';
+        document.getElementById('qa-detected-badge').innerText = timeMatch ? `⚽ Takvim & Saat (${document.getElementById('qa-time').value}) Algılandı` : '📅 Takvim Kaydı Algılandı';
         updateQuickIconPreview();
         return;
       }
@@ -9048,12 +9209,31 @@
         triggerAppNotification('task', 'Görev Eklendi', title, false);
       } else if (mod === 'event') {
         const date = document.getElementById('qa-date').value || getLocalTodayStr();
-        const isSpecial = ['doğum günü', 'yıl dönümü', 'evlilik'].some(k => title.toLocaleLowerCase('tr-TR').includes(k));
+        const time = document.getElementById('qa-time')?.value || '';
+        const remindMins = document.getElementById('qa-remind-mins')?.value || 'all_match';
+        const remindDays = parseInt(document.getElementById('qa-remind-days')?.value || '0', 10);
+        const selType = document.getElementById('qa-ev-type')?.value;
+        const isSpecial = selType ? (selType === 'Özel Gün') : ['doğum günü', 'yıl dönümü', 'evlilik'].some(k => title.toLocaleLowerCase('tr-TR').includes(k));
         const type = isSpecial ? 'Özel Gün' : 'Etkinlik';
         const repeat = isSpecial ? 'yearly' : 'none';
-        const icon = detectSmartIcon(title, type, isSpecial ? '🎂' : '📅');
-        await insertRecord('events', { title, date, time: '', type, repeat, icon }, isShared);
-        triggerAppNotification('calendar', 'Takvime Eklendi', `${title} (${date})`, false);
+        const iconChoice = document.getElementById('qa-icon')?.value || 'auto';
+        const icon = iconChoice === 'auto' ? detectSmartIcon(title, type, isSpecial ? '🎂' : '📅') : iconChoice;
+
+        await insertRecord('events', {
+          title,
+          date,
+          time,
+          type,
+          repeat,
+          remindDays,
+          remindMins,
+          location: '',
+          note: '',
+          icon
+        }, isShared);
+
+        const timeNote = time ? ` • Saat ${time}` : '';
+        triggerAppNotification('calendar', 'Takvime Eklendi', `${title} (${date.split('-').reverse().join('.')}${timeNote})`, false);
       } else if (mod === 'note') {
         const icon = detectSmartIcon(title, 'Hızlı Not', '📝');
         await insertRecord('notes', { cat: 'Hızlı Not', title, body: '', icon }, isShared);
