@@ -1,13 +1,24 @@
 // Bizim Dijital Planlayıcı - Arka Plan Service Worker (Bildirim & Çevrimdışı Önbellek)
-const CACHE_NAME = 'bizim-planlayici-v28';
+const CACHE_NAME = 'bizim-planlayici-v29';
 const ASSETS_TO_CACHE = ['./', './index.html', './manifest.json'];
 
 let cachedConfig = {
   supabaseUrl: '',
   supabaseKey: '',
+  accessToken: '',
   userEmail: '',
   userId: ''
 };
+
+let bgNotifiedSet = new Set();
+
+function getSwLocalTodayStr() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -29,6 +40,7 @@ self.addEventListener('message', (event) => {
     cachedConfig = {
       supabaseUrl: event.data.supabaseUrl || cachedConfig.supabaseUrl,
       supabaseKey: event.data.supabaseKey || cachedConfig.supabaseKey,
+      accessToken: event.data.accessToken || cachedConfig.accessToken || event.data.supabaseKey,
       userEmail: event.data.userEmail || cachedConfig.userEmail,
       userId: event.data.userId || cachedConfig.userId
     };
@@ -61,12 +73,13 @@ self.addEventListener('push', (event) => {
       body: payload.body || '',
       vibrate: [250, 120, 250],
       renotify: true,
+      requireInteraction: true,
       tag: 'planner-push-' + Date.now()
     })
   );
 });
 
-// Periyodik Arka Plan Senkronizasyonu (Destekleyen PWA tarayıcılarda uygulama kapalıyken günlük kontrol)
+// Periyodik Arka Plan Senkronizasyonu (Destekleyen PWA tarayıcılarda uygulama kapalıyken kontrol)
 self.addEventListener('periodicsync', (event) => {
   if (event.tag === 'planner-daily-check') {
     event.waitUntil(checkBackgroundAlerts());
@@ -76,23 +89,31 @@ self.addEventListener('periodicsync', (event) => {
 async function checkBackgroundAlerts() {
   if (!cachedConfig.supabaseUrl || !cachedConfig.supabaseKey) return;
   try {
+    const authToken = cachedConfig.accessToken || cachedConfig.supabaseKey;
     const res = await fetch(`${cachedConfig.supabaseUrl}/rest/v1/planner_data?select=*`, {
       headers: {
         apikey: cachedConfig.supabaseKey,
-        Authorization: `Bearer ${cachedConfig.supabaseKey}`
+        Authorization: `Bearer ${authToken}`
       }
     });
     if (!res.ok) return;
     const rows = await res.json();
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = getSwLocalTodayStr();
 
-    const dueEvents = rows.filter(
-      (r) => r.module === 'events' && r.data && r.data.date && r.data.date.slice(5) === todayStr.slice(5)
-    );
-    if (dueEvents.length > 0) {
-      await self.registration.showNotification('🎂 Bugün Özel Gün / Etkinlik Var!', {
-        body: dueEvents.map((e) => e.data.title).join(', '),
+    const dueEvents = rows.filter((r) => {
+      if (r.module !== 'events' || !r.data || !r.data.date) return false;
+      const isVisible = r.is_shared === true || r.user_email === cachedConfig.userEmail || r.user_id === cachedConfig.userId;
+      if (!isVisible) return false;
+      return r.data.date === todayStr || (r.data.repeat === 'yearly' && r.data.date.slice(5) === todayStr.slice(5));
+    });
+
+    const key = `events-${todayStr}`;
+    if (dueEvents.length > 0 && !bgNotifiedSet.has(key)) {
+      bgNotifiedSet.add(key);
+      await self.registration.showNotification('📅 Bugün Takvimde Etkinlik Var!', {
+        body: dueEvents.map((e) => `${e.data.title}${e.data.time ? ' (' + e.data.time + ')' : ''}`).join(', '),
         vibrate: [250, 120, 250],
+        renotify: true,
         tag: 'planner-bg-event-' + todayStr
       });
     }
