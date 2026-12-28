@@ -2372,6 +2372,52 @@
     </div>
   </div>
 
+  <!-- PROJEYE ADIM EKLEME MODALI (TÜM SEÇENEKLERLE) -->
+  <div id="project-step-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeProjectStepModal()">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-100">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="font-extrabold text-slate-800 text-base">Projeye Yeni Adım Ekle</h3>
+          <p id="ps-project-subtitle" class="text-xs font-bold text-indigo-600 mt-0.5">📁 Proje</p>
+        </div>
+        <button type="button" onclick="closeProjectStepModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <input type="hidden" id="ps-project" value="" />
+      <div class="space-y-3">
+        <div class="flex gap-2">
+          <button type="button" onclick="openIconPicker('ps')" id="ps-icon-btn" title="Simge Seç (Otomatik / Manuel)" class="w-11 h-11 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 flex items-center justify-center text-xl flex-shrink-0 transition">✨</button>
+          <input type="hidden" id="ps-icon" value="auto" />
+          <input type="text" id="ps-title" oninput="previewAutoIcon('ps')" onkeydown="if(event.key==='Enter') submitProjectStep()" placeholder="Görev / adım başlığı..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:ring-2 focus:ring-indigo-500 outline-none" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Öncelik Seviyesi</label>
+            <select id="ps-priority" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-extrabold bg-white">
+              <option value="medium">🟡 Orta Öncelik</option>
+              <option value="high">🔴 Yüksek / Acil</option>
+              <option value="low">🟢 Düşük Öncelik</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Son Tarih (Vade)</label>
+            <input type="date" id="ps-due" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" />
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2 text-xs font-semibold text-slate-600 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer">
+          <input type="checkbox" id="ps-shared" class="rounded text-indigo-600" /> Eşimle Ortak Paylaş
+        </label>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="closeProjectStepModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">Vazgeç</button>
+          <button type="button" onclick="submitProjectStep()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm transition">Adımı Ekle</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- AKILLI & MANUEL SİMGE (ICON) SEÇİCİ PENCERESİ -->
   <div id="icon-picker-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeIconPicker()">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-100">
@@ -2754,13 +2800,22 @@
     }
     registerBackgroundServiceWorker();
 
-    function syncAlertsStateToServiceWorker() {
-      if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller) return;
+    async function syncAlertsStateToServiceWorker() {
+      if (!('serviceWorker' in navigator)) return;
       try {
-        navigator.serviceWorker.controller.postMessage({
+        const reg = await navigator.serviceWorker.ready;
+        const target = navigator.serviceWorker.controller || reg.active;
+        if (!target) return;
+        let accessToken = SUPABASE_ANON_KEY;
+        try {
+          const { data: { session } } = await sb.auth.getSession();
+          if (session && session.access_token) accessToken = session.access_token;
+        } catch (e) {}
+        target.postMessage({
           type: 'SYNC_PLANNER_STATE',
           supabaseUrl: SUPABASE_URL,
           supabaseKey: SUPABASE_ANON_KEY,
+          accessToken,
           userEmail: currentUser ? currentUser.email : '',
           userId: currentUser ? currentUser.id : '',
           todayStr: getLocalTodayStr()
@@ -3271,17 +3326,34 @@
 
     let activeIconPrefix = null;
 
+    function matchesKeywordBoundary(haystack, keyword) {
+      const k = (keyword || '').toLocaleLowerCase('tr-TR').trim();
+      if (!k) return false;
+      const escaped = k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      try {
+        // Kısa kelimelerde (<= 3 harf: et, su, un, iş, çay, bal, tuz vb.) tam kelime eşleşmesi zorunlu
+        // Uzun kelimelerde (>= 4 harf) kelime başından eşleşme (faaliyet -> et EŞLEŞMEZ, başvurusu -> su EŞLEŞMEZ, maçı -> maç EŞLEŞİR)
+        const pattern = k.length <= 3
+          ? `(^|[^\\p{L}\\p{N}])${escaped}([^\\p{L}\\p{N}]|$)`
+          : `(^|[^\\p{L}\\p{N}])${escaped}`;
+        return new RegExp(pattern, 'u').test(haystack);
+      } catch (e) {
+        const padded = ` ${haystack} `;
+        return padded.includes(` ${k} `);
+      }
+    }
+
     function detectSmartIcon(text, category = '', fallback = '📌') {
       const normText = (text || '').toLocaleLowerCase('tr-TR').trim();
       if (normText) {
         for (const entry of KEYWORD_ICONS) {
-          if (entry.keys.some(k => normText.includes(k))) return entry.icon;
+          if (entry.keys.some(k => matchesKeywordBoundary(normText, k))) return entry.icon;
         }
       }
       const normCat = (category || '').toLocaleLowerCase('tr-TR').trim();
       if (normCat) {
         for (const entry of KEYWORD_ICONS) {
-          if (entry.keys.some(k => normCat.includes(k))) return entry.icon;
+          if (entry.keys.some(k => matchesKeywordBoundary(normCat, k))) return entry.icon;
         }
       }
       return fallback;
@@ -3328,6 +3400,10 @@
       } else if (prefix === 'qa') {
         updateQuickIconPreview();
         return;
+      } else if (prefix === 'ps') {
+        text = document.getElementById('ps-title')?.value || '';
+        cat = document.getElementById('ps-project')?.value || '';
+        fallback = '✅';
       }
       btnEl.innerText = text.trim() || cat ? detectSmartIcon(text, cat, fallback) : '✨';
     }
@@ -3401,8 +3477,8 @@
         const diffMins = eventTotalMins - nowTotalMins;
         const icon = resolveItemIcon(d, '📅');
 
-        // 1) 1 Saat (60 dk) Önce Hatırlatma
-        if ((remindMode === '60' || remindMode === 'all_match') && diffMins <= 60 && diffMins >= 58) {
+        // 1) 1 Saat (60 dk) Önce Hatırlatma (Uyku/arka plan gecikmelerine karşı geniş pencere)
+        if ((remindMode === '60' || remindMode === 'all_match') && diffMins <= 60 && diffMins > 30) {
           const k60 = `${todayStr}-evmin60-${r.id}`;
           if (!notifiedRegistry[k60]) {
             triggerAppNotification('calendar', `${icon} 1 Saat Kaldı!`, `${d.title} saat ${d.time}'de başlayacak.`);
@@ -3411,8 +3487,8 @@
           }
         }
 
-        // 2) Yarım Saat (30 dk) Önce Hatırlatma
-        if ((remindMode === '30' || remindMode === 'all_match') && diffMins <= 30 && diffMins >= 28) {
+        // 2) Yarım Saat (30 dk) Önce Hatırlatma (Uyku/arka plan gecikmelerine karşı geniş pencere)
+        if ((remindMode === '30' || remindMode === 'all_match') && diffMins <= 30 && diffMins > 0) {
           const k30 = `${todayStr}-evmin30-${r.id}`;
           if (!notifiedRegistry[k30]) {
             triggerAppNotification('calendar', `${icon} Yarım Saat (30 Dk) Kaldı!`, `${d.title} saat ${d.time}'de başlıyor, hazırlanın!`);
@@ -3421,8 +3497,8 @@
           }
         }
 
-        // 3) Tam Etkinlik / Maç Saatinde Hatırlatma
-        if (diffMins <= 0 && diffMins >= -2) {
+        // 3) Tam Etkinlik / Maç Saatinde Hatırlatma (15 dk gecikmeli uyanmalara kadar yakalar)
+        if (diffMins <= 0 && diffMins >= -15) {
           const k0 = `${todayStr}-evmin0-${r.id}`;
           if (!notifiedRegistry[k0]) {
             triggerAppNotification('calendar', `${icon} Başlama Zamanı Geldi! (${d.time})`, `${d.title} şimdi başlıyor!`);
@@ -3847,8 +3923,7 @@
     }
 
     function runStartupSmartAlerts() {
-      const today = new Date();
-      const todayStr = today.toISOString().split('T')[0];
+      const todayStr = getLocalTodayStr();
       const notifiedRegistry = JSON.parse(localStorage.getItem('planner_debt_notified_keys') || '{}');
       let updatedRegistry = false;
 
@@ -5123,24 +5198,50 @@
       playEventSound('task');
     }
 
-    async function quickAddTaskToProject(projectName) {
-      const stepTitle = prompt(`"${projectName}" projesine eklenecek yeni görev / adım nedir?`);
-      if (!stepTitle || !stepTitle.trim()) return;
-      const cleanTitle = stepTitle.trim();
-      const icon = detectSmartIcon(cleanTitle, projectName, '✅');
+    function quickAddTaskToProject(projectName) {
       const existingProjSample = allRecords.find(r => r.module === 'tasks' && (r.data.project || 'Genel') === projectName);
-      const isShared = existingProjSample ? Boolean(existingProjSample.is_shared) : false;
+      const defaultShared = existingProjSample ? Boolean(existingProjSample.is_shared) : false;
+
+      document.getElementById('ps-project').value = projectName;
+      document.getElementById('ps-project-subtitle').innerText = `📁 ${projectName}`;
+      document.getElementById('ps-title').value = '';
+      document.getElementById('ps-priority').value = 'medium';
+      document.getElementById('ps-due').value = '';
+      document.getElementById('ps-shared').checked = defaultShared;
+      resetIconInput('ps');
+
+      document.getElementById('project-step-modal').classList.remove('hidden');
+      lucide.createIcons();
+      setTimeout(() => document.getElementById('ps-title').focus(), 100);
+    }
+
+    function closeProjectStepModal() {
+      document.getElementById('project-step-modal').classList.add('hidden');
+    }
+
+    async function submitProjectStep() {
+      const projectName = document.getElementById('ps-project').value.trim() || 'Genel';
+      const title = document.getElementById('ps-title').value.trim();
+      const priority = document.getElementById('ps-priority').value || 'medium';
+      const due = document.getElementById('ps-due').value || '';
+      const isShared = document.getElementById('ps-shared').checked;
+      const iconChoice = document.getElementById('ps-icon').value;
+      const icon = iconChoice === 'auto' ? detectSmartIcon(title, projectName, '✅') : iconChoice;
+
+      if (!title) return alert('Lütfen görev veya adım başlığını giriniz.');
 
       await insertRecord('tasks', {
-        title: cleanTitle,
+        title,
         project: projectName,
-        priority: 'medium',
-        due: '',
+        priority,
+        due,
         done: false,
         subtasks: [],
         icon
       }, isShared);
-      playEventSound('task');
+
+      closeProjectStepModal();
+      triggerAppNotification('task', 'Projeye Adım Eklendi', `${projectName}: ${title}`, false);
     }
 
     async function cycleTaskPriority(taskId) {
