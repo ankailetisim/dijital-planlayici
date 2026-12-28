@@ -2886,6 +2886,66 @@
       } catch (e) {}
     }
 
+    const VAPID_PUBLIC_KEY = "BF_zBl75eMRABoLR2MUWmdtR6xbhXqeuRwMquP0FMRwj0KqUj6TySL_Eblz-4Op-SNbs0_RV5QaIUH-0O-bZT08";
+
+    function urlBase64ToUint8Array(base64String) {
+      const padding = '='.repeat((4 - base64String.length % 4) % 4);
+      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const rawData = window.atob(base64);
+      const outputArray = new Uint8Array(rawData.length);
+      for (let i = 0; i < rawData.length; ++i) {
+        outputArray[i] = rawData.charCodeAt(i);
+      }
+      return outputArray;
+    }
+
+    async function ensureWebPushSubscription(forceSubscribe = false) {
+      if (!('serviceWorker' in navigator) || !('PushManager' in window)) return false;
+      if (Notification.permission !== 'granted') return false;
+      if (!currentUser) return false;
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub && forceSubscribe) {
+          sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+          });
+        } else if (!sub) {
+          sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+          });
+        }
+        if (!sub) return false;
+
+        const subJson = sub.toJSON();
+        const endpoint = subJson.endpoint;
+        const p256dh = subJson.keys && subJson.keys.p256dh ? subJson.keys.p256dh : '';
+        const auth = subJson.keys && subJson.keys.auth ? subJson.keys.auth : '';
+        if (!endpoint || !p256dh || !auth) return false;
+
+        const { error } = await sb.from('push_subscriptions').upsert(
+          {
+            user_id: currentUser.id,
+            user_email: currentUser.email,
+            endpoint,
+            p256dh,
+            auth
+          },
+          { onConflict: 'endpoint' }
+        );
+        if (error) {
+          console.log('Push abonelik kayıt hatası:', error.message);
+          return false;
+        }
+        return true;
+      } catch (err) {
+        console.log('Web Push abonelik bilgisi:', err);
+        return false;
+      }
+    }
+
     async function requestPushPermission() {
       if (!('Notification' in window)) {
         alert('Bu tarayıcı sistem bildirimlerini desteklemiyor.');
@@ -2894,7 +2954,12 @@
       const permission = await Notification.requestPermission();
       updateNotificationPermissionUI();
       if (permission === 'granted') {
-        triggerAppNotification('task', 'Bildirimler Aktifleştirildi!', 'Artık uygulama içinde ve arka planda anlık bildirim alacaksınız.');
+        const saved = await ensureWebPushSubscription(true);
+        if (saved) {
+          triggerAppNotification('task', 'Sunucu Bildirimleri Aktifleştirildi!', 'Bu cihaz Supabase Web Push sistemine kaydedildi.');
+        } else {
+          triggerAppNotification('task', 'Bildirimler Aktifleştirildi!', 'İzin verildi. Cihaz aboneliği bir sonraki yenilemede tekrar denenecek.');
+        }
       }
     }
 
@@ -3573,6 +3638,9 @@
       await fetchAllData();
       runStartupSmartAlerts();
       syncAlertsStateToServiceWorker();
+      if ('Notification' in window && Notification.permission === 'granted') {
+        ensureWebPushSubscription(false);
+      }
       subscribeRealtime();
     }
 
