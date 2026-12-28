@@ -2996,14 +2996,18 @@
       if (val) playEventSound('task');
     }
 
-    function triggerAppNotification(category, title, body, sendSystemPush = true) {
+    function triggerAppNotification(category, title, body, sendSystemPush = true, customIcon = null) {
       // 1. Olaya özel sesi çal
       playEventSound(category);
+
+      const defaultIcons = { finance: '💰', shopping: '🛒', calendar: '📅', alert: '🚨', task: '✅' };
+      const displayIcon = customIcon || defaultIcons[category] || '🔔';
 
       // 2. Bildirim geçmişine kaydet
       const entry = {
         id: Date.now() + Math.random(),
         category,
+        icon: displayIcon,
         title,
         body,
         time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
@@ -3021,12 +3025,11 @@
         alert: 'border-rose-500 bg-rose-50 text-rose-950',
         task: 'border-indigo-500 bg-white text-slate-800'
       };
-      const icons = { finance: '💰', shopping: '🛒', calendar: '🎂', alert: '🚨', task: '✅' };
       const container = document.getElementById('toast-container');
       const toast = document.createElement('div');
       toast.className = `toast-enter pointer-events-auto p-4 rounded-2xl shadow-xl border-l-4 ${colors[category] || colors.task} border border-slate-100 flex items-start gap-3`;
       toast.innerHTML = `
-        <span class="text-xl leading-none mt-0.5">${icons[category] || '🔔'}</span>
+        <span class="text-xl leading-none mt-0.5">${displayIcon}</span>
         <div class="flex-1 min-w-0">
           <p class="font-extrabold text-xs">${title}</p>
           <p class="text-xs opacity-80 mt-0.5 leading-snug">${body}</p>
@@ -3082,10 +3085,10 @@
     function renderNotificationHistory() {
       const listEl = document.getElementById('notif-history-list');
       if (!listEl) return;
-      const icons = { finance: '💰', shopping: '🛒', calendar: '🎂', alert: '🚨', task: '✅' };
+      const icons = { finance: '💰', shopping: '🛒', calendar: '📅', alert: '🚨', task: '✅' };
       listEl.innerHTML = notificationLogs.map(n => `
         <div class="py-2.5 flex items-start gap-2.5">
-          <span class="text-base">${icons[n.category] || '🔔'}</span>
+          <span class="text-base">${n.icon || icons[n.category] || '🔔'}</span>
           <div class="flex-1">
             <div class="flex justify-between items-center">
               <p class="font-bold text-xs text-slate-800">${n.title}</p>
@@ -3546,7 +3549,7 @@
         if ((remindMode === '60' || remindMode === 'all_match') && diffMins <= 60 && diffMins > 30) {
           const k60 = `${todayStr}-evmin60-${r.id}`;
           if (!notifiedRegistry[k60]) {
-            triggerAppNotification('calendar', `${icon} 1 Saat Kaldı!`, `${d.title} saat ${d.time}'de başlayacak.`);
+            triggerAppNotification('calendar', `1 Saat Kaldı!`, `${d.title} saat ${d.time}'de başlayacak.`, true, icon);
             notifiedRegistry[k60] = true;
             changed = true;
           }
@@ -3556,7 +3559,7 @@
         if ((remindMode === '30' || remindMode === 'all_match') && diffMins <= 30 && diffMins > 0) {
           const k30 = `${todayStr}-evmin30-${r.id}`;
           if (!notifiedRegistry[k30]) {
-            triggerAppNotification('calendar', `${icon} Yarım Saat (30 Dk) Kaldı!`, `${d.title} saat ${d.time}'de başlıyor, hazırlanın!`);
+            triggerAppNotification('calendar', `Yarım Saat (30 Dk) Kaldı!`, `${d.title} saat ${d.time}'de başlıyor, hazırlanın!`, true, icon);
             notifiedRegistry[k30] = true;
             changed = true;
           }
@@ -3566,7 +3569,7 @@
         if (diffMins <= 0 && diffMins >= -15) {
           const k0 = `${todayStr}-evmin0-${r.id}`;
           if (!notifiedRegistry[k0]) {
-            triggerAppNotification('calendar', `${icon} Başlama Zamanı Geldi! (${d.time})`, `${d.title} şimdi başlıyor!`);
+            triggerAppNotification('calendar', `Başlama Zamanı Geldi! (${d.time})`, `${d.title} şimdi başlıyor!`, true, icon);
             notifiedRegistry[k0] = true;
             changed = true;
           }
@@ -3851,7 +3854,8 @@
         const lbl = rec.data.type === 'income' ? 'Gelir' : 'Gider';
         triggerAppNotification('finance', `Ortak Bütçeye Yeni ${lbl}`, `${rec.data.desc}: ${Number(rec.data.amount).toLocaleString('tr-TR')} ₺`);
       } else if (rec.module === 'events') {
-        triggerAppNotification('calendar', 'Yeni Ortak Takvim Kaydı', `${rec.data.title} (${rec.data.date})`);
+        const pEvIcon = resolveItemIcon(rec.data, rec.data.type === 'Özel Gün' ? '🎂' : '📅');
+        triggerAppNotification('calendar', 'Yeni Ortak Takvim Kaydı', `${rec.data.title} (${rec.data.date})`, true, pEvIcon);
       } else if (rec.module === 'tasks') {
         triggerAppNotification('task', 'Yeni Ortak Görev', `${rec.data.title}`);
       }
@@ -4033,7 +4037,12 @@
       // 3. Bugünkü ve Erken Hatırlatma Süresine Giren Etkinlik / Özel Günleri Kontrol Et
       const todayEvents = allRecords.filter(r => r.module === 'events' && getEffectiveEventInfo(r.data).effectiveDate === todayStr);
       if (todayEvents.length > 0) {
-        triggerAppNotification('calendar', 'Bugün Özel Gün / Etkinlik Var!', todayEvents.map(e => e.data.title).join(', '));
+        const firstEvIcon = resolveItemIcon(todayEvents[0].data, todayEvents[0].data.type === 'Özel Gün' ? '🎂' : '📅');
+        const hasSpecial = todayEvents.some(e => e.data.type === 'Özel Gün');
+        const evTitle = hasSpecial && todayEvents.length === 1
+          ? 'Bugün Özel Gün Var!'
+          : (hasSpecial ? 'Bugün Özel Gün / Etkinlik Var!' : 'Bugün Etkinlik Var!');
+        triggerAppNotification('calendar', evTitle, todayEvents.map(e => e.data.title).join(', '), true, firstEvIcon);
       }
       checkMinuteLevelEventReminders();
       allRecords.filter(r => r.module === 'events').forEach(r => {
@@ -4043,7 +4052,8 @@
         if (meta.daysUntil === remindOffset) {
           const rKey = `${todayStr}-evrem-${r.id}`;
           if (!notifiedRegistry[rKey]) {
-            triggerAppNotification('calendar', `🔔 Yaklaşan ${r.data.type} (${remindOffset} Gün Kaldı)`, `${r.data.title} — ${meta.displayDate}`);
+            const evRemIcon = resolveItemIcon(r.data, r.data.type === 'Özel Gün' ? '🎂' : '📅');
+            triggerAppNotification('calendar', `Yaklaşan ${r.data.type} (${remindOffset} Gün Kaldı)`, `${r.data.title} — ${meta.displayDate}`, true, evRemIcon);
             notifiedRegistry[rKey] = true;
             localStorage.setItem('planner_debt_notified_keys', JSON.stringify(notifiedRegistry));
           }
@@ -4928,7 +4938,7 @@
       if (document.getElementById('ev-location')) document.getElementById('ev-location').value = '';
       if (document.getElementById('ev-note')) document.getElementById('ev-note').value = '';
       resetIconInput('ev');
-      triggerAppNotification('calendar', 'Takvime Kaydedildi', `${title} (${date.split('-').reverse().join('.')})`, false);
+      triggerAppNotification('calendar', 'Takvime Kaydedildi', `${title} (${date.split('-').reverse().join('.')})`, false, icon);
     }
 
     async function addEventGiftIdeaToNotes(eventTitle, effectiveDateStr) {
@@ -9402,7 +9412,7 @@
         }, isShared);
 
         const timeNote = time ? ` • Saat ${time}` : '';
-        triggerAppNotification('calendar', 'Takvime Eklendi', `${title} (${date.split('-').reverse().join('.')}${timeNote})`, false);
+        triggerAppNotification('calendar', 'Takvime Eklendi', `${title} (${date.split('-').reverse().join('.')}${timeNote})`, false, icon);
       } else if (mod === 'note') {
         const icon = detectSmartIcon(title, 'Hızlı Not', '📝');
         await insertRecord('notes', { cat: 'Hızlı Not', title, body: '', icon }, isShared);
