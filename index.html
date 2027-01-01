@@ -889,6 +889,9 @@
                 <input type="number" step="0.01" id="sub-amount" placeholder="Aylık Tutar (₺)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
                 <input type="number" min="1" max="31" id="sub-day" placeholder="Ödeme Günü (1-31)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
               </div>
+              <select id="sub-card-id" title="Ödenecek Kasa / Kart" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium bg-slate-50">
+                <option value="">💵 Nakit / Banka Hesabı</option>
+              </select>
               <button onclick="addSubscription()" class="w-full py-2.5 bg-indigo-600 text-white font-bold rounded-xl text-sm hover:bg-indigo-700">Abonelik Ekle</button>
               <div class="pt-3 border-t border-slate-100 space-y-2" id="subs-summary-list"></div>
             </div>
@@ -3988,7 +3991,6 @@
         await payCardDebt(id);
       } else if (source === 'subscription') {
         await toggleSubscriptionPaid(id);
-        triggerAppNotification('finance', 'Abonelik Ödendi İşaretlendi', 'Bu ayın abonelik ödemesi tamamlandı.', false);
       } else {
         switchTab('calendar');
       }
@@ -4761,13 +4763,15 @@
       const name = document.getElementById('sub-name').value.trim();
       const amount = parseFloat(document.getElementById('sub-amount').value);
       const day = parseInt(document.getElementById('sub-day').value, 10);
+      const cardId = document.getElementById('sub-card-id')?.value || '';
       if (!name || !amount || !day) return alert('Platform adı, tutar ve ödeme günü giriniz.');
 
       const icon = detectSmartIcon(name, 'Abonelik', '🔄');
-      await insertRecord('fin_subs', { name, amount, day, icon, paidMonths: [] }, true);
+      await insertRecord('fin_subs', { name, amount, day, cardId, icon, paidMonths: [] }, true);
       document.getElementById('sub-name').value = '';
       document.getElementById('sub-amount').value = '';
       document.getElementById('sub-day').value = '';
+      if (document.getElementById('sub-card-id')) document.getElementById('sub-card-id').value = '';
       triggerAppNotification('calendar', 'Abonelik Takvime Eklendi', `${name} her ayın ${day}. günü hatırlatılacak.`, false);
       runStartupSmartAlerts();
     }
@@ -4775,14 +4779,58 @@
     async function toggleSubscriptionPaid(id) {
       const rec = allRecords.find(r => r.id === id);
       if (!rec) return;
-      let paidMonths = rec.data.paidMonths || [];
+      let paidMonths = [...(rec.data.paidMonths || [])];
+      const amount = Number(rec.data.amount || 0);
+      const cardId = rec.data.cardId || '';
+      const targetCard = cardId ? allRecords.find(r => r.id === cardId) : null;
+      const sourceLabel = targetCard ? `💳 ${targetCard.data.name}` : '💵 Nakit / Banka Hesabı';
+
       if (paidMonths.includes(selectedFinMonth)) {
+        // Geri al: paidMonths'tan çıkar, bağlı gideri sil, kart borcundan düş
         paidMonths = paidMonths.filter(m => m !== selectedFinMonth);
+        const linkedExpense = allRecords.find(
+          r => r.module === 'finance' && r.data.subscriptionId === rec.id && r.data.subscriptionMonth === selectedFinMonth
+        );
+        if (linkedExpense) {
+          await deleteRecord(linkedExpense.id);
+        }
+        if (targetCard && amount > 0) {
+          const updatedDebt = Math.max(0, Number((Number(targetCard.data.debt || 0) - amount).toFixed(2)));
+          await updateRecord(targetCard.id, { ...targetCard.data, debt: updatedDebt });
+        }
+        await updateRecord(id, { ...rec.data, paidMonths });
+        triggerAppNotification('finance', 'Abonelik Ödemesi Geri Alındı', `${rec.data.name} (${formatTRY(amount)}) ${sourceLabel} üzerinden iptal edildi.`, false);
       } else {
+        // Ödendi işaretle: gider kaydı oluştur, kart seçiliyse borca ekle
         paidMonths.push(selectedFinMonth);
+        const [sy, sm] = selectedFinMonth.split('-').map(Number);
+        const maxDay = new Date(sy, sm, 0).getDate();
+        const clampedDay = Math.min(Math.max(1, Number(rec.data.day) || 1), maxDay);
+        const isoDate = `${selectedFinMonth}-${String(clampedDay).padStart(2, '0')}`;
+
+        await insertRecord('finance', {
+          type: 'expense',
+          category: 'Abonelik',
+          bucket: 'Zorunlu',
+          desc: `${rec.data.name} (Abonelik)`,
+          amount,
+          isoDate,
+          date: isoDate.split('-').reverse().join('.'),
+          cardId,
+          subscriptionId: rec.id,
+          subscriptionMonth: selectedFinMonth,
+          icon: rec.data.icon || '🔄'
+        }, true);
+
+        if (targetCard && amount > 0) {
+          const updatedDebt = Number((Number(targetCard.data.debt || 0) + amount).toFixed(2));
+          await updateRecord(targetCard.id, { ...targetCard.data, debt: updatedDebt });
+        }
+
+        await updateRecord(id, { ...rec.data, paidMonths });
         playEventSound('finance');
+        triggerAppNotification('finance', 'Abonelik Giderlere İşlendi', `${rec.data.name} (${formatTRY(amount)}) • ${sourceLabel}`, false);
       }
-      await updateRecord(id, { ...rec.data, paidMonths });
     }
 
     async function addAsset() {
@@ -8176,10 +8224,17 @@
       document.getElementById('fin-other-debt-total').innerText = formatTRY(totalOtherDebt);
 
       // Harcama Formundaki Kart Seçiciyi Güncelle
+      const cardOptionsHtml = `<option value="">💵 Nakit / Banka Hesabı</option>` + creditCards.map(c => `<option value="${c.id}">💳 ${c.data.name}</option>`).join('');
       const cardSelectEl = document.getElementById('fin-card-id');
       const prevCardVal = cardSelectEl.value;
-      cardSelectEl.innerHTML = `<option value="">💵 Nakit / Banka Hesabı</option>` + creditCards.map(c => `<option value="${c.id}">💳 ${c.data.name}</option>`).join('');
+      cardSelectEl.innerHTML = cardOptionsHtml;
       cardSelectEl.value = prevCardVal;
+      const subCardSelectEl = document.getElementById('sub-card-id');
+      if (subCardSelectEl) {
+        const prevSubCardVal = subCardSelectEl.value;
+        subCardSelectEl.innerHTML = cardOptionsHtml;
+        subCardSelectEl.value = prevSubCardVal;
+      }
 
       // Tarihe Göre Gruplanmış Kayıt Listesi (Bugün, Dün, Tarih)
       const filterType = document.getElementById('fin-filter-type').value;
@@ -8502,11 +8557,18 @@
 
       document.getElementById('subs-summary-list').innerHTML = subs.map(s => {
         const isPaid = (s.data.paidMonths || []).includes(selectedFinMonth);
+        const linkedCard = s.data.cardId ? creditCards.find(c => c.id === s.data.cardId) : null;
+        const paySourceBadge = linkedCard
+          ? `<span class="text-[10px] font-semibold text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded">💳 ${linkedCard.data.name}</span>`
+          : `<span class="text-[10px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">💵 Nakit/Banka</span>`;
         return `
-          <div class="flex items-center justify-between text-xs py-1.5">
-            <label class="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" ${isPaid ? 'checked' : ''} onchange="toggleSubscriptionPaid('${s.id}')" class="rounded text-emerald-600" />
-              <span>${s.data.icon || '🔄'} <strong>${s.data.name}</strong> (Ayın ${s.data.day}'i)</span>
+          <div class="flex items-center justify-between text-xs py-1.5 gap-2">
+            <label class="flex items-start gap-2 cursor-pointer min-w-0">
+              <input type="checkbox" ${isPaid ? 'checked' : ''} onchange="toggleSubscriptionPaid('${s.id}')" class="rounded text-emerald-600 mt-0.5" />
+              <span class="min-w-0">
+                <span class="block truncate">${s.data.icon || '🔄'} <strong>${s.data.name}</strong> (Ayın ${s.data.day}'i)</span>
+                <span class="inline-block mt-0.5">${paySourceBadge}</span>
+              </span>
             </label>
             <div class="flex items-center gap-2">
               <span class="font-bold ${isPaid ? 'text-emerald-600 line-through' : 'text-slate-700'}">${formatTRY(s.data.amount)}</span>

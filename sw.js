@@ -1,5 +1,5 @@
 // Bizim Dijital Planlayıcı - Arka Plan Service Worker (Bildirim & Çevrimdışı Önbellek)
-const CACHE_NAME = 'bizim-planlayici-v31';
+const CACHE_NAME = 'bizim-planlayici-v32';
 const ASSETS_TO_CACHE = ['./', './index.html', './manifest.json'];
 
 let cachedConfig = {
